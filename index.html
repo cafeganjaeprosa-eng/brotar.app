@@ -553,10 +553,13 @@ const SIZES=['40×40×120','60×60×140','80×80×160','100×100×200','120×120
 const LIGHTS=['LED quantum board','LED barra','LED COB','HPS / MH','Fluorescente / CFL','Outra'];
 const VENTS=['Nenhuma','Ventilador clip','Ventilador de torre','Ventilador oscilante'];
 const EXH=['Nenhuma','Exaustor inline 100 mm','Exaustor inline 150 mm','Exaustor inline 200 mm','Outro'];
-let S={envs:[],plants:[],reminders:[],tasks:[],diary:[],soils:[],notifs:[],mode:''},P=[],view='home',modal=null;
+let S={envs:[],plants:[],reminders:[],tasks:[],diary:[],soils:[],notifs:[],mode:'',byMode:{}},P=[],view='home',modal=null;
 try{const r=localStorage.getItem('diario-plantas');if(r)Object.assign(S,JSON.parse(r))}catch(e){}
 try{const r=localStorage.getItem('diario-fotos');if(r)P=JSON.parse(r)}catch(e){}
 (S.plants||[]).forEach(p=>{if(p.stage==='Secagem')p.stage='Trima';(p.logs||[]).forEach(l=>{if(l.type==='Estágio'&&l.note==='Mudou para Secagem')l.note='Mudou para Trima'})});
+const MSETS=['plants','tasks','reminders','diary','notifs'];
+function swapMode(nw){const old=S.mode;if(!old||old===nw){S.mode=nw;return}S.byMode=S.byMode||{};const st={};MSETS.forEach(k=>{st[k]=S[k]||[]});S.byMode[old]=st;const ld=S.byMode[nw]||{};MSETS.forEach(k=>{S[k]=ld[k]||[]});delete S.byMode[nw];S.mode=nw}
+const otherPlantIds=()=>{const o=new Set();Object.values(S.byMode||{}).forEach(m=>(m.plants||[]).forEach(p=>o.add(p.id)));return o};
 const save=()=>{try{localStorage.setItem('diario-plantas',JSON.stringify(S))}catch(e){}cloudDirty()};
 const saveP=()=>{try{localStorage.setItem('diario-fotos',JSON.stringify(P));return true}catch(e){toast('O espaço do navegador está cheio. Exclua algumas fotos e tente de novo.');return false}};
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1162,7 +1165,7 @@ function fertViewMin(){
   return `<header class="top"><h1>Fertilizantes</h1><span class="modetag">Mineral</span></header><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${body}<div style="height:20px"></div>`;
 }
 function galView(){
-  const g=P.map(x=>`<button class="thumb" data-photo="${x.id}"><img src="${x.src}" alt="${esc(x.note||'Foto')}"></button>`).join('');
+  const oth=otherPlantIds(),g=P.filter(x=>!x.plantId||!oth.has(x.plantId)).map(x=>`<button class="thumb" data-photo="${x.id}"><img src="${x.src}" alt="${esc(x.note||'Foto')}"></button>`).join('');
   return `<header class="top"><h1>Galeria</h1><button data-modal="photo">Adicionar fotos</button></header>${g?'<div class="grid">'+g+'</div>':'<div class="empty">Guarde fotos do cultivo para acompanhar a evolução.</div>'}`;
 }
 
@@ -1376,7 +1379,7 @@ function modeView(){
 }
 function modeBox(){
   const o=ORG();
-  return `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><div class="spec"><span>Tipo de cultivo</span><span>${o?'Orgânico':'Mineral'}</span></div><div class="meta" style="margin:8px 0">Ao trocar, o app passa a mostrar só o conteúdo do outro tipo. Seus dados não são apagados.</div><div class="row"><button class="ghost" data-swmode="${o?'mineral':'organico'}">Trocar para ${o?'mineral':'orgânico'}</button></div></div>`;
+  return `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><div class="spec"><span>Tipo de cultivo</span><span>${o?'Orgânico':'Mineral'}</span></div><div class="meta" style="margin:8px 0">Cada tipo tem as suas próprias plantas, tarefas e registros. Ao trocar, você vê só os do outro tipo. Nada é apagado: ao voltar, tudo está como você deixou.</div><div class="row"><button class="ghost" data-swmode="${o?'mineral':'organico'}">Trocar para ${o?'mineral':'orgânico'}</button></div></div>`;
 }
 
 /* ===== Termos, privacidade, acessos, sugestões e painel do administrador ===== */
@@ -1581,8 +1584,8 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if(d.wx){wxLoad(false);return}
   if(d.mode){MSEL=d.mode;document.querySelectorAll('.mopt').forEach(b=>b.classList.toggle('on',b.dataset.mode===MSEL));const g=document.querySelector('.auth .go');if(g)g.disabled=false;return}
-  if(d.modeok){if(!MSEL)return;S.mode=MSEL;MSEL='';save();view='home';render();toast('Pronto! Você pode trocar o tipo de cultivo no botão de conta.');return}
-  if(d.swmode){S.mode=d.swmode;save();modal=null;view='home';render();toast('Agora o app mostra só o cultivo '+(d.swmode==='organico'?'orgânico':'mineral')+'.');return}
+  if(d.modeok){if(!MSEL)return;swapMode(MSEL);MSEL='';save();view='home';render();toast('Pronto! Você pode trocar o tipo de cultivo no botão de conta.');return}
+  if(d.swmode){swapMode(d.swmode);save();modal=null;view='home';render();toast('Agora o app mostra só o cultivo '+(d.swmode==='organico'?'orgânico':'mineral')+'.');return}
   if(d.otab){FO=d.otab;try{localStorage.setItem('diario-fo',FO)}catch(_){}render();return}
   if(d.eye){const i=document.getElementById(d.eye);if(i){const sh=i.type==='password';i.type=sh?'text':'password';t.classList.toggle('on',sh);t.setAttribute('aria-pressed',sh);t.setAttribute('aria-label',sh?'Ocultar senha':'Mostrar senha')}return}
   if(d.install){doInstall();return}
