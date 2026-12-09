@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir sem internet. Atualiza em segundo plano.
-const V = 'diario-plantas-v57';
+const V = 'diario-plantas-v58';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
