@@ -407,6 +407,7 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .wxc b{font:700 20px 'Bricolage Grotesque',sans-serif;white-space:nowrap}
 .wxc small{display:block;color:var(--muted);font-size:12.5px;line-height:1.2}
 .wxcap{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;color:var(--muted);font-size:13px;margin:8px 4px 0}
+.wxres{width:100%;text-align:left;margin-top:6px;justify-content:flex-start}.wxresl{margin-top:6px}
 .wxcap button{background:none;color:var(--accent);padding:0;font-size:13px;font-weight:600;border-radius:6px}
 .moonbtn .wxi{display:grid;place-items:center;color:var(--accent);font-size:0}
 
@@ -668,41 +669,82 @@ let HMOON=false;
 const WXI={t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg>',h:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/></svg>',p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
 let WX={st:'idle',t:null,h:null,city:'',ts:0},WXL=false,WXB=false;
 try{const c=JSON.parse(localStorage.getItem('diario-clima')||'null');if(c&&typeof c.t==='number'){WX={st:'ok',t:c.t,h:c.h,city:c.city||'',ts:c.ts||0}}}catch(e){}
+let WXC={q:'',res:[],busy:false,msg:''};
+function wxFix(){try{const o=JSON.parse(localStorage.getItem('diario-clima-loc')||'null');return o&&typeof o.la==='number'?o:null}catch(e){return null}}
 function wxHtml(){
   const w=WX,fr=(typeof inFrame==='function'&&inFrame());
   const go=(tit,sm)=>`<button class="moonbtn" data-wx="1"><span class="wxi">${WXI.p}</span><b>${tit}</b><small>${sm} ›</small></button>`;
   if(w.t!=null&&(w.st==='ok'||w.st==='loading')){
     const hh=w.ts?new Date(w.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
-    return `<div class="wxrow"><div class="wxc"><i>${WXI.t}</i><div><b>${Math.round(w.t)}°C</b><small>Temperatura</small></div></div><div class="wxc"><i>${WXI.h}</i><div><b>${Math.round(w.h)}%</b><small>Umidade</small></div></div></div><div class="wxcap"><span>${w.st==='loading'?'Atualizando…':(w.city?esc(w.city)+(hh?' · '+hh:''):(hh?'Atualizado às '+hh:''))}</span>${w.st==='loading'?'':'<button data-wx="1">Atualizar</button>'}</div>`;
+    return `<div class="wxrow"><div class="wxc"><i>${WXI.t}</i><div><b>${Math.round(w.t)}°C</b><small>Temperatura</small></div></div><div class="wxc"><i>${WXI.h}</i><div><b>${Math.round(w.h)}%</b><small>Umidade</small></div></div></div><div class="wxcap"><span>${w.st==='loading'?'Atualizando…':(w.city?esc(w.city)+(hh?' · '+hh:''):(hh?'Atualizado às '+hh:''))}</span>${w.st==='loading'?'':'<button data-wx="1">Atualizar</button><button data-wxcity="1">Trocar cidade</button>'}</div>`;
   }
   if(w.st==='loading')return '<div class="wxcap"><span>Buscando o clima da sua região…</span></div>';
   if(fr&&(w.st==='denied'||w.st==='err'))return '<div class="wxcap"><span>Aqui dentro do Claude o clima fica bloqueado. Ele funciona no app instalado (APK ou Chrome).</span></div>';
-  if(w.st==='denied')return go('Localização bloqueada','Tentar de novo')+'<div class="wxcap"><span>Libere a localização para o Brotar nas configurações do aparelho ou do navegador.</span></div>';
-  if(w.st==='err')return go('Não deu para buscar o clima','Tentar de novo');
-  return go('Clima da sua região','Ver');
+  if(w.st==='denied')return go('Localização bloqueada','Tentar de novo')+'<div class="wxcap"><span>Libere a localização nas configurações ou escolha sua cidade.</span><button data-wxcity="1">Escolher minha cidade</button></div>';
+  if(w.st==='err')return go('Não deu para buscar o clima','Tentar de novo')+'<div class="wxcap"><button data-wxcity="1">Escolher minha cidade</button></div>';
+  return go('Clima da sua região','Ver')+'<div class="wxcap"><button data-wxcity="1">Escolher minha cidade</button></div>';
 }
 function wxPaint(){const el=document.getElementById('wx');if(el)el.innerHTML=wxHtml()}
+const wxJf=u=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).finally(()=>clearTimeout(tm))};
+async function wxGo(la,lo,fix,fail){
+  try{
+    const reqs=[wxJf('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,relative_humidity_2m&timezone=auto')];
+    if(!fix)reqs.push(wxJf('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=pt').catch(()=>null));
+    const [w,c]=await Promise.all(reqs);
+    const cu=w&&w.current;if(!cu||typeof cu.temperature_2m!=='number')throw new Error('dados');
+    let city='';
+    if(fix)city=fix.city||'';
+    else{const nm=c?(c.city||c.locality||c.principalSubdivision||''):'',uf=c&&c.principalSubdivisionCode?String(c.principalSubdivisionCode).split('-')[1]||'':'';city=nm?(uf&&uf!==nm?nm+', '+uf:nm):''}
+    WX={st:'ok',t:cu.temperature_2m,h:cu.relative_humidity_2m,city,ts:Date.now()};
+    try{localStorage.setItem('diario-clima',JSON.stringify({t:WX.t,h:WX.h,city:WX.city,ts:WX.ts}));localStorage.setItem('diario-clima-ok','1')}catch(e){}
+    WXL=false;wxPaint();
+  }catch(e){fail(0)}
+}
 function wxLoad(auto){
   if(WXL)return;
+  const fix=wxFix();
+  const fail=(code)=>{WXL=false;if(code===1){WX.st=(auto&&WX.t!=null)?'ok':(auto?'idle':'denied')}else{WX.st=WX.t!=null?'ok':(auto?'idle':'err')}wxPaint()};
+  if(fix){WXL=true;if(!auto||WX.t==null)WX.st='loading';wxPaint();wxGo(fix.la,fix.lo,fix,fail);return}
   if(!navigator.geolocation){if(!auto){WX.st='err';wxPaint()}return}
   WXL=true;if(!auto||WX.t==null)WX.st='loading';wxPaint();
-  const jf=u=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).finally(()=>clearTimeout(tm))};
-  const fail=(code)=>{WXL=false;if(code===1){WX.st=(auto&&WX.t!=null)?'ok':(auto?'idle':'denied')}else{WX.st=WX.t!=null?'ok':(auto?'idle':'err')}wxPaint()};
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    const la=pos.coords.latitude.toFixed(2),lo=pos.coords.longitude.toFixed(2);
-    try{
-      const [w,c]=await Promise.all([jf('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,relative_humidity_2m&timezone=auto'),jf('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=pt').catch(()=>null)]);
-      const cu=w&&w.current;if(!cu||typeof cu.temperature_2m!=='number')throw new Error('dados');
-      const nm=c?(c.city||c.locality||c.principalSubdivision||''):'',uf=c&&c.principalSubdivisionCode?String(c.principalSubdivisionCode).split('-')[1]||'':'';
-      WX={st:'ok',t:cu.temperature_2m,h:cu.relative_humidity_2m,city:nm?(uf&&uf!==nm?nm+', '+uf:nm):'',ts:Date.now()};
-      try{localStorage.setItem('diario-clima',JSON.stringify({t:WX.t,h:WX.h,city:WX.city,ts:WX.ts}));localStorage.setItem('diario-clima-ok','1')}catch(e){}
-      WXL=false;wxPaint();
-    }catch(e){fail(0)}
-  },err=>fail(err&&err.code),{enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+  navigator.geolocation.getCurrentPosition(pos=>{wxGo(pos.coords.latitude.toFixed(3),pos.coords.longitude.toFixed(3),null,fail)},err=>fail(err&&err.code),{enableHighAccuracy:false,timeout:15000,maximumAge:60000});
+}
+function wxcHtml(){
+  const fix=wxFix(),r=WXC.res.map((x,i)=>`<button class="ghost wxres" data-wxpick="${i}">${esc(x.name)}${x.admin1?', '+esc(x.admin1):''}${x.country_code&&x.country_code!=='BR'?' ('+esc(x.country_code)+')':''}</button>`).join('');
+  return (WXC.busy?'<div class="meta">Buscando…</div>':'')+(WXC.msg?`<div class="meta">${esc(WXC.msg)}</div>`:'')+r;
+}
+function wxcModal(){
+  const fix=wxFix();
+  return `<h2 style="margin-top:0">Sua cidade</h2><p class="meta" style="margin:0 0 10px">A temperatura e a umidade vêm da cidade que você escolher. ${fix?'Cidade atual: <b>'+esc(fix.city)+'</b>.':'Agora está usando a localização do aparelho.'}</p><input id="wxc-q" type="search" placeholder="Digite o nome da cidade" value="${esc(WXC.q)}" autocomplete="off"><div id="wxc-res" class="wxresl">${wxcHtml()}</div><div class="row" style="margin-top:10px"><button class="ghost" data-wxgps="1">📍 Usar a localização do aparelho</button></div>`;
+}
+let WXT=null;
+async function wxSearch(q){
+  WXC.q=q;clearTimeout(WXT);
+  const box=()=>{const e=document.getElementById('wxc-res');if(e)e.innerHTML=wxcHtml()};
+  if(q.trim().length<3){WXC.res=[];WXC.msg='';WXC.busy=false;box();return}
+  WXT=setTimeout(async()=>{
+    WXC.busy=true;WXC.msg='';box();
+    try{const r=await wxJf('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q.trim())+'&count=8&language=pt&format=json');
+      if(WXC.q!==q)return;WXC.res=(r&&r.results)||[];WXC.msg=WXC.res.length?'':'Nenhuma cidade encontrada.'}
+    catch(e){WXC.res=[];WXC.msg='Não foi possível buscar agora. Verifique a internet.'}
+    WXC.busy=false;box();
+  },350);
+}
+function wxPick(i){
+  const x=WXC.res[i];if(!x)return;
+  const city=x.name+(x.admin1?', '+x.admin1:'');
+  try{localStorage.setItem('diario-clima-loc',JSON.stringify({la:+x.latitude,lo:+x.longitude,city}))}catch(e){}
+  WX={st:'idle',t:null,h:null,city:'',ts:0};try{localStorage.removeItem('diario-clima')}catch(e){}
+  modal=null;render();wxLoad(false);
+}
+function wxGps(){
+  try{localStorage.removeItem('diario-clima-loc');localStorage.removeItem('diario-clima')}catch(e){}
+  WX={st:'idle',t:null,h:null,city:'',ts:0};modal=null;render();wxLoad(false);
 }
 function wxBoot(){
   if(WXB)return;WXB=true;
   if(WX.t!=null&&Date.now()-WX.ts<1800000)return;
+  if(wxFix()){wxLoad(true);return}
   let ok=false;try{ok=localStorage.getItem('diario-clima-ok')==='1'}catch(e){}
   if(navigator.permissions&&navigator.permissions.query&&navigator.geolocation){navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'||(ok&&p.state!=='denied'))wxLoad(true)}).catch(()=>{if(ok)wxLoad(true)})}
   else if(ok)wxLoad(true);
@@ -1186,6 +1228,7 @@ function modalView(){
     <label>Observações</label><textarea id="f-sobs" rows="2" placeholder="Opcional">${esc(x.obs||'')}</textarea>`;}
   if(m.k==='sstage'){const x=soil(m.id);b=`<h2 style="margin-top:0">Mudar estágio do solo</h2><label>Novo estágio</label><select id="f-sst">${opts(SSTAGES,x.stage)}</select><label>Data da mudança</label><input id="f-ssd" type="date" value="${today()}">`;}
   if(m.k==='legalT'||m.k==='legalP')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${legalHtml(m.k==='legalT'?'terms':'priv')}<div class="row" style="margin-top:8px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
+  if(m.k==='wxc')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${wxcModal()}<div class="row" style="margin-top:4px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='sug')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${sugModal()}<div class="row" style="margin-top:4px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='conta')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${contaModal()}${canInstall()?'<div class="row" style="margin-top:4px"><button class="ghost" data-install="1">📲 Instalar o app no celular</button></div>':''}<div class="row" style="margin-top:4px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='syncpick')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">Já existem dados nesta conta</h2><p>A sua conta já tem um diário salvo na nuvem, e este celular também tem dados. Qual deles você quer usar?</p><div class="row"><button data-spick="cloud">Usar os da nuvem</button><button class="ghost" data-spick="local">Manter os deste celular</button></div><div class="meta">Os dados que você não escolher serão substituídos.</div></div></div>`;
@@ -1422,7 +1465,7 @@ function adminView(){
   ${ADM.tab==='users'?`<input id="adm-q" type="search" placeholder="Buscar por e-mail" value="${esc(ADM.q)}" autocomplete="off"><div class="chips" style="margin:8px 0">${FL.map(([k,n])=>`<button class="chip ${ADM.f===k?'okc':''}" data-admf="${k}">${n}</button>`).join('')}</div><div class="chips" style="margin:0 0 8px"><span class="meta" style="align-self:center">Ordenar:</span>${OL.map(([k,n])=>`<button class="chip ${ADM.o===k?'okc':''}" data-admo="${k}">${n}</button>`).join('')}<button class="chip" data-admcsv="1">⬇ Exportar CSV</button></div><div id="adm-list">${admUsersHtml()}</div>`:(sl||'<div class="meta">Nenhuma sugestão ainda.</div>')}`:''}</div>`;
 }
 
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='adm-q'){ADM.q=e.target.value;const l=document.getElementById('adm-list');if(l)l.innerHTML=admUsersHtml()}});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='wxc-q'){wxSearch(e.target.value);return}if(e.target&&e.target.id==='adm-q'){ADM.q=e.target.value;const l=document.getElementById('adm-list');if(l)l.innerHTML=admUsersHtml()}});
 function contaModal(){
   if(!SESSION)return `<h2 style="margin-top:0">Conta</h2><p>Você está usando o app sem conta. Os dados ficam só neste aparelho.</p><div class="row"><button data-entrar="1">Entrar ou criar conta</button></div>${modeBox()}<div class="row" style="margin-top:4px"><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div>`;
   const st=SYNC.st==='err'?'<span class="syncdot warn"></span>Não foi possível sincronizar. Verifique a internet.':SYNC.st==='sync'?'<span class="syncdot"></span>Sincronizando…':SYNC.at?'<span class="syncdot"></span>Salvo na nuvem em '+new Date(SYNC.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'<span class="syncdot"></span>Conectado';
@@ -1513,7 +1556,7 @@ const drAll=()=>{try{return JSON.parse(LS.get(DRK)||'{}')||{}}catch(e){return {}
 const drKey=()=>modal&&modal.k?modal.k+':'+(modal.id||''):'';
 const drClear=k=>{if(!k)return;const a=drAll();if(a[k]){delete a[k];LS.set(DRK,Object.keys(a).length?JSON.stringify(a):null)}};
 function drCapture(){
-  const sh=document.querySelector('#modal .sheet');const k=drKey();if(!sh||!k||modal.k==='photo'||modal.k==='conta'||modal.k==='syncpick'||modal.k==='confirm'||modal.k==='sug'||modal.k==='legalT'||modal.k==='legalP')return;
+  const sh=document.querySelector('#modal .sheet');const k=drKey();if(!sh||!k||modal.k==='photo'||modal.k==='conta'||modal.k==='syncpick'||modal.k==='confirm'||modal.k==='sug'||modal.k==='wxc'||modal.k==='legalT'||modal.k==='legalP')return;
   const d={};let any=false;
   sh.querySelectorAll('[id^="f-"]').forEach(el=>{if(el.type==='file')return;const v=el.type==='checkbox'?el.checked:el.value;d[el.id]=v;if(el.type!=='hidden'&&el.type!=='checkbox'&&el.tagName!=='SELECT'&&String(v).trim()!=='')any=true});
   d['@lt']=[...sh.querySelectorAll('.l-type')].map(x=>x.value);d['@lw']=[...sh.querySelectorAll('.l-watts')].map(x=>x.value);
@@ -1549,6 +1592,9 @@ document.addEventListener('click',e=>{
   if(d.legal){AU.em=val('a-em')||AU.em;AU.pw=val('a-pw');AU.pw2=val('a-pw2');AU.ok=!!(document.getElementById('a-ok')||{}).checked;AU.legal=d.legal;render();window.scrollTo(0,0);return}
   if(d.legalx){AU.legal='';render();return}
   if(d.sugsend){sugSend();return}
+  if(d.wxcity){WXC={q:'',res:[],busy:false,msg:''};modal={k:'wxc'};render();return}
+  if(d.wxpick!==undefined){wxPick(+d.wxpick);return}
+  if(d.wxgps){wxGps();return}
   if(d.opensug){SUG.msg='';modal={k:'sug'};render();sugLoad();return}
   if(d.openadm){modal=null;view='admin';ADM.tab='users';render();admLoad();return}
   if(d.adm){if(d.adm==='refresh')admLoad();else{ADM.tab=d.adm;render()}return}
