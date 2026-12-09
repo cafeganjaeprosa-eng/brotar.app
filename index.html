@@ -408,6 +408,7 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .wxc small{display:block;color:var(--muted);font-size:12.5px;line-height:1.2}
 .wxcap{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;color:var(--muted);font-size:13px;margin:8px 4px 0}
 .msw{position:relative;width:78px;height:40px;flex:none;border-radius:999px;background:var(--surface);border:1px solid var(--line);padding:0;cursor:pointer;display:block}.msw i{position:absolute;top:3px;left:3px;width:32px;height:32px;border-radius:50%;background:var(--accent);transition:transform .2s ease}.msw.org i{transform:translateX(38px)}.msw span{position:absolute;top:0;width:38px;height:100%;display:grid;place-items:center;font-size:17px;line-height:1}.msw span:nth-of-type(1){left:0}.msw span:nth-of-type(2){right:0}.msw:not(.org) span:nth-of-type(2),.msw.org span:nth-of-type(1){opacity:.55;filter:grayscale(.4)}
+.wxfc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.wxd{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px;align-items:center}.wxd span:first-child{text-transform:capitalize}.wxd i{font-style:normal;font-size:20px;line-height:1.2}.wxd b{font-size:13.5px;color:var(--text,#fff)}.wxd em{font-style:normal;color:var(--muted);font-weight:500}
 .wxres{width:100%;text-align:left;margin-top:6px;justify-content:flex-start}.wxresl{margin-top:6px}
 .wxcap button{background:none;color:var(--accent);padding:0;font-size:13px;font-weight:600;border-radius:6px}
 .moonbtn .wxi{display:grid;place-items:center;color:var(--accent);font-size:0}
@@ -672,7 +673,12 @@ function moonPanel(s){
 let HMOON=false;
 const WXI={t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg>',h:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.2 6 10.5A6 6 0 0 1 6 13.5C6 9.2 12 3 12 3z"/></svg>',p:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
 let WX={st:'idle',t:null,h:null,city:'',ts:0},WXL=false,WXB=false;
-try{const c=JSON.parse(localStorage.getItem('diario-clima')||'null');if(c&&typeof c.t==='number'){WX={st:'ok',t:c.t,h:c.h,city:c.city||'',ts:c.ts||0}}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('diario-clima')||'null'),fx=JSON.parse(localStorage.getItem('diario-clima-loc')||'null');if(c&&typeof c.t==='number'&&fx&&typeof fx.la==='number'){WX={st:'ok',t:c.t,h:c.h,city:c.city||'',ts:c.ts||0,fc:c.fc||null}}}catch(e){}
+const WXE=c=>c===0?'☀️':c<=2?'🌤️':c===3?'☁️':(c===45||c===48)?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'❄️':c<=82?'🌧️':'⛈️';
+function wxFcHtml(w){
+  if(!w.fc||!w.fc.length)return '';
+  return '<div class="wxfc">'+w.fc.map((x,i)=>{const dt=new Date(x.d+'T12:00'),nm=i===0?'Hoje':i===1?'Amanhã':dt.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');return `<div class="wxd"><span>${nm}</span><i>${WXE(x.wc)}</i><b>${Math.round(x.mx)}° <em>${Math.round(x.mn)}°</em></b><span>💧 ${x.pp==null?'–':Math.round(x.pp)+'%'}</span></div>`}).join('')+'</div>';
+}
 let WXC={q:'',res:[],busy:false,msg:''};
 function wxFix(){try{const o=JSON.parse(localStorage.getItem('diario-clima-loc')||'null');return o&&typeof o.la==='number'?o:null}catch(e){return null}}
 function wxHtml(){
@@ -680,27 +686,28 @@ function wxHtml(){
   const go=(tit,sm)=>`<button class="moonbtn" data-wx="1"><span class="wxi">${WXI.p}</span><b>${tit}</b><small>${sm} ›</small></button>`;
   if(w.t!=null&&(w.st==='ok'||w.st==='loading')){
     const hh=w.ts?new Date(w.ts).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
-    return `<div class="wxrow"><div class="wxc"><i>${WXI.t}</i><div><b>${Math.round(w.t)}°C</b><small>Temperatura</small></div></div><div class="wxc"><i>${WXI.h}</i><div><b>${Math.round(w.h)}%</b><small>Umidade</small></div></div></div><div class="wxcap"><span>${w.st==='loading'?'Atualizando…':(w.city?esc(w.city)+(hh?' · '+hh:''):(hh?'Atualizado às '+hh:''))}</span>${w.st==='loading'?'':'<button data-wx="1">Atualizar</button><button data-wxcity="1">Trocar cidade</button>'}</div>`;
+    return `<div class="wxrow"><div class="wxc"><i>${WXI.t}</i><div><b>${Math.round(w.t)}°C</b><small>Temperatura</small></div></div><div class="wxc"><i>${WXI.h}</i><div><b>${Math.round(w.h)}%</b><small>Umidade</small></div></div></div>${wxFcHtml(w)}<div class="wxcap"><span>${w.st==='loading'?'Atualizando…':(w.city?esc(w.city)+(hh?' · '+hh:''):(hh?'Atualizado às '+hh:''))}</span>${w.st==='loading'?'':'<button data-wx="1">Atualizar</button><button data-wxcity="1">Trocar cidade</button>'}</div>`;
   }
   if(w.st==='loading')return '<div class="wxcap"><span>Buscando o clima da sua região…</span></div>';
   if(fr&&(w.st==='denied'||w.st==='err'))return '<div class="wxcap"><span>Aqui dentro do Claude o clima fica bloqueado. Ele funciona no app instalado (APK ou Chrome).</span></div>';
-  if(w.st==='denied')return go('Localização bloqueada','Tentar de novo')+'<div class="wxcap"><span>Libere a localização nas configurações ou escolha sua cidade.</span><button data-wxcity="1">Escolher minha cidade</button></div>';
-  if(w.st==='err')return go('Não deu para buscar o clima','Tentar de novo')+'<div class="wxcap"><button data-wxcity="1">Escolher minha cidade</button></div>';
-  return go('Clima da sua região','Ver')+'<div class="wxcap"><button data-wxcity="1">Escolher minha cidade</button></div>';
+  if(w.st==='denied')return go('Localização bloqueada','Tentar de novo')+'<div class="wxcap"><span>Libere a localização nas configurações ou escolha sua cidade.</span><button data-wxcity="1">Escolher cidade</button></div>';
+  if(w.st==='err')return go('Não deu para buscar o clima','Tentar de novo')+'<div class="wxcap"><button data-wxcity="1">Trocar cidade</button></div>';
+  return `<button class="moonbtn" data-wxcity="1"><span class="wxi">${WXI.p}</span><b>Clima da sua cidade</b><small>Escolher cidade ›</small></button>`;
 }
 function wxPaint(){const el=document.getElementById('wx');if(el)el.innerHTML=wxHtml()}
 const wxJf=u=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),10000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).finally(()=>clearTimeout(tm))};
 async function wxGo(la,lo,fix,fail){
   try{
-    const reqs=[wxJf('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,relative_humidity_2m&timezone=auto')];
+    const reqs=[wxJf('https://api.open-meteo.com/v1/forecast?latitude='+la+'&longitude='+lo+'&current=temperature_2m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=4&timezone=auto')];
     if(!fix)reqs.push(wxJf('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+la+'&longitude='+lo+'&localityLanguage=pt').catch(()=>null));
     const [w,c]=await Promise.all(reqs);
     const cu=w&&w.current;if(!cu||typeof cu.temperature_2m!=='number')throw new Error('dados');
     let city='';
     if(fix)city=fix.city||'';
     else{const nm=c?(c.city||c.locality||c.principalSubdivision||''):'',uf=c&&c.principalSubdivisionCode?String(c.principalSubdivisionCode).split('-')[1]||'':'';city=nm?(uf&&uf!==nm?nm+', '+uf:nm):''}
-    WX={st:'ok',t:cu.temperature_2m,h:cu.relative_humidity_2m,city,ts:Date.now()};
-    try{localStorage.setItem('diario-clima',JSON.stringify({t:WX.t,h:WX.h,city:WX.city,ts:WX.ts}));localStorage.setItem('diario-clima-ok','1')}catch(e){}
+    const dy=w.daily,fc=dy&&Array.isArray(dy.time)?dy.time.map((d,i)=>({d,wc:dy.weather_code[i],mx:dy.temperature_2m_max[i],mn:dy.temperature_2m_min[i],pp:dy.precipitation_probability_max?dy.precipitation_probability_max[i]:null})):null;
+    WX={st:'ok',t:cu.temperature_2m,h:cu.relative_humidity_2m,city,ts:Date.now(),fc};
+    try{localStorage.setItem('diario-clima',JSON.stringify({t:WX.t,h:WX.h,city:WX.city,ts:WX.ts,fc:WX.fc}));localStorage.setItem('diario-clima-ok','1')}catch(e){}
     WXL=false;wxPaint();
   }catch(e){fail(0)}
 }
@@ -719,7 +726,7 @@ function wxcHtml(){
 }
 function wxcModal(){
   const fix=wxFix();
-  return `<h2 style="margin-top:0">Sua cidade</h2><p class="meta" style="margin:0 0 10px">A temperatura e a umidade vêm da cidade que você escolher. ${fix?'Cidade atual: <b>'+esc(fix.city)+'</b>.':'Agora está usando a localização do aparelho.'}</p><input id="wxc-q" type="search" placeholder="Digite o nome da cidade" value="${esc(WXC.q)}" autocomplete="off"><div id="wxc-res" class="wxresl">${wxcHtml()}</div><div class="row" style="margin-top:10px"><button class="ghost" data-wxgps="1">📍 Usar a localização do aparelho</button></div>`;
+  return `<h2 style="margin-top:0">Escolha sua cidade</h2><p class="meta" style="margin:0 0 10px">O Brotar mostra a previsão do tempo, a temperatura e a umidade da cidade que você escolher. ${fix?'Cidade atual: <b>'+esc(fix.city)+'</b>.':''}</p><input id="wxc-q" type="search" placeholder="Digite o nome da cidade" value="${esc(WXC.q)}" autocomplete="off"><div id="wxc-res" class="wxresl">${wxcHtml()}</div>`;
 }
 let WXT=null;
 async function wxSearch(q){
@@ -749,6 +756,7 @@ function wxBoot(){
   if(WXB)return;WXB=true;
   if(WX.t!=null&&Date.now()-WX.ts<1800000)return;
   if(wxFix()){wxLoad(true);return}
+  return;
   let ok=false;try{ok=localStorage.getItem('diario-clima-ok')==='1'}catch(e){}
   if(navigator.permissions&&navigator.permissions.query&&navigator.geolocation){navigator.permissions.query({name:'geolocation'}).then(p=>{if(p.state==='granted'||(ok&&p.state!=='denied'))wxLoad(true)}).catch(()=>{if(ok)wxLoad(true)})}
   else if(ok)wxLoad(true);
