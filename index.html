@@ -583,6 +583,10 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .ownrec .orow .oq{flex:0 0 96px;width:96px;text-align:right}
 .ownrec .orow .x{flex:0 0 36px;min-height:36px;padding:0;background:none;border:0;color:var(--muted)}
 .ownrec .oadd{margin-top:8px;width:100%}
+
+.an{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;margin:8px 0;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:14px;line-height:1.4}
+.an.warn{border-color:rgba(240,170,60,.55);background:rgba(240,170,60,.09)}
+.an.ok{border-color:rgba(110,225,160,.5);background:rgba(110,225,160,.08)}
 </style>
 </head>
 <body>
@@ -1130,7 +1134,7 @@ function soloDetail(x){
   if(x.kind==='own'&&x.rec)rec=`<h2>Receita</h2><div class="ti" style="white-space:pre-wrap">${esc(x.rec)}</div>`;
   const obs=x.obs?`<h2>Observações</h2><div class="ti" style="white-space:pre-wrap">${esc(x.obs)}</div>`:'';
   return `<button class="back" data-go="solo">‹ Jardim</button>
-  <div class="phead"><span class="avatar" style="background:color-mix(in srgb,${SC[i]} 20%,var(--surface))">${sico(i,'')}</span><h1 class="ptitle">${esc(x.name)}</h1></div>${info}${mat}
+  <div class="phead"><span class="avatar" style="background:color-mix(in srgb,${SC[i]} 20%,var(--surface))">${sico(i,'')}</span><h1 class="ptitle">${esc(x.name)}</h1></div>${info}${mat}${x.kind==="own"&&(x.items||[]).length?`<div class="card" style="cursor:default;padding:14px 16px"><b>🔍 Análise da receita</b>${anHtml(analyzeRecipe(x.items,x.liters))}</div>`:""}
   <div class="row" style="margin:14px 0 0"><button data-modal="sstage" data-id="${x.id}">Mudar estágio</button><button class="ghost" data-modal="soil" data-id="${x.id}">Editar</button></div>
   <h2>Estágios</h2>${tl}${rec}${obs}
   <div class="row" style="margin-top:28px"><button class="danger small" data-delsoil="${x.id}">${ui('trash','')}Excluir solo</button></div>`;
@@ -1319,6 +1323,7 @@ function modalView(){
   if(m.k==='legalT'||m.k==='legalP')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${legalHtml(m.k==='legalT'?'terms':'priv')}<div class="row" style="margin-top:8px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='wxc')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${wxcModal()}<div class="row" style="margin-top:4px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='doar')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">💚 Ajude o Brotar</h2><p>O Brotar é gratuito, sem planos pagos e sem propagandas. Se ele ajuda você e quiser contribuir para manter e melhorar o projeto, sua doação é muito bem-vinda. Ela é voluntária, não muda nada no seu uso do app e <b>não é reembolsável</b>.</p>${DONATE.pix?'<div class="spec"><span>Chave Pix</span><span style="word-break:break-all">'+esc(DONATE.pix)+'</span></div><div class="row"><button data-donacopy="1">Copiar chave Pix</button></div>':''}${DONATE.link?'<div class="row"><a class="btnlink" href="'+esc(DONATE.link)+'" target="_blank" rel="noopener">Doar pelo link</a></div>':''}${!DONATE.pix&&!DONATE.link?'<div class="meta">A forma de doação será liberada em breve. Obrigado pelo carinho!</div>':''}<div class="row" style="margin-top:8px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
+  if(m.k==='solan')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">🔍 Análise da receita</h2>${m.name?'<div class="meta">'+esc(m.name)+'</div>':''}${anHtml(analyzeRecipe(m.items,m.liters))}<div class="row" style="margin-top:12px"><button data-close="1">Entendi</button></div></div></div>`;
   if(m.k==='legalchg')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${m.show?legalHtml(m.show)+'<div class="row" style="margin-top:8px"><button class="ghost" data-lcshow="">Voltar</button></div>':'<h2 style="margin-top:0">📄 Termos e Política atualizados</h2><p>'+TERMS_NOTE+'</p><div class="row"><button class="ghost" data-lcshow="terms">Ler os Termos</button><button class="ghost" data-lcshow="priv">Ler a Política</button></div><div class="row"><button data-lcack="1">Entendi e continuo</button></div><div class="meta">Ao continuar usando o Brotar, você concorda com as versões atualizadas.</div>'}</div></div>`;
   if(m.k==='notifask')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">🔔 Ativar notificações?</h2><p>O Brotar avisa quando você cadastra uma tarefa e lembra você se ficar 7 dias sem registrar nada.</p><div class="row"><button data-notifon="1">Ativar notificações</button><button class="ghost" data-close="1">Agora não</button></div><div class="meta">Você pode mudar isso depois, em Conta.</div></div></div>`;
   if(m.k==='delacc')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">Excluir minha conta</h2><p>Isso apaga de vez a sua conta e tudo o que está salvo na nuvem: plantas, ambientes, tarefas e registros. Não dá para desfazer. As fotos que estão só neste aparelho também serão removidas daqui.</p><div class="meta" style="margin:10px 0 2px"><b>Por que você quer sair?</b> (obrigatório)</div>${DELR.map(([k,n])=>`<label class="acc" style="margin:8px 0"><input type="radio" name="dr" value="${k}"${m.reason===k?' checked':''}><span>${n}</span></label>`).join('')}<label for="dr-d" style="margin-top:10px">Quer contar mais? (opcional)</label><textarea id="dr-d" maxlength="500" rows="3" placeholder="Sua opinião ajuda a melhorar o app">${esc(m.detail||'')}</textarea><label for="dr-t" style="margin-top:10px">Para confirmar, digite EXCLUIR</label><input id="dr-t" autocomplete="off" autocapitalize="characters" value="${esc(m.typed||'')}">${m.err?`<div class="amsg err" role="alert">${esc(m.err)}</div>`:''}<div class="row"><button class="danger" data-delaccgo="1"${m.busy?' disabled':''}>${m.busy?'Excluindo…':'Excluir definitivamente'}</button><button class="ghost" data-close="1">Cancelar</button></div></div></div>`;
@@ -1433,6 +1438,51 @@ async function authGo(kind){
   render();
 }
 const DONATE={pix:'',link:''};
+/* ===== Análise básica da receita de solo ===== */
+const _nz=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function qParse(q){
+  const m=String(q||'').replace(',','.').match(/(\d+(?:\.\d+)?)\s*(kg|g|ml|l|litros?|partes?|parte|%|colher(?:es)?|xicaras?)?/i);
+  if(!m)return null;let n=parseFloat(m[1]),u=_nz(m[2]||'');
+  if(u==='kg'){n*=1000;u='g'}
+  else if(u==='ml'){n/=1000;u='l'}
+  else if(/^litro|^l$/.test(u))u='l';
+  else if(/^parte/.test(u))u='p';
+  return{n,u};
+}
+const RX={aer:/perlita|vermiculita|casca de arroz|arroz carbon|argila|areia|pomice|pedra pome/,rich:/humus|minhoca|vermicomposto|composto|esterco|estrume|bokashi/,fresh:/esterco|estrume/,cured:/curtid|compostad|maturad/,acid:/turfa|peat|sphagnum/,lime:/calcario|dolomita|\bcal\b|concha|casca de ovo|cinza/,nrich:/sangue|guano|osso|crust|quitina|mamona|pena|pluma|peixe|torta/};
+function analyzeRecipe(items,liters){
+  const out=[],it=(items||[]).filter(r=>r&&(r.n||r.q));
+  if(!it.length)return [{l:'info',t:'Cadastre os insumos e as quantidades para receber a análise.'}];
+  const base=it.filter(r=>r.g==='base'),add=it.filter(r=>r.g==='add');
+  let V=0,rich=0,aer=0,acid=0,relOk=true,semQ=0;
+  base.forEach(r=>{const q=qParse(r.q),n=_nz(r.n);if(!q){semQ++;return}
+    if(q.u==='l'||q.u==='p'||q.u==='%'){V+=q.n;if(RX.rich.test(n))rich+=q.n;if(RX.aer.test(n))aer+=q.n;if(RX.acid.test(n))acid+=q.n}else relOk=false});
+  add.forEach(r=>{if(!qParse(r.q))semQ++});
+  const L=(relOk&&V>0&&base.every(r=>{const q=qParse(r.q);return q&&q.u==='l'}))?V:(liters>0?liters:0);
+  const pc=x=>Math.round(x*100)+'%';
+  if(V>0){
+    const fr=rich/V,fa=aer/V;
+    if(fr>0.4)out.push({l:'warn',t:`Solo muito rico: húmus/composto somam cerca de ${pc(fr)} da base. Em excesso causa sais e nitrogênio altos e pode queimar raízes e mudas. O comum é ficar em até 30–40%.`});
+    if(fa<0.15)out.push({l:'warn',t:`Pouca aeração: perlita, vermiculita ou similares somam cerca de ${pc(fa)}. O solo pode compactar, encharcar e apodrecer raízes. O comum é 20–30%.`});
+    else if(fa<0.2)out.push({l:'info',t:`Aeração um pouco baixa (cerca de ${pc(fa)}). Se a rega demorar a secar, aumente a perlita para 20–30%.`});
+    if(acid/V>0.3&&!add.some(r=>RX.lime.test(_nz(r.n))))out.push({l:'warn',t:`A base tem muita turfa (cerca de ${pc(acid/V)}) e não há calcário ou dolomita. O pH tende a ficar ácido (perto de 4,5–5,5), o que prejudica a absorção de cálcio e magnésio. Considere adicionar calcário ou dolomita.`});
+  }
+  if(it.some(r=>RX.fresh.test(_nz(r.n))&&!RX.cured.test(_nz(r.n))))out.push({l:'warn',t:'Esterco/estrume: se não estiver bem curtido, queima raízes e pode trazer patógenos. Use somente curtido ou composto.'});
+  if(L>0){
+    let sumN=0;
+    add.forEach(r=>{const q=qParse(r.q);if(!q||q.u!=='g')return;const n=_nz(r.n),d=q.n/L;
+      if(RX.lime.test(n)&&d>10)out.push({l:'warn',t:`${r.n}: cerca de ${d.toFixed(1).replace('.',',')} g por litro. Em excesso o pH sobe acima de 7 e bloqueia ferro, manganês e fósforo. O comum é até 10 g por litro.`});
+      if(RX.nrich.test(n)){sumN+=d;if(d>8)out.push({l:'warn',t:`${r.n}: cerca de ${d.toFixed(1).replace('.',',')} g por litro. É um insumo concentrado e pode deixar o solo muito forte. O comum é até 8 g por litro.`})}});
+    if(sumN>20)out.push({l:'warn',t:`Os insumos concentrados somam cerca de ${sumN.toFixed(1).replace('.',',')} g por litro. O solo fica muito forte e pode queimar raízes, principalmente de mudas e clones. Reduza ou deixe maturar mais.`});
+    if(!add.some(r=>RX.nrich.test(_nz(r.n)))&&V>0&&rich/V<0.1)out.push({l:'info',t:'Solo pobre em nutrientes. Sem húmus/composto relevante e sem insumos de nutrição, vai precisar de adubação em cobertura.'});
+  }else if(add.some(r=>qParse(r.q)&&qParse(r.q).u==='g'))out.push({l:'info',t:'Para avaliar se os insumos em gramas estão fortes demais, preencha o volume do solo base em litros (ou o campo Quantidade).'});
+  if(semQ)out.push({l:'info',t:`${semQ} insumo(s) sem quantidade ou com unidade que não consegui ler. A análise fica incompleta.`});
+  if(!out.some(o=>o.l==='warn'))out.unshift({l:'ok',t:'Não encontrei problema evidente nas quantidades informadas.'});
+  out.push({l:'info',t:'É uma estimativa pelos nomes e quantidades, não substitui medição. Meça o pH (ideal de 6,0 a 7,0 em solo) e a EC, deixe o solo maturar e teste em um vaso antes de usar em todas as plantas.'});
+  return out;
+}
+const anHtml=a=>a.map(o=>`<div class="an ${o.l}"><span>${o.l==='warn'?'⚠️':o.l==='ok'?'✅':'ℹ️'}</span><div>${esc(o.t)}</div></div>`).join('');
+
 function oRow(n,q){return `<div class="orow"><input class="on" value="${esc(n||'')}" placeholder="Insumo" aria-label="Insumo"><input class="oq" value="${esc(q||'')}" placeholder="Qtd." aria-label="Quantidade"><button type="button" class="x" data-orem="1" aria-label="Remover insumo">✕</button></div>`}
 function ownHtml(id,x){
   let it=Array.isArray(x.items)?x.items:null;
@@ -1709,11 +1759,12 @@ function commit(){
   if(m.k==='nstage'){const p=plant(m.id),ns=val('f-nst')||p.stage,dt=val('f-sdate')||today();if(ns!==p.stage){p.stage=ns;p.stageDate=dt;p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((a,b)=>b.date.localeCompare(a.date));toast(p.name+' passou para '+ns+' em '+fmt(dt))}}
   if(m.k==='pmvenv'){const p=plant(m.id),e=val('f-env');if(e!==p.env){p.env=e;p.logs.push({id:uid(),type:'Alterar ambiente',date:val('f-date')||today(),vol:'',ph:'',note:'Movida para '+((env(e)||{}).name||'sem ambiente')});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}}
   if(m.k==='envp'){const on=[...document.querySelectorAll('.pchk:checked')].map(c=>c.value);S.plants.forEach(p=>{if(on.includes(p.id))p.env=m.id;else if(p.env===m.id)p.env=''})}
-  if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?ownGet('own-m').rec:'',items:ok==='own'?ownGet('own-m').items:[],obs:val('f-mobs').trim()}}
+  if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?ownGet('own-m').rec:'',items:ok==='own'?ownGet('own-m').items:[],obs:val('f-mobs').trim()};if(ok==='own'&&p.medium.items.length)SOLAN={k:'solan',items:p.medium.items,liters:0,name:p.name}}
   if(m.k==='soil'){const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
     const kind=val('f-sk')||'matinho',start=val('f-sstart')||today(),d={name,kind,brand:kind==='brand'?val('f-sbrand').trim():'',rec:kind==='own'?ownGet('own-s').rec:'',items:kind==='own'?ownGet('own-s').items:[],liters:parseFloat(val('f-sl'))||0,start,mat:soilDays({kind}),obs:val('f-sobs').trim()};
     if(m.id){const x=soil(m.id);Object.assign(x,d);const pl0=(x.logs||[]).find(l=>l.stage===SSTAGES[0]);if(pl0)pl0.date=start;if(x.stage===SSTAGES[0]||x.stage===SSTAGES[1]){x.stageDate=start;const fl=(x.logs||[]).find(l=>l.stage===SSTAGES[1]);if(fl)fl.date=start}}
-    else{S.soils.unshift({id:uid(),...d,stage:SSTAGES[1],stageDate:start,logs:[{stage:SSTAGES[0],date:start},{stage:SSTAGES[1],date:start}]})}
+    if(kind==='own'&&d.items.length)SOLAN={k:'solan',items:d.items,liters:d.liters,name:name};
+    if(m.id){}else{S.soils.unshift({id:uid(),...d,stage:SSTAGES[1],stageDate:start,logs:[{stage:SSTAGES[0],date:start},{stage:SSTAGES[1],date:start}]})}
   }
   if(m.k==='sstage'){const x=soil(m.id),st=val('f-sst'),dt=val('f-ssd')||today();x.stage=st;x.stageDate=dt;x.logs.push({stage:st,date:dt});x.logs.sort((a,b)=>a.date.localeCompare(b.date))}
   if(m.k==='rem'){S.reminders.push({id:uid(),plantId:m.id,task:val('f-task'),every:Math.max(1,parseInt(val('f-every'))||1),last:today()});noteTaskCreated(val('f-task'),today())}
@@ -1723,8 +1774,9 @@ function commit(){
     Promise.resolve(fs).then(srcs=>{const add=srcs.map(src=>({id:uid(),...meta,src}));P.unshift(...add);if(!saveP()){P.splice(0,add.length);return}modal=null;PENDING=[];render()}).catch(()=>toast('Não foi possível ler a imagem.'));
     return;
   }
-  save();modal=null;render();
+  save();modal=null;if(SOLAN){modal=SOLAN;SOLAN=null}render();
 }
+let SOLAN=null;
 
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.auth')){const b=document.querySelector('.auth .go');if(b&&!b.disabled)b.click()}});
 document.addEventListener('input',e=>{if(e.target.id==='f-sug'){SUG.draft=e.target.value;return}if(e.target.classList&&e.target.classList.contains('fgi')){const v=parseFloat(String(e.target.value).replace(',','.'));fset(e.target.dataset.fk2,+e.target.dataset.fi,isNaN(v)?0:v);return}if(e.target.classList&&e.target.classList.contains('oin')){const k=e.target.dataset.ok;FOV[k]=parseFloat(String(e.target.value).replace(',','.'))||0;FOSAVE();const x=document.getElementById('oout-'+k);if(x)x.innerHTML=orgOut(k);return}if(['f-w','f-d','f-h'].includes(e.target.id)){updRec();return}if(e.target.classList&&e.target.classList.contains('fin')){const o=FCV(e.target.dataset.fk);o[e.target.dataset.fv]=parseFloat(String(e.target.value).replace(',','.'))||0;FSAVE();const x=document.getElementById('fout');if(x)x.innerHTML=fertOut(e.target.dataset.fk);return}if(e.target.classList&&e.target.classList.contains('calcin')){const o=e.target.closest('.rec').querySelector('.calcout');o.innerHTML=matOut(parseFloat(String(e.target.value).replace(',','.')))}});
