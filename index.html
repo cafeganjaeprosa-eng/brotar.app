@@ -1082,6 +1082,8 @@ function plantViewOld(p){
 }
 
 const SSTAGES=['Preparo','Fermentação/Maturação','Pronto para uso'];
+const SOILD={matinho:30,own:30,brand:14};
+const soilDays=x=>SOILD[x&&x.kind]||30;
 const SC=['#9A6B3C','#E0A02A','#4DAF6E'];
 const SIC=[
 '<path d="M4 11h16l-1.6 8.2a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8z"/><path d="M8.5 11 16.5 3.5"/><path d="M15 2.5l3 3"/>',
@@ -1143,11 +1145,13 @@ let NEWN=[];
 function autoSoils(){
   if(!S.notifs)S.notifs=[];let ch=false;if(!ORG())return;
   (S.soils||[]).forEach(x=>{
-    if(x.stage===SSTAGES[2]||!(x.mat>0))return;
+    if(x.stage===SSTAGES[2])return;
+    if(!(x.mat>0)){x.mat=soilDays(x);ch=true}
     const ready=addDays(x.start,x.mat);
     if(ready>today()||x.autoReady===ready)return;
     x.stage=SSTAGES[2];x.stageDate=ready;x.autoReady=ready;(x.logs=x.logs||[]).push({stage:SSTAGES[2],date:ready});x.logs.sort((a,b)=>a.date.localeCompare(b.date));
     S.notifs.unshift({id:uid(),date:ready,title:'Solo pronto para uso',text:`${x.name} completou ${pl(x.mat,'dia','dias')} de maturação e passou automaticamente para Pronto para uso.`,soilId:x.id,read:false});ch=true;
+    try{if(canNotify()&&Notification.permission==='granted')nReg().then(r=>r&&r.showNotification('Solo pronto para uso',{body:x.name+' terminou a maturação e está pronto para uso.',icon:'icon-192.png',badge:'badge-96.png',tag:'brotar-solo-'+x.id}))}catch(e){}
   });
   if(ch)save();
 }
@@ -1307,9 +1311,9 @@ function modalView(){
     <label>Tipo de solo</label><input type="hidden" id="f-sk" value="${k}"><div class="seg s3 sm"><button class="${k==='matinho'?'on':''}" data-sk="matinho">Matinho Cheiroso</button><button class="${k==='brand'?'on':''}" data-sk="brand">Solo pronto</button><button class="${k==='own'?'on':''}" data-sk="own">Receita própria</button></div>
     <div id="s-brand" hidden><label>Marca e nome do solo</label><input id="f-sbrand" value="${esc(x.brand||'')}" placeholder="Ex.: marca e nome do produto"></div>
     <div id="s-own" hidden><label>Receita do seu solo</label>${ownHtml('own-s',x)}</div>
-    <div class="two"><div><label>Quantidade (litros)</label><input id="f-sl" type="number" min="0" step="any" inputmode="decimal" value="${x.liters>0?esc(x.liters):''}" placeholder="Ex.: 40"></div><div><label>Maturação (dias)</label><input id="f-smat" type="number" min="0" inputmode="numeric" value="${x.mat>0?esc(x.mat):''}" placeholder="Ex.: 30"></div></div>
+    <label>Quantidade (litros)</label><input id="f-sl" type="number" min="0" step="any" inputmode="decimal" value="${x.liters>0?esc(x.liters):''}" placeholder="Ex.: 40">
     <label>Data do preparo</label><input id="f-sstart" type="date" value="${esc(x.start||today())}">
-    ${isNew?`<div class="two"><div><label>Estágio</label><select id="f-sst">${opts(SSTAGES)}</select></div><div><label>Data do estágio</label><input id="f-ssd" type="date" value="${today()}"></div></div>`:''}
+    <div class="meta" style="margin-top:10px">O solo entra em <b>Fermentação/Maturação</b> e o app avisa quando estiver pronto, conforme o tempo que a comunidade recomenda: 30 dias para o Matinho Cheiroso e receita própria, 14 dias para solo pronto.</div>
     <label>Observações</label><textarea id="f-sobs" rows="2" placeholder="Opcional">${esc(x.obs||'')}</textarea>`;}
   if(m.k==='sstage'){const x=soil(m.id);b=`<h2 style="margin-top:0">Mudar estágio do solo</h2><label>Novo estágio</label><select id="f-sst">${opts(SSTAGES,x.stage)}</select><label>Data da mudança</label><input id="f-ssd" type="date" value="${today()}">`;}
   if(m.k==='legalT'||m.k==='legalP')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${legalHtml(m.k==='legalT'?'terms':'priv')}<div class="row" style="margin-top:8px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
@@ -1707,9 +1711,9 @@ function commit(){
   if(m.k==='envp'){const on=[...document.querySelectorAll('.pchk:checked')].map(c=>c.value);S.plants.forEach(p=>{if(on.includes(p.id))p.env=m.id;else if(p.env===m.id)p.env=''})}
   if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?ownGet('own-m').rec:'',items:ok==='own'?ownGet('own-m').items:[],obs:val('f-mobs').trim()}}
   if(m.k==='soil'){const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
-    const kind=val('f-sk')||'matinho',start=val('f-sstart')||today(),d={name,kind,brand:kind==='brand'?val('f-sbrand').trim():'',rec:kind==='own'?ownGet('own-s').rec:'',items:kind==='own'?ownGet('own-s').items:[],liters:parseFloat(val('f-sl'))||0,start,mat:parseInt(val('f-smat'))||0,obs:val('f-sobs').trim()};
-    if(m.id){const x=soil(m.id);Object.assign(x,d);const pl0=(x.logs||[]).find(l=>l.stage===SSTAGES[0]);if(pl0)pl0.date=start;if(x.stage===SSTAGES[0])x.stageDate=start}
-    else{const st=val('f-sst')||SSTAGES[0],sd=st===SSTAGES[0]?start:(val('f-ssd')||start),logs=[{stage:SSTAGES[0],date:start}];if(st!==SSTAGES[0])logs.push({stage:st,date:sd});S.soils.unshift({id:uid(),...d,stage:st,stageDate:sd,logs})}
+    const kind=val('f-sk')||'matinho',start=val('f-sstart')||today(),d={name,kind,brand:kind==='brand'?val('f-sbrand').trim():'',rec:kind==='own'?ownGet('own-s').rec:'',items:kind==='own'?ownGet('own-s').items:[],liters:parseFloat(val('f-sl'))||0,start,mat:soilDays({kind}),obs:val('f-sobs').trim()};
+    if(m.id){const x=soil(m.id);Object.assign(x,d);const pl0=(x.logs||[]).find(l=>l.stage===SSTAGES[0]);if(pl0)pl0.date=start;if(x.stage===SSTAGES[0]||x.stage===SSTAGES[1]){x.stageDate=start;const fl=(x.logs||[]).find(l=>l.stage===SSTAGES[1]);if(fl)fl.date=start}}
+    else{S.soils.unshift({id:uid(),...d,stage:SSTAGES[1],stageDate:start,logs:[{stage:SSTAGES[0],date:start},{stage:SSTAGES[1],date:start}]})}
   }
   if(m.k==='sstage'){const x=soil(m.id),st=val('f-sst'),dt=val('f-ssd')||today();x.stage=st;x.stageDate=dt;x.logs.push({stage:st,date:dt});x.logs.sort((a,b)=>a.date.localeCompare(b.date))}
   if(m.k==='rem'){S.reminders.push({id:uid(),plantId:m.id,task:val('f-task'),every:Math.max(1,parseInt(val('f-every'))||1),last:today()});noteTaskCreated(val('f-task'),today())}
