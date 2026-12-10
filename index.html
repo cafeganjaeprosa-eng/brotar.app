@@ -603,6 +603,13 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .sdet .pbar{overflow:visible}
 .sdet .pbar i{position:relative;box-shadow:0 0 12px rgba(110,225,160,.55)}
 .sdet .pbar i::after{content:"";position:absolute;right:8px;top:50%;width:16px;height:16px;border-radius:50%;background:#6ee1a0;box-shadow:0 0 10px rgba(110,225,160,.8);transform:translate(0,-50%)}
+
+details.erec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}
+details.erec>summary::-webkit-details-marker{display:none}
+details.erec>summary b.h{margin:0;flex:1}
+details.erec>summary::after{content:"▾";color:var(--accent);font-size:18px;transition:transform .2s}
+details.erec[open]>summary::after{transform:rotate(180deg)}
+details.erec[open]>summary{margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -643,19 +650,19 @@ const lightRows=a=>a.map((l,i)=>`<div class="two"><div><label>${a.length>1?'Luz 
 const readLights=()=>{const w=document.querySelectorAll('.l-watts');return [...document.querySelectorAll('.l-type')].map((s,i)=>({type:s.value,watts:w[i].value}))};
 const lightChip=e=>{const a=lightsOf(e),w=a.reduce((s,l)=>s+(+l.watts||0),0);return a.length>1?a.length+' luzes'+(w?' · '+w+' W':''):esc(a[0].type)+(w?' · '+w+' W':'')};
 const r10=x=>Math.round(x/10)*10;
-function envRec(size){
+function envRec(size,open){
   const [w,d,h]=String(size||'').split('×').map(Number);
   if(!(w>0&&d>0&&h>0))return '<div class="erec"><b class="h">Recomendações</b><div class="meta">Informe largura, profundidade e altura para ver as recomendações.</div></div>';
   const a=w*d/1e4,v=a*h/100,fans=Math.max(1,Math.ceil(a/0.7)),fz=a<=0.5?'15 cm':a<=1.1?'15 a 20 cm':'20 a 30 cm';
   const ex=v*60,exr=r10(Math.max(ex*1.6,60)),duct=exr<=180?'100 mm':exr<=350?'125 mm':exr<=550?'150 mm':'200 mm';
-  return `<div class="erec"><b class="h">Recomendações para ${w}×${d} cm (${nfmt(a,2)} m², ${nfmt(v,2)} m³)</b>
+  return `<details class="erec"${open?' open':''}><summary><b class="h">Recomendações para ${w}×${d} cm (${nfmt(a,2)} m², ${nfmt(v,2)} m³)</b></summary>
   <div class="r">${ui('bulb','')}<div><strong>Iluminação LED: ${r10(a*300)} a ${r10(a*500)} W</strong><span class="meta">Consumo real na tomada. Vegetativo perto do mínimo, floração perto do máximo (PPFD de 600 a 1200).</span></div></div>
   <div class="r">${ui('fan','')}<div><strong>Ventilação interna: ${fans} ventilador${fans>1?'es':''} clip de ${fz}</strong><span class="meta">Brisa leve que mexe as folhas, sem bater direto e forte na planta.</span></div></div>
   <div class="r">${ui('wind','')}<div><strong>Exaustão: ${r10(ex)} m³/h no mínimo, ideal ${exr} m³/h</strong><span class="meta">Troca o ar da tenda 1 vez por minuto. O ideal compensa dutos e filtro de carvão. Exaustor de ${duct}, de preferência com controle de velocidade.</span></div></div>
-  <div class="meta" style="margin-top:6px">Valores estimados a partir do tamanho. Ajuste conforme a temperatura e a umidade.</div></div>`;
+  <div class="meta" style="margin-top:6px">Valores estimados a partir do tamanho. Ajuste conforme a temperatura e a umidade.</div></details>`;
 }
 const envSize=()=>val('f-size')==='custom'?[val('f-w'),val('f-d'),val('f-h')].join('×'):val('f-size');
-const updRec=()=>{const x=document.getElementById('erec');if(x)x.innerHTML=envRec(envSize())};
+const updRec=()=>{const x=document.getElementById('erec');if(x)x.innerHTML=envRec(envSize(),true)};
 function specs(e){
   if(e.type==='out')return [['Tipo','Outdoor'],['Luz por dia',e.hours?e.hours+' h':'Não informado'],['Sol direto na planta',e.sun?e.sun+' h por dia':'Não informado'],['Luz complementar',e.supp?'Sim':'Não']];
   return [['Tamanho',e.size+' cm'],...lightsOf(e).map((l,i,a)=>[a.length>1?'Luz '+(i+1):'Iluminação',l.type+(l.watts?' · '+l.watts+' W':'')]),
@@ -1286,7 +1293,7 @@ function modalView(){
     <label>Nome</label><input id="f-name" value="${esc(v.name||'')}" placeholder="Ex.: Tenda principal"><label>Tipo de ambiente</label><input type="hidden" id="f-etype" value="${out?'out':'in'}"><div class="seg"><button class="${out?'':'on'}" data-etype="in">${eico(false,'')}Indoor</button><button class="${out?'on':''}" data-etype="out">${eico(true,'')}Outdoor</button></div><div id="eout"${out?'':' hidden'}><label>Horas de luz por dia</label><input id="f-hours" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(v.hours||'')}" placeholder="Ex.: 14"><label>Sol direto na planta (horas por dia)</label><input id="f-sun" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(v.sun||'')}" placeholder="Ex.: 6"><div class="check"><input id="f-supp" type="checkbox"${v.supp?' checked':''}><label for="f-supp" style="margin:0">Tem luz complementar</label></div></div><div id="ein"${out?' hidden':''}>
     <label>Tamanho do espaço (cm)</label><select id="f-size">${opts(SIZES,custom?'':v.size)}<option value="custom"${custom?' selected':''}>Personalizado</option></select>
     <div class="three" id="custom" style="display:${custom?'grid':'none'}"><div><label>Largura</label><input id="f-w" type="number" min="1" inputmode="numeric" value="${custom?esc(v.size.split('×')[0]):''}"></div><div><label>Profund.</label><input id="f-d" type="number" min="1" inputmode="numeric" value="${custom?esc(v.size.split('×')[1]):''}"></div><div><label>Altura</label><input id="f-h" type="number" min="1" inputmode="numeric" value="${custom?esc(v.size.split('×')[2]):''}"></div></div>
-    <div id="erec">${envRec(custom?v.size:(v.size||SIZES[0]))}</div>
+    <div id="erec">${envRec(custom?v.size:(v.size||SIZES[0]),true)}</div>
     <label>Quantidade de luzes (LEDs)</label><input id="f-lq" type="number" min="1" max="12" inputmode="numeric" value="${lightsOf(v).length}"><div id="lights">${lightRows(lightsOf(v))}</div>
     <div class="two"><div><label>Ventilação</label><select id="f-vent">${opts(VENTS,v.vent)}</select></div><div><label>Quantidade</label><input id="f-vq" type="number" min="1" value="${esc(v.ventQty||1)}"></div></div>
     <div class="two"><div><label>Exaustão</label><select id="f-exh">${opts(EXH,v.exh)}</select></div><div><label>Vazão (m³/h)</label><input id="f-flow" type="number" min="0" inputmode="numeric" value="${esc(v.flow||'')}"></div></div>
