@@ -569,6 +569,13 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .seg.s4 button{border-radius:14px;border:1px solid transparent}
 .seg.s4 button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 16%,transparent));border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--ink);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 25%,transparent)}
 .seg.s4 button.on svg{color:inherit!important}
+
+/* ===== Cabeçalho simples da planta (sem imagem de fundo) ===== */
+.phero{background:none!important;border:0;box-shadow:none;min-height:0;padding:52px 2px 4px;margin:0;border-radius:0;overflow:visible;color:var(--ink)}
+.phero::before,.phero::after{display:none!important}
+.phero .hbtn{top:0;width:42px;height:42px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:none}
+.phero h1{color:var(--ink);text-shadow:none;font-size:30px;margin:0 0 10px}
+.phero .chips .chip{backdrop-filter:none}
 </style>
 </head>
 <body>
