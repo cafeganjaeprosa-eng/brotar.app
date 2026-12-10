@@ -1172,10 +1172,18 @@ function soilVis(){
 }
 UII.bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>';UIC.bell='#E0A02A';
 let NEWN=[];
+function soilRebuild(x){
+  const t=today(),n=x.mat>0?x.mat:soilDays(x),ready=addDays(x.start,n);
+  S.notifs=(S.notifs||[]).filter(k=>!(k.soilId===x.id&&k.title==='Solo pronto para uso'));delete x.autoReady;
+  if(x.start>t){x.stage=SSTAGES[0];x.stageDate=x.start;x.logs=[{stage:SSTAGES[0],date:x.start}]}
+  else if(ready>t){x.stage=SSTAGES[1];x.stageDate=x.start;x.logs=[{stage:SSTAGES[0],date:x.start},{stage:SSTAGES[1],date:x.start}]}
+  else{x.stage=SSTAGES[2];x.stageDate=ready;x.autoReady=ready;x.logs=[{stage:SSTAGES[0],date:x.start},{stage:SSTAGES[1],date:x.start},{stage:SSTAGES[2],date:ready}]}
+}
 function autoSoils(){
   if(!S.notifs)S.notifs=[];let ch=false;if(!ORG())return;
   (S.soils||[]).forEach(x=>{
     if(x.stage===SSTAGES[2])return;
+    if(x.stage===SSTAGES[0]&&x.start<=today()){x.stage=SSTAGES[1];x.stageDate=x.start;x.logs=x.logs||[];if(!x.logs.some(l=>l.stage===SSTAGES[1]))x.logs.push({stage:SSTAGES[1],date:x.start});ch=true}
     if(!(x.mat>0)){x.mat=soilDays(x);ch=true}
     const ready=addDays(x.start,x.mat);
     if(ready>today()||x.autoReady===ready)return;
@@ -1788,7 +1796,7 @@ function commit(){
   if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?ownGet('own-m').rec:'',items:ok==='own'?ownGet('own-m').items:[],obs:val('f-mobs').trim()};if(ok==='own'&&p.medium.items.length)SOLAN={k:'solan',items:p.medium.items,liters:0,name:p.name}}
   if(m.k==='soil'){const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
     const kind=val('f-sk')||'matinho',start=val('f-sstart')||today(),d={name,kind,brand:kind==='brand'?val('f-sbrand').trim():'',rec:kind==='own'?ownGet('own-s').rec:'',items:kind==='own'?ownGet('own-s').items:[],liters:parseFloat(val('f-sl'))||0,start,mat:soilDays({kind}),obs:val('f-sobs').trim()};
-    if(m.id){const x=soil(m.id);Object.assign(x,d);const pl0=(x.logs||[]).find(l=>l.stage===SSTAGES[0]);if(pl0)pl0.date=start;if(x.stage===SSTAGES[0]||x.stage===SSTAGES[1]){x.stageDate=start;const fl=(x.logs||[]).find(l=>l.stage===SSTAGES[1]);if(fl)fl.date=start}}
+    if(m.id){const x=soil(m.id),oldS=x.start,oldM=x.mat;Object.assign(x,d);const pl0=(x.logs||[]).find(l=>l.stage===SSTAGES[0]);if(pl0)pl0.date=start;if(x.stage===SSTAGES[0]||x.stage===SSTAGES[1]){x.stageDate=start;const fl=(x.logs||[]).find(l=>l.stage===SSTAGES[1]);if(fl)fl.date=start}if(oldS!==x.start||oldM!==x.mat)soilRebuild(x)}
     if(kind==='own'&&d.items.length)SOLAN={k:'solan',items:d.items,liters:d.liters,name:name};
     if(m.id){}else{S.soils.unshift({id:uid(),...d,stage:SSTAGES[1],stageDate:start,logs:[{stage:SSTAGES[0],date:start},{stage:SSTAGES[1],date:start}]})}
   }
