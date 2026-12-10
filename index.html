@@ -1271,15 +1271,17 @@ function doInstall(){
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e});
 addEventListener('appinstalled',()=>{INST=null;AU.inst=false;toast('Brotar instalado.')});
 let AU={tab:'in',msg:'',kind:'',busy:false},SYNC={st:'',at:LS.get('diario-sync-at')||''},PUSHT=null;
-const needAuth=()=>!SESSION&&LS.get('diario-semconta')!=='1';
+const needAuth=()=>!SESSION;
+const guestData=()=>!SESSION&&hasData(S)&&!LS.get('diario-dono');
 const hasData=d=>d&&['plants','envs','tasks','reminders','soils','diary'].some(k=>(d[k]||[]).length);
 const hasCloud=d=>hasData(d)||!!(d&&d.mode);
+(()=>{try{if(guestData())AU.tab='up'}catch(e){}})();
 const ORG=()=>S.mode==='organico';
 const AERR={invalid_credentials:'E-mail ou senha incorretos.',email_not_confirmed:'Confirme o seu e-mail antes de entrar. Abra o link que enviamos e tente de novo.',user_already_exists:'Já existe uma conta com esse e-mail. Toque em Entrar.',email_exists:'Já existe uma conta com esse e-mail. Toque em Entrar.',weak_password:'Senha fraca. Use pelo menos 6 caracteres.',over_email_send_rate_limit:'Muitos e-mails enviados agora. Espere alguns minutos e tente de novo.',over_request_rate_limit:'Muitas tentativas. Espere um pouco e tente de novo.',validation_failed:'Confira o e-mail digitado.',email_address_invalid:'Esse e-mail não é válido.',signup_disabled:'Cadastro desativado no servidor.'};
 async function sbReq(path,{method='GET',body,auth,prefer,hdr}={}){
 function inFrame(){try{return window.self!==window.top}catch(e){return true}}
   const h={'apikey':SBK,'Content-Type':'application/json'};if(auth&&SESSION)h.Authorization='Bearer '+SESSION.access_token;if(prefer)h.Prefer=prefer;if(hdr)Object.assign(h,hdr);
-  let r;try{r=await fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw {msg:(inFrame()?'Aqui dentro do Claude o login fica bloqueado. Ele funciona no app instalado (APK ou Chrome). Por enquanto, use sem conta.':'Sem conexão com o servidor. Verifique a internet e tente de novo.')}}
+  let r;try{r=await fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw {msg:(inFrame()?'Aqui dentro do Claude o login fica bloqueado. Ele funciona no app instalado (APK ou Chrome).':'Sem conexão com o servidor. Verifique a internet e tente de novo.')}}
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok)throw {status:r.status,msg:(j&&AERR[j.error_code||j.code])||(j&&(j.msg||j.message||j.error_description))||'Erro '+r.status};
   return j;
@@ -1363,7 +1365,7 @@ function authView(){
   const lead=np?'Digite a senha nova duas vezes. Depois você já entra no app.':rec?'Digite o e-mail da sua conta. Enviamos um link para criar uma senha nova.':up?'Salve seu diário na nuvem e use em qualquer celular.':'Entre para continuar cuidando das suas plantas.';
   const trail=STAGES.map((s,i)=>`<i style="background:${C[i]};--n:${i}" title="${s}"></i>`).join('<b></b>');
   return `<div class="auth${still?' still':''}"><div class="ahero"><div class="rings"><span></span><span></span><span></span></div>${LOGOA('f')}<h1 class="sr">Brotar</h1><p class="tag">Seu diário de cultivo, do broto à colheita.</p><div class="trail" aria-hidden="true">${trail}</div></div>
-  <div class="asheet"><h2>${ttl}</h2><p class="lead">${lead}</p>
+  <div class="asheet">${guestData()&&!rec&&!np?'<div class="amsg ok" role="status" style="margin:0 0 12px"><b>Crie sua conta para continuar.</b> O Brotar agora exige uma conta. As plantas, tarefas e registros que estão neste aparelho serão salvos nela, sem perder nada.</div>':''}<h2>${ttl}</h2><p class="lead">${lead}</p>
   ${rec||np?'':`<div class="seg"><button class="${up?'':'on'}" data-atab="in">Entrar</button><button class="${up?'on':''}" data-atab="up">Criar conta</button></div>`}
   ${np?'':`<label for="a-em">E-mail</label><div class="afield"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 8 8 5.5L20 8"/></svg><input id="a-em" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="${esc(AU.em||'')}"></div>`}
   ${rec?'':`<label for="a-pw">${np?'Senha nova':'Senha'}</label><div class="afield"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input id="a-pw" type="password" class="pw" autocomplete="${up||np?'new-password':'current-password'}" placeholder="${up||np?'Pelo menos 6 caracteres':'Sua senha'}" value="${esc(AU.pw||'')}"><button type="button" class="eye" data-eye="a-pw" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`}
@@ -1373,8 +1375,7 @@ function authView(){
   ${AU.msg?`<div class="amsg ${AU.kind||'err'}" role="${AU.kind==='ok'?'status':'alert'}">${esc(AU.msg)}</div>`:''}
   ${rec?'<div class="alinks"><button data-atab="in">‹ Voltar para entrar</button></div>':(!up&&!np?'<div class="alinks"><button data-atab="rec">Esqueci minha senha</button></div>':'')}
   ${canInstall()&&!np?`<div class="alinks" style="justify-content:center"><button data-install="1">📲 Instalar o app no celular</button></div>${AU.inst?`<div class="amsg ok" role="status">${esc(instHelp())}</div>`:''}`:''}
-  ${np?'':`<div class="or"><span>ou</span></div>`}
-  ${np?'':`<div class="skip"><button data-askip="1">Usar sem conta por enquanto</button><div class="meta" style="margin-top:8px;text-align:center">Sem conta, os dados ficam só neste aparelho.</div></div>`}</div></div>`;
+</div></div>`;
 }
 let MSEL='';
 function modeView(){
@@ -1600,7 +1601,6 @@ document.addEventListener('click',e=>{
   if(d.install){doInstall();return}
   if(d.atab){AU.ok=!!(document.getElementById('a-ok')||{}).checked;AU.em=val('a-em')||AU.em;AU.pw='';AU.pw2='';AU.tab=d.atab;AU.msg='';render();return}
   if(d.auth){authGo(d.auth);return}
-  if(d.askip){LS.set('diario-semconta','1');render();return}
   if(d.legal){AU.em=val('a-em')||AU.em;AU.pw=val('a-pw');AU.pw2=val('a-pw2');AU.ok=!!(document.getElementById('a-ok')||{}).checked;AU.legal=d.legal;render();window.scrollTo(0,0);return}
   if(d.legalx){AU.legal='';render();return}
   if(d.sugsend){sugSend();return}
