@@ -610,6 +610,32 @@ details.erec>summary b.h{margin:0;flex:1}
 details.erec>summary::after{content:"▾";color:var(--accent);font-size:18px;transition:transform .2s}
 details.erec[open]>summary::after{transform:rotate(180deg)}
 details.erec[open]>summary{margin-bottom:6px}
+
+/* ===== Página do ambiente ===== */
+.edet .eh1{display:flex;align-items:center;gap:10px;font-size:38px;background:linear-gradient(90deg,#b6f2c8,#e9d98a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.edet .eh1 .ehi{width:46px;height:46px;border-radius:14px;-webkit-text-fill-color:initial}
+.espec{border-radius:20px;border:1px solid rgba(110,225,160,.28);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));padding:4px 16px;margin-bottom:16px;box-shadow:0 0 24px rgba(110,225,160,.08)}
+.espec .er{display:flex;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+.espec .er:first-child{border-top:0}
+.ei-i{width:30px;height:30px;flex:0 0 30px}
+.espec .el{color:var(--muted);flex:0 0 auto}
+.espec .ev{margin-left:auto;text-align:right;font-weight:600;min-width:0}
+.espec .ev em{font-style:normal;font-weight:500;color:var(--muted)}
+.espec .ev.pill{padding:6px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+.eact{display:grid;grid-template-columns:1.7fr 1fr 1fr;gap:8px;margin:0 0 14px}.eact button{font-size:14px;white-space:nowrap}
+.eact button{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border-radius:16px;font-weight:700;min-height:52px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14)}
+.eact button .ei-i{width:22px;height:22px;flex:0 0 22px}
+.eact button.ghost:nth-child(2){color:#6ee1a0;border-color:rgba(110,225,160,.4)}
+.eact button.danger{color:#ff8a5c;border-color:rgba(255,138,92,.6);background:linear-gradient(160deg,rgba(255,138,92,.14),rgba(255,138,92,.04))}
+.edet details.erec{border-radius:20px;background:linear-gradient(160deg,rgba(110,225,160,.16),rgba(110,225,160,.05));border-color:rgba(110,225,160,.4);padding:16px;position:relative;overflow:hidden}
+.edet details.erec>summary{gap:12px}
+.edet details.erec>summary .ei-i{width:34px;height:34px;flex:0 0 34px}
+.edet details.erec>summary b.h{font-size:17px;line-height:1.3}
+.edet h2{display:flex;align-items:center;gap:8px;margin:22px 0 12px}
+.edet h2 .ei-i{width:22px;height:22px;flex:0 0 22px}
+.edet .card.eplant{border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border-color:rgba(255,255,255,.14)}
+.edet .card.eplant h3{display:flex;align-items:center;gap:10px;font-size:24px}
+.edet .card.eplant h3 .sico{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -655,7 +681,7 @@ function envRec(size,open){
   if(!(w>0&&d>0&&h>0))return '<div class="erec"><b class="h">Recomendações</b><div class="meta">Informe largura, profundidade e altura para ver as recomendações.</div></div>';
   const a=w*d/1e4,v=a*h/100,fans=Math.max(1,Math.ceil(a/0.7)),fz=a<=0.5?'15 cm':a<=1.1?'15 a 20 cm':'20 a 30 cm';
   const ex=v*60,exr=r10(Math.max(ex*1.6,60)),duct=exr<=180?'100 mm':exr<=350?'125 mm':exr<=550?'150 mm':'200 mm';
-  return `<details class="erec"${open?' open':''}><summary><b class="h">Recomendações para ${w}×${d} cm (${nfmt(a,2)} m², ${nfmt(v,2)} m³)</b></summary>
+  return `<details class="erec"${open?' open':''}><summary>${eIc('leaf')}<b class="h">Recomendações para ${w}×${d} cm (${nfmt(a,2)} m², ${nfmt(v,2)} m³)</b></summary>
   <div class="r">${ui('bulb','')}<div><strong>Iluminação LED: ${r10(a*300)} a ${r10(a*500)} W</strong><span class="meta">Consumo real na tomada. Vegetativo perto do mínimo, floração perto do máximo (PPFD de 600 a 1200).</span></div></div>
   <div class="r">${ui('fan','')}<div><strong>Ventilação interna: ${fans} ventilador${fans>1?'es':''} clip de ${fz}</strong><span class="meta">Brisa leve que mexe as folhas, sem bater direto e forte na planta.</span></div></div>
   <div class="r">${ui('wind','')}<div><strong>Exaustão: ${r10(ex)} m³/h no mínimo, ideal ${exr} m³/h</strong><span class="meta">Troca o ar da tenda 1 vez por minuto. O ideal compensa dutos e filtro de carvão. Exaustor de ${duct}, de preferência com controle de velocidade.</span></div></div>
@@ -890,14 +916,52 @@ function envList(){
   return `<header class="top" style="align-items:center"><h1>Jardim</h1><button class="addbtn" data-modal="env" aria-label="Novo ambiente">+</button></header>${gsub('env')}
   ${items||'<div class="empty">Comece cadastrando o espaço de cultivo: tamanho, iluminação, ventilação e exaustão.</div>'}`;
 }
+const EI={
+size:'<path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',
+light:'<path d="M4 9h16l-2 5H6z"/><path d="M7 17v2M12 17v3M17 17v2"/><path d="M8 5l1 2M12 4v3M16 5l-1 2"/>',
+fan:'<circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4-1-6 1-7 2 1 2 4-1 7zM14 12c4-1 6-1 7 1-1 2-4 2-7-1zM12 14c1 4 1 6-1 7-2-1-2-4 1-7zM10 12c-4 1-6 1-7-1 1-2 4-2 7 1z"/>',
+exh:'<path d="M3 8h6v8H3z"/><path d="M9 9l5-3v12l-5-3"/><path d="M17 9h4M17 12h4M17 15h4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
+type:'<path d="M3 20h18"/><path d="M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/>',
+lamp:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+sprout:'<path d="M12 21v-8"/><path d="M12 13c-.3-3.3-2.7-5-6-5 0 3.2 2.5 5 6 5z"/><path d="M12 11c.3-3 2.4-4.7 6-4.7-.2 3-2.6 4.7-6 4.7z"/>',
+pen:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+trash:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/>',
+leaf:'<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15z"/><path d="M5 19c3-5 6-8 10-10"/>'};
+const eIc=(k,c)=>`<svg class="ei-i" style="color:${c||'#6ee1a0'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EI[k]}</svg>`;
+function specRows(e){
+  const A='#6ee1a0',Y='#f2c14e';
+  if(e.type==='out')return [
+    ['type','Tipo',`<span class="ev pill">Outdoor</span>`,A],
+    ['clock','Luz por dia',e.hours?esc(e.hours)+' h':'<em>Não informado</em>',Y],
+    ['sun','Sol direto na planta',e.sun?esc(e.sun)+' h por dia':'<em>Não informado</em>',Y],
+    ['lamp','Luz complementar',e.supp?'Sim':'<em>Não</em>',A]];
+  const ls=lightsOf(e);
+  return [['size','Tamanho',`<span class="ev pill">${esc(e.size)} cm</span>`,A],
+    ...ls.map((l,i,a)=>['light',a.length>1?'Luz '+(i+1):'Iluminação',esc(l.type)+(l.watts?' · '+esc(l.watts)+' W':''),Y]),
+    ['fan','Ventilação',e.vent==='Nenhuma'||!e.vent?'<em>Nenhuma</em>':esc(e.vent)+(e.ventQty>1?' ×'+e.ventQty:''),A],
+    ['exh','Exaustão',e.exh==='Nenhuma'||!e.exh?'<em>Nenhuma</em>':esc(e.exh)+(e.flow?' · '+esc(e.flow)+' m³/h':'')+(e.carbon?' · filtro de carvão':''),A]];
+}
+function outRec(e){
+  const h=+e.hours||0,sn=+e.sun||0,t=[];
+  if(sn&&sn<6)t.push(['sun','Pouco sol direto','Com menos de 6 h de sol direto por dia a planta cresce mais devagar e produz menos. O ideal é de 6 a 8 h ou mais.']);
+  else if(sn)t.push(['sun','Sol direto bom','Você informou '+nfmt(sn,1)+' h de sol direto por dia, uma boa quantidade para o cultivo ao ar livre.']);
+  else t.push(['sun','Sol direto','Procure um local com 6 a 8 h de sol direto por dia, de preferência pela manhã e começo da tarde.']);
+  if(e.supp)t.push(['lamp','Luz complementar','Use só no vegetativo para estender o dia. Na floração, evite acender luz à noite: ela pode atrasar ou interromper a floração.']);
+  else t.push(['lamp','Dias curtos e longos','A floração ao ar livre começa naturalmente quando os dias encurtam. Luz de poste ou de casa à noite pode atrapalhar.']);
+  t.push(['fan','Vento e chuva','Um pouco de vento fortalece o caule. Em semanas de chuva forte, proteja os botões para evitar mofo.']);
+  return `<details class="erec"><summary>${eIc('leaf')}<b class="h">Dicas para cultivo outdoor</b></summary>${t.map(([k,a,b])=>`<div class="r">${eIc(k,'#f2c14e')}<div><strong>${a}</strong><span class="meta">${b}</span></div></div>`).join('')}<div class="meta" style="margin-top:6px">Orientações gerais. Ajuste ao clima da sua região.</div></details>`;
+}
 function envDetail(e){
   if(!e)return envList();
-  const ps=S.plants.filter(p=>p.env===e.id).map(p=>`<button class="card" data-open="${p.id}"><h3>${esc(p.name)}</h3>${strip(p)}</button>`).join('');
-  return `<button class="back" data-go="env">‹ Ambientes</button><header class="top"><h1>${esc(e.name)}</h1></header>
-  ${specs(e).map(([a,b])=>`<div class="spec"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}
-  <div class="row"><button class="ghost" data-modal="envp" data-id="${e.id}">Escolher plantas</button><button class="ghost" data-modal="env" data-id="${e.id}">Editar</button><button class="danger" data-delenv="${e.id}">Excluir</button></div>
-  ${e.type==='out'?'':envRec(e.size)}
-  <h2>Plantas neste ambiente</h2>${ps||'<div class="empty">Nenhuma planta aqui ainda.</div>'}`;
+  const out=e.type==='out';
+  const ps=S.plants.filter(p=>p.env===e.id).map(p=>`<button class="card eplant" data-open="${p.id}"><h3>${ico(Math.max(0,six(p.stage)),'sico')}${esc(p.name)}</h3>${strip(p)}</button>`).join('');
+  return `<div class="edet"><button class="back" data-go="env">‹ Ambientes</button><header class="top"><h1 class="eh1">${esc(e.name)} ${eico(out,'ehi')}</h1></header>
+  <div class="espec">${specRows(e).map(([k,a,b,c])=>`<div class="er">${eIc(k,c)}<span class="el">${a}</span><span class="ev">${b}</span></div>`).join('')}</div>
+  <div class="eact"><button class="ghost" data-modal="envp" data-id="${e.id}">${eIc('sprout')}<span>Escolher plantas</span></button><button class="ghost" data-modal="env" data-id="${e.id}">${eIc('pen')}<span>Editar</span></button><button class="danger" data-delenv="${e.id}">${eIc('trash','#ff8a5c')}<span>Excluir</span></button></div>
+  ${out?outRec(e):envRec(e.size)}
+  <h2>Plantas neste ambiente ${eIc('leaf')}</h2>${ps||'<div class="empty">Nenhuma planta aqui ainda.</div>'}</div>`;
 }
 
 const gsub=k=>`<div class="gtabs" role="tablist"><button role="tab" class="${k==='list'?'on':''}" data-go="list">Plantas</button><button role="tab" class="${k==='env'?'on':''}" data-go="env">Ambientes</button>${ORG()?`<button role="tab" class="${k==='solo'?'on':''}" data-go="solo">Solo</button>`:''}</div>`;
