@@ -576,6 +576,13 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .phero .hbtn{top:0;width:42px;height:42px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:none}
 .phero h1{color:var(--ink);text-shadow:none;font-size:30px;margin:0 0 10px}
 .phero .chips .chip{backdrop-filter:none}
+
+.ownrec .orow{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.ownrec .og .orow:first-child{border-top:0}
+.ownrec .orow .on{flex:1 1 auto;min-width:0}
+.ownrec .orow .oq{flex:0 0 96px;width:96px;text-align:right}
+.ownrec .orow .x{flex:0 0 36px;min-height:36px;padding:0;background:none;border:0;color:var(--muted)}
+.ownrec .oadd{margin-top:8px;width:100%}
 </style>
 </head>
 <body>
@@ -1292,14 +1299,14 @@ function modalView(){
     <div id="m-org" hidden><label>Qual solo orgânico?</label><input type="hidden" id="f-mok" value="${esc(x.ok||'')}"><div class="seg s3 sm"><button class="${x.ok==='matinho'?'on':''}" data-mok="matinho">Matinho Cheiroso</button><button class="${x.ok==='brand'?'on':''}" data-mok="brand">Solo pronto</button><button class="${x.ok==='own'?'on':''}" data-mok="own">Receita própria</button></div>
     <div id="m-mat" hidden><details class="rd"><summary>Calcular receita do Matinho Cheiroso</summary>${recipeHtml()}</details></div>
     <div id="m-brand" hidden><label>Marca e nome do solo</label><input id="f-mbrand" value="${esc(x.brand||'')}" placeholder="Ex.: marca e nome do produto"></div>
-    <div id="m-own" hidden><label>Receita do seu solo</label><textarea id="f-mrec" rows="5" placeholder="Ingredientes e proporções">${esc(x.rec||'')}</textarea></div></div>
+    <div id="m-own" hidden><label>Receita do seu solo</label>${ownHtml('own-m',x)}</div></div>
     <label>Observações</label><textarea id="f-mobs" rows="2" placeholder="Opcional">${esc(x.obs||'')}</textarea>`;}
   if(m.k==='soil'){const x=m.id?soil(m.id):{},isNew=!m.id,k=x.kind||'matinho';
     b=`<h2 style="margin-top:0">${isNew?'Novo solo':'Editar solo'}</h2>
     <label>Nome</label><input id="f-name" value="${esc(x.name||'')}" placeholder="Ex.: Lote 1 de Matinho">
     <label>Tipo de solo</label><input type="hidden" id="f-sk" value="${k}"><div class="seg s3 sm"><button class="${k==='matinho'?'on':''}" data-sk="matinho">Matinho Cheiroso</button><button class="${k==='brand'?'on':''}" data-sk="brand">Solo pronto</button><button class="${k==='own'?'on':''}" data-sk="own">Receita própria</button></div>
     <div id="s-brand" hidden><label>Marca e nome do solo</label><input id="f-sbrand" value="${esc(x.brand||'')}" placeholder="Ex.: marca e nome do produto"></div>
-    <div id="s-own" hidden><label>Receita do seu solo</label><textarea id="f-srec" rows="5" placeholder="Ingredientes e proporções">${esc(x.rec||'')}</textarea></div>
+    <div id="s-own" hidden><label>Receita do seu solo</label>${ownHtml('own-s',x)}</div>
     <div class="two"><div><label>Quantidade (litros)</label><input id="f-sl" type="number" min="0" step="any" inputmode="decimal" value="${x.liters>0?esc(x.liters):''}" placeholder="Ex.: 40"></div><div><label>Maturação (dias)</label><input id="f-smat" type="number" min="0" inputmode="numeric" value="${x.mat>0?esc(x.mat):''}" placeholder="Ex.: 30"></div></div>
     <label>Data do preparo</label><input id="f-sstart" type="date" value="${esc(x.start||today())}">
     ${isNew?`<div class="two"><div><label>Estágio</label><select id="f-sst">${opts(SSTAGES)}</select></div><div><label>Data do estágio</label><input id="f-ssd" type="date" value="${today()}"></div></div>`:''}
@@ -1422,6 +1429,19 @@ async function authGo(kind){
   render();
 }
 const DONATE={pix:'',link:''};
+function oRow(n,q){return `<div class="orow"><input class="on" value="${esc(n||'')}" placeholder="Insumo" aria-label="Insumo"><input class="oq" value="${esc(q||'')}" placeholder="Qtd." aria-label="Quantidade"><button type="button" class="x" data-orem="1" aria-label="Remover insumo">✕</button></div>`}
+function ownHtml(id,x){
+  let it=Array.isArray(x.items)?x.items:null;
+  if(!it)it=(x.rec?x.rec.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>({g:'base',n:l,q:''})):[]);
+  const g=k=>it.filter(r=>r.g===k);const b=g('base'),a=g('add');
+  return `<div class="ownrec" id="${id}"><div class="fst">Base</div><div class="og" data-g="base">${(b.length?b:[{}]).map(r=>oRow(r.n,r.q)).join('')}</div><button type="button" class="ghost oadd" data-oadd="base">＋ Adicionar insumo à base</button><div class="fst" style="margin-top:14px">Adicionar à base</div><div class="og" data-g="add">${a.map(r=>oRow(r.n,r.q)).join('')}</div><button type="button" class="ghost oadd" data-oadd="add">＋ Adicionar insumo</button></div>`}
+function ownGet(id){
+  const root=document.getElementById(id);if(!root)return{items:[],rec:''};
+  const items=[];root.querySelectorAll('.og').forEach(g=>g.querySelectorAll('.orow').forEach(r=>{const n=r.querySelector('.on').value.trim(),q=r.querySelector('.oq').value.trim();if(n||q)items.push({g:g.dataset.g,n,q})}));
+  const line=r=>r.n+(r.q?' — '+r.q:'');const B=items.filter(r=>r.g==='base'),A=items.filter(r=>r.g==='add');
+  const rec=[B.length?'Base\n'+B.map(line).join('\n'):'',A.length?'Adicionar à base\n'+A.map(line).join('\n'):''].filter(Boolean).join('\n\n');
+  return{items,rec};
+}
 /* ===== Aviso de mudança nos Termos e na Política ===== */
 let LCQ=false;
 function termsMaybe(){
@@ -1676,9 +1696,9 @@ function commit(){
   if(m.k==='nstage'){const p=plant(m.id),ns=val('f-nst')||p.stage,dt=val('f-sdate')||today();if(ns!==p.stage){p.stage=ns;p.stageDate=dt;p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((a,b)=>b.date.localeCompare(a.date));toast(p.name+' passou para '+ns+' em '+fmt(dt))}}
   if(m.k==='pmvenv'){const p=plant(m.id),e=val('f-env');if(e!==p.env){p.env=e;p.logs.push({id:uid(),type:'Alterar ambiente',date:val('f-date')||today(),vol:'',ph:'',note:'Movida para '+((env(e)||{}).name||'sem ambiente')});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}}
   if(m.k==='envp'){const on=[...document.querySelectorAll('.pchk:checked')].map(c=>c.value);S.plants.forEach(p=>{if(on.includes(p.id))p.env=m.id;else if(p.env===m.id)p.env=''})}
-  if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?val('f-mrec').trim():'',obs:val('f-mobs').trim()}}
+  if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?ownGet('own-m').rec:'',items:ok==='own'?ownGet('own-m').items:[],obs:val('f-mobs').trim()}}
   if(m.k==='soil'){const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
-    const kind=val('f-sk')||'matinho',start=val('f-sstart')||today(),d={name,kind,brand:kind==='brand'?val('f-sbrand').trim():'',rec:kind==='own'?val('f-srec').trim():'',liters:parseFloat(val('f-sl'))||0,start,mat:parseInt(val('f-smat'))||0,obs:val('f-sobs').trim()};
+    const kind=val('f-sk')||'matinho',start=val('f-sstart')||today(),d={name,kind,brand:kind==='brand'?val('f-sbrand').trim():'',rec:kind==='own'?ownGet('own-s').rec:'',items:kind==='own'?ownGet('own-s').items:[],liters:parseFloat(val('f-sl'))||0,start,mat:parseInt(val('f-smat'))||0,obs:val('f-sobs').trim()};
     if(m.id){const x=soil(m.id);Object.assign(x,d);const pl0=(x.logs||[]).find(l=>l.stage===SSTAGES[0]);if(pl0)pl0.date=start;if(x.stage===SSTAGES[0])x.stageDate=start}
     else{const st=val('f-sst')||SSTAGES[0],sd=st===SSTAGES[0]?start:(val('f-ssd')||start),logs=[{stage:SSTAGES[0],date:start}];if(st!==SSTAGES[0])logs.push({stage:st,date:sd});S.soils.unshift({id:uid(),...d,stage:st,stageDate:sd,logs})}
   }
@@ -1749,6 +1769,8 @@ document.addEventListener('click',e=>{
   if(d.wxpick!==undefined){wxPick(+d.wxpick);return}
   if(d.wxgps){wxGps();return}
   if(d.donacopy){try{navigator.clipboard.writeText(DONATE.pix).then(()=>toast('Chave Pix copiada.'),()=>toast('Não foi possível copiar.'))}catch(e){toast('Não foi possível copiar.')}return}
+  if(d.oadd){const g=t.closest('.ownrec').querySelector('.og[data-g="'+d.oadd+'"]');g.insertAdjacentHTML('beforeend',oRow('',''));const i=g.querySelectorAll('.on');i[i.length-1].focus();return}
+  if(d.orem){const r=t.closest('.orow'),g=r.parentElement;r.remove();if(g.dataset.g==='base'&&!g.children.length)g.insertAdjacentHTML('beforeend',oRow('',''));return}
   if(d.lcack){termsAck();return}
   if(d.lcshow!==undefined){if(modal&&modal.k==='legalchg'){modal.show=d.lcshow||null;render()}return}
   if(d.notifon){notifEnable();return}
