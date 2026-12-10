@@ -540,6 +540,35 @@ nav.tabs button[aria-current="page"]:not(.themebtn)::after{content:"";position:a
 .btnlink{display:inline-block;background:var(--accent);color:#07140c;border-radius:999px;padding:11px 18px;font:700 14px inherit;font-family:inherit;text-decoration:none}
 .sugbtn{background:var(--accent);color:#07140c;border:0;border-radius:999px;padding:9px 14px;font:700 14px inherit;font-family:inherit;min-height:40px;cursor:pointer;white-space:nowrap}.sugbtn.big{width:100%;border-radius:14px;padding:13px;font-size:15.5px}
 .admu{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;word-break:break-word}.chip.okc{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}.admu .chip{cursor:default}.admu button.chip{cursor:pointer}
+
+/* ===== Jardim · página da planta (visual vidro) ===== */
+.phero{margin:0;border-radius:24px;min-height:176px;padding:64px 16px 14px;border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.phero::before{content:"";position:absolute;right:-10px;top:-6px;width:56%;height:112%;background:url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%27-120%20-120%20240%20260%27%3E%3Cg%20fill=%27none%27%20stroke=%27rgba%28255%2C255%2C255%2C0.55%29%27%20stroke-width=%271.6%27%20stroke-linejoin=%27round%27%3E%3Cpath%20transform=%22rotate%280%29%22%20d=%22M0%200%20C-13.0%20-30.0%20-10.4%20-70.0%200%20-100%20C10.4%20-70.0%2013.0%20-30.0%200%200Z%22/%3E%3Cpath%20transform=%22rotate%280%29%22%20d=%22M0%200V-85.0%22/%3E%3Cpath%20transform=%22rotate%28-34%29%22%20d=%22M0%200%20C-11.440000000000001%20-26.4%20-9.152000000000001%20-61.599999999999994%200%20-88%20C9.152000000000001%20-61.599999999999994%2011.440000000000001%20-26.4%200%200Z%22/%3E%3Cpath%20transform=%22rotate%28-34%29%22%20d=%22M0%200V-74.8%22/%3E%3Cpath%20transform=%22rotate%2834%29%22%20d=%22M0%200%20C-11.440000000000001%20-26.4%20-9.152000000000001%20-61.599999999999994%200%20-88%20C9.152000000000001%20-61.599999999999994%2011.440000000000001%20-26.4%200%200Z%22/%3E%3Cpath%20transform=%22rotate%2834%29%22%20d=%22M0%200V-74.8%22/%3E%3Cpath%20transform=%22rotate%28-68%29%22%20d=%22M0%200%20C-8.06%20-18.599999999999998%20-6.448%20-43.4%200%20-62%20C6.448%20-43.4%208.06%20-18.599999999999998%200%200Z%22/%3E%3Cpath%20transform=%22rotate%28-68%29%22%20d=%22M0%200V-52.699999999999996%22/%3E%3Cpath%20transform=%22rotate%2868%29%22%20d=%22M0%200%20C-8.06%20-18.599999999999998%20-6.448%20-43.4%200%20-62%20C6.448%20-43.4%208.06%20-18.599999999999998%200%200Z%22/%3E%3Cpath%20transform=%22rotate%2868%29%22%20d=%22M0%200V-52.699999999999996%22/%3E%3Cpath%20transform=%22rotate%28-100%29%22%20d=%22M0%200%20C-4.94%20-11.4%20-3.9520000000000004%20-26.599999999999998%200%20-38%20C3.9520000000000004%20-26.599999999999998%204.94%20-11.4%200%200Z%22/%3E%3Cpath%20transform=%22rotate%28-100%29%22%20d=%22M0%200V-32.3%22/%3E%3Cpath%20transform=%22rotate%28100%29%22%20d=%22M0%200%20C-4.94%20-11.4%20-3.9520000000000004%20-26.599999999999998%200%20-38%20C3.9520000000000004%20-26.599999999999998%204.94%20-11.4%200%200Z%22/%3E%3Cpath%20transform=%22rotate%28100%29%22%20d=%22M0%200V-32.3%22/%3E%3Cpath%20d=%27M0%200V40%27/%3E%3C/g%3E%3Ccircle%20cx=%270%27%20cy=%27-10%27%20r=%27112%27%20fill=%27none%27%20stroke=%27rgba%28255%2C210%2C140%2C0.5%29%27%20stroke-width=%271.2%27/%3E%3C/svg%3E") no-repeat right center/contain;opacity:.55;pointer-events:none;z-index:0}
+.phero::after{background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.45) 100%)}
+.phero .hbtn{top:10px;width:38px;height:38px;font-size:20px;background:rgba(0,0,0,.32);backdrop-filter:blur(6px)}
+.phero h1{font-size:34px;margin:0 0 10px}
+.phero .chips .chip{backdrop-filter:blur(6px)}
+.pcal,.pact,.pcard{background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.pcal{border-radius:22px;padding:12px 8px 12px}
+.pcal .ph .dw{color:var(--sc)!important;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,var(--sc) 14%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent)}
+.pwk{align-items:end}
+.pwk button{padding:6px 0 8px;border-radius:30px;border:1px solid transparent}
+.pwk .sel{background:color-mix(in srgb,var(--sc) 12%,rgba(255,255,255,.04));border-color:color-mix(in srgb,var(--sc) 55%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--sc) 30%,transparent)}
+.pwk .sel small{color:var(--accent);font-weight:700}
+.pwk .sel b{background:color-mix(in srgb,var(--sc) 30%,rgba(0,0,0,.25));border:1px solid color-mix(in srgb,var(--sc) 55%,transparent)}
+.pact{border-radius:22px;padding:12px 10px;gap:8px}
+.pact::before{background:#16301f;border-color:rgba(255,255,255,.12)}
+.pact>button{border-radius:16px;padding:12px 2px 9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.pact>button:nth-child(1){border-color:rgba(232,155,70,.65);background:linear-gradient(160deg,rgba(232,155,70,.30),rgba(232,155,70,.06))}
+.pact>button:nth-child(2){border-color:rgba(110,225,160,.6);background:linear-gradient(160deg,rgba(110,225,160,.26),rgba(110,225,160,.05))}
+.pact>button:nth-child(3){border-color:rgba(176,140,230,.6);background:linear-gradient(160deg,rgba(176,140,230,.28),rgba(120,200,230,.08))}
+.pact>button:nth-child(4){background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04))}
+.pact .ni{width:34px;height:34px}
+.pcard{border-radius:20px}
+.seg.s4{border-radius:18px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));padding:4px;gap:4px;overflow:visible}
+.seg.s4 button{border-radius:14px;border:1px solid transparent}
+.seg.s4 button.on{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 16%,transparent));border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--ink);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 25%,transparent)}
+.seg.s4 button.on svg{color:inherit!important}
 </style>
 </head>
 <body>
@@ -952,7 +981,7 @@ function heroBg(p,i){
   if(ph)return `background-image:url('${ph.src}')`;
   const c=C[i];
   const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><g fill='none' stroke='rgba(255,255,255,0.16)' stroke-width='2'><path d='M20 140C30 90 60 60 110 40'/><path d='M40 120c-14-4-22-16-22-30 14 2 22 14 22 30zM62 98c-14-4-22-16-22-30 14 2 22 14 22 30zM86 76c-14-4-20-16-20-30 14 2 20 14 20 30zM40 120c4-14 16-22 30-22-2 14-14 22-30 22zM62 98c4-14 16-22 30-22-2 14-14 22-30 22zM86 76c4-14 16-22 30-22-2 14-14 22-30 22z'/></g></svg>`;
-  return `background-image:url('data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g,'%27')}'),linear-gradient(160deg,color-mix(in srgb,${c} 70%,#0E2A1E),#0E2A1E)`;
+  return `background-image:linear-gradient(135deg,color-mix(in srgb,${c} 62%,#0E2A1E) 0%,#0E2A1E 78%)`;
 }
 function dayEvents(p,d){
   const ev=[],rel=x=>tplants(x).some(q=>q.id===p.id);
