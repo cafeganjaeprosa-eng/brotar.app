@@ -1208,7 +1208,7 @@ function orgOut(k){
   return `<div class="frow" style="border-top:0"><div class="n"><b>${r.n}</b><small>para ${n2(v,v%1?1:0)} ml de água</small></div><div class="q"><b>${n2(x,2)} ml</b></div></div>`;
 }
 function fertViewOrg(){
-  const tabs=[['mat','Matinho Cheiroso'],['rev','Revitalização'],['prep','Preparos']];
+  const tabs=[['mat','Matinho Cheiroso'],['rev','Revitalização'],['prep','Preparos orgânicos']];
   if(!tabs.some(x=>x[0]===FO))FO='mat';
   const inp=(k,lab,unit)=>`<label for="fo-${k}">${lab}</label><input id="fo-${k}" class="oin" data-ok="${k}" type="number" step="any" min="0" inputmode="decimal" value="${FOV[k]}">`;
   let body;
