@@ -1434,12 +1434,12 @@ function ownHtml(id,x){
   let it=Array.isArray(x.items)?x.items:null;
   if(!it)it=(x.rec?x.rec.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>({g:'base',n:l,q:''})):[]);
   const g=k=>it.filter(r=>r.g===k);const b=g('base'),a=g('add');
-  return `<div class="ownrec" id="${id}"><div class="fst">Base</div><div class="og" data-g="base">${(b.length?b:[{}]).map(r=>oRow(r.n,r.q)).join('')}</div><button type="button" class="ghost oadd" data-oadd="base">＋ Adicionar insumo à base</button><div class="fst" style="margin-top:14px">Adicionar à base</div><div class="og" data-g="add">${a.map(r=>oRow(r.n,r.q)).join('')}</div><button type="button" class="ghost oadd" data-oadd="add">＋ Adicionar insumo</button></div>`}
+  return `<div class="ownrec" id="${id}"><div class="fst">Solo base</div><div class="og" data-g="base">${(b.length?b:[{}]).map(r=>oRow(r.n,r.q)).join('')}</div><button type="button" class="ghost oadd" data-oadd="base">＋ Adicionar ao solo base</button><div class="fst" style="margin-top:14px">Insumos agrícolas</div><div class="og" data-g="add">${a.map(r=>oRow(r.n,r.q)).join('')}</div><button type="button" class="ghost oadd" data-oadd="add">＋ Adicionar insumo agrícola</button></div>`}
 function ownGet(id){
   const root=document.getElementById(id);if(!root)return{items:[],rec:''};
   const items=[];root.querySelectorAll('.og').forEach(g=>g.querySelectorAll('.orow').forEach(r=>{const n=r.querySelector('.on').value.trim(),q=r.querySelector('.oq').value.trim();if(n||q)items.push({g:g.dataset.g,n,q})}));
   const line=r=>r.n+(r.q?' — '+r.q:'');const B=items.filter(r=>r.g==='base'),A=items.filter(r=>r.g==='add');
-  const rec=[B.length?'Base\n'+B.map(line).join('\n'):'',A.length?'Adicionar à base\n'+A.map(line).join('\n'):''].filter(Boolean).join('\n\n');
+  const rec=[B.length?'Solo base\n'+B.map(line).join('\n'):'',A.length?'Insumos agrícolas\n'+A.map(line).join('\n'):''].filter(Boolean).join('\n\n');
   return{items,rec};
 }
 /* ===== Aviso de mudança nos Termos e na Política ===== */
@@ -1613,7 +1613,7 @@ function admRecHtml(){
   if(!L.length)return '<div class="meta">Nenhuma receita própria cadastrada pelos usuários ainda.</div>';
   const dt=x=>x?new Date(x).toLocaleDateString('pt-BR'):'';
   return L.map(r=>{const it=Array.isArray(r.items)?r.items:[];const grp=(g,t)=>{const a=it.filter(i=>i.g===g);return a.length?`<div class="fst">${t}</div>`+a.map(i=>`<div class="spec"><span>${esc(i.n||'')}</span><span>${esc(i.q||'')}</span></div>`).join(''):''};
-    const body=it.length?grp('base','Base')+grp('add','Adicionar à base'):`<div class="ti" style="white-space:pre-wrap">${esc(r.rec||'')}</div>`;
+    const body=it.length?grp('base','Solo base')+grp('add','Insumos agrícolas'):`<div class="ti" style="white-space:pre-wrap">${esc(r.rec||'')}</div>`;
     const meta=[r.origem==='planta'?'Meio da planta':'Solo',r.litros?esc(r.litros)+' L':'',r.maturacao?esc(r.maturacao)+' dias de maturação':'',dt(r.updated_at)].filter(Boolean).join(' · ');
     return `<div class="fbox"><h3>${esc(r.nome||'Sem nome')}</h3><div class="meta">${esc(r.email||'')} · ${meta}</div>${body}${r.obs?'<div class="meta" style="margin-top:8px">Obs.: '+esc(r.obs)+'</div>':''}</div>`}).join('');
 }
