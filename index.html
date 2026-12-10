@@ -1392,7 +1392,7 @@ function termsMaybe(){
   if(!SESSION||!S.mode||modal)return;
   if(LS.get('diario-termos-v')===TERMS_V)return;
   modal={k:'legalchg',show:null};render();
-  try{if(canNotify()&&Notification.permission==='granted'&&!LS.get('diario-termos-n-'+TERMS_V)){LS.set('diario-termos-n-'+TERMS_V,'1');nReg().then(r=>r&&r.showNotification('Termos e Política atualizados',{body:'Mudamos os Termos de Uso e a Política de Privacidade do Brotar. Toque para ver.',icon:'icon-192.png',badge:'icon-192.png',tag:'brotar-termos'}))}}catch(e){}
+  try{if(canNotify()&&Notification.permission==='granted'&&!LS.get('diario-termos-n-'+TERMS_V)){LS.set('diario-termos-n-'+TERMS_V,'1');nReg().then(r=>r&&r.showNotification('Termos e Política atualizados',{body:'Mudamos os Termos de Uso e a Política de Privacidade do Brotar. Toque para ver.',icon:'icon-192.png',badge:'badge-96.png',tag:'brotar-termos'}))}}catch(e){}
 }
 async function termsAck(){
   LS.set('diario-termos-v',TERMS_V);modal=null;render();
@@ -1416,7 +1416,7 @@ async function pushSubscribe(){
 async function noteTaskCreated(title,date){
   if(!canNotify()||Notification.permission!=='granted')return;
   const reg=await nReg();if(!reg)return;
-  try{await reg.showNotification('Tarefa cadastrada',{body:String(title||'')+' · '+String(date||today()).slice(8,10)+'/'+String(date||today()).slice(5,7),icon:'icon-192.png',badge:'icon-192.png',tag:'brotar-tarefa'})}catch(e){}
+  try{await reg.showNotification('Tarefa cadastrada',{body:String(title||'')+' · '+String(date||today()).slice(8,10)+'/'+String(date||today()).slice(5,7),icon:'icon-192.png',badge:'badge-96.png',tag:'brotar-tarefa'})}catch(e){}
   try{const sub=await reg.pushManager.getSubscription();if(sub&&SESSION){await ensureFresh();await sbReq('/rest/v1/push_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'PATCH',auth:1,prefer:'return=minimal',body:{last_task_at:new Date().toISOString(),last_push_at:null}})}}catch(e){}
 }
 function notifAskMaybe(){
@@ -1428,7 +1428,7 @@ function notifAskMaybe(){
 async function notifEnable(){
   let r='denied';try{r=await Notification.requestPermission()}catch(e){}
   modal=null;render();
-  if(r==='granted'){toast('Notificações ativadas.');await pushSubscribe();try{const reg=await nReg();if(reg)reg.showNotification('Notificações ativadas',{body:'Você vai receber os avisos do Brotar por aqui.',icon:'icon-192.png',badge:'icon-192.png',tag:'brotar-on'})}catch(e){}}
+  if(r==='granted'){toast('Notificações ativadas.');await pushSubscribe();try{const reg=await nReg();if(reg)reg.showNotification('Notificações ativadas',{body:'Você vai receber os avisos do Brotar por aqui.',icon:'icon-192.png',badge:'badge-96.png',tag:'brotar-on'})}catch(e){}}
   else toast('Sem permissão. Você pode liberar nas configurações do aparelho.');
 }
 const DELR=[['nao_uso','Não estou mais usando o app'],['nao_cultivo','Parei de cultivar'],['outro_app','Encontrei outro app melhor'],['faltam_recursos','Faltam recursos que eu preciso'],['dificil','Achei o app difícil de usar'],['bugs','Problemas, erros ou lentidão'],['privacidade','Preocupação com privacidade e dados'],['outra_conta','Vou criar outra conta'],['outro','Outro motivo']];

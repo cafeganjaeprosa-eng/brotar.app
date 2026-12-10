@@ -1,6 +1,6 @@
 // Guarda o app no celular para abrir sem internet. Atualiza em segundo plano.
-const V = 'diario-plantas-v68';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const V = 'diario-plantas-v69';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -33,7 +33,7 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) {}
   e.waitUntil(self.registration.showNotification(d.title || 'Brotar', {
-    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png',
+    body: d.body || '', icon: 'icon-192.png', badge: 'badge-96.png',
     tag: 'brotar-inatividade', data: { url: d.url || './' }
   }));
 });
