@@ -663,6 +663,8 @@ details.erec[open]>summary{margin-bottom:6px}
 .dtab td{text-align:center;padding:8px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);vertical-align:top}
 .dtab td b{display:block;margin:3px 0}
 .dtab td.dw{color:var(--muted)}
+.ftabs.fsub{margin-top:-4px;padding:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.ftabs.fsub button{padding:8px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1306,7 +1308,7 @@ const FERT=[
  {k:'f47',n:'Floração · semanas 4 a 7',fixed:2.278,ph:'5,5 a 6,2',d:[['can',0.7],['kn',0.5],['mkp',0.5],['mg',0.8],['mic',0.06]],ecs:[['1,6','Semana 4',1.6],['1,2','Semana 5',1.2],['1,0','Semana 6',1.0],['0,5','Semana 7',0.5]],notes:[]},
  {k:'fin',n:'Finalização da floração',fixed:2.001,ph:'5,5 a 6,2',d:[['can',0.15],['cao',0.45],['kn',0.55],['mkp',0.55],['mg',0.8],['mic',0.06]],ecs:[['1,5','Finalização',1.5],['1,0','Finalização',1.0],['0,8','Última semana',0.8],['0,5','Última semana',0.5]],notes:['Finalização: EC de 1,5 a 1,0.','Última semana: EC de 0,8 a 0,5.']}];
 const INFO=[['Plântula (1 semana)','0','200–300','50–75 cm','18/6 h','28','65–80'],['Clone (7 a 30 dias)','0,5','200–300','50–75 cm','24 h','28','80–100'],['Vegetativo inicial · sem. 1','0,5','200–300','30–60 cm','18/6 h','28','65–70'],['Vegetativo inicial · sem. 2','1,0','300–600','30–60 cm','18/6 h','28','65–70'],['Vegetativo avançado · sem. 3','1,2','300–600','30–60 cm','18/6 h','28','60–65'],['Vegetativo avançado · sem. 4','1,2','300–600','30–60 cm','18/6 h','28','60–65'],['Floração · sem. 1','1,6','600–1200','20–35 cm','12/12 h','25','55–60'],['Floração · sem. 2','1,6','600–1200','20–35 cm','12/12 h','25','55–60'],['Floração · sem. 3','1,6','600–1200','20–35 cm','12/12 h','25','50–55'],['Floração · sem. 4','1,6','600–1200','20–35 cm','12/12 h','22','50–55'],['Floração · sem. 5','1,2','600–1200','20–35 cm','12/12 h','22','40–50'],['Floração · sem. 6','1,0','600–1200','20–35 cm','12/12 h','22','40–50'],['Floração · sem. 7','0,5','600–1200','20–35 cm','12/12 h','20','40–50'],['Fim de floração · sem. 8','0','600–1200','20–35 cm','12/12 h','20','40–50']];
-let FT='info',FC={};
+let FT='info',FC={},FS='';
 try{FT=localStorage.getItem('diario-ft')||'info';FC=JSON.parse(localStorage.getItem('diario-fert')||'{}')}catch(e){}
 const FCV=k=>{if(!FC[k]){const r=FERT.find(x=>x.k===k);FC[k]={ec:r?r.ecs[0][2]:1,vol:20}}return FC[k]};
 const FSAVE=()=>{try{localStorage.setItem('diario-fert',JSON.stringify(FC))}catch(e){}};
@@ -1380,8 +1382,10 @@ function dimmyBody(){
   <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>As doses são as da tabela de uso dos fertilizantes Dimmy. Confira no rótulo de cada produto se a medida é por litro de água.</li><li>Na fase Vega, use os dois produtos (10 10 10 e 15 5 5), na dose indicada para cada um.</li><li>A tabela é uma orientação geral. Observe a planta e ajuste conforme a resposta dela.</li><li>Fonte: tabela de uso Dimmy. As marcas e os conteúdos pertencem aos seus fabricantes e autores.</li></ul></div>`;
 }
 function fertViewMin(){
-  const tabs=[['info','Informativo'],['dimmy','Dimmy'],...FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')])];
-  if(!tabs.some(x=>x[0]===FT))FT='info';
+  const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
+  if(!isS&&FT!=='info'&&FT!=='dimmy')FT='info';
+  if(isS)FS=FT;
+  const tabs=[['info','Informativo'],['dimmy','Dimmy'],['sais','Sais']];
   let body;
   if(FT==='dimmy')body=dimmyBody();
   else if(FT==='info'){
@@ -1397,7 +1401,7 @@ function fertViewMin(){
     ${r.extra?`<div class="fbox"><h3>${r.extra.t}</h3>${r.extra.rows.map(([n,g])=>`<div class="spec"><span>${n}</span><span>${n2(g,1)} g/L</span></div>`).join('')}</div>`:''}
     ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`;
   }
-  return `<header class="top"><h1>Fertilizantes</h1><span class="modetag">Mineral</span></header><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${body}<div style="height:20px"></div>`;
+  return `<header class="top"><h1>Fertilizantes</h1><span class="modetag">Mineral</span></header><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
 }
 function galView(){
   const oth=otherPlantIds(),g=P.filter(x=>!x.plantId||!oth.has(x.plantId)).map(x=>`<button class="thumb" data-photo="${x.id}"><img src="${x.src}" alt="${esc(x.note||'Foto')}"></button>`).join('');
@@ -2031,7 +2035,7 @@ document.addEventListener('click',e=>{
   else if(d.wk){H.sel=addDays(H.sel,+d.wk)}
   else if(d.pk){const k=d.pk.indexOf('|'),id=d.pk.slice(0,k);document.getElementById(id).value=d.pk.slice(k+1);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
   else if(d.dpot){DPOT=d.dpot;try{localStorage.setItem('diario-dpot',DPOT)}catch(_){}}
-  else if(d.ftab){FT=d.ftab;try{localStorage.setItem('diario-ft',FT)}catch(_){}}
+  else if(d.ftab){FT=d.ftab==='sais'?(FS||FERT[0].k):d.ftab;try{localStorage.setItem('diario-ft',FT)}catch(_){}}
   else if(d.fec){const o=FCV(FT);o.ec=+d.fec;FSAVE();}
   else if(d.sel){H.sel=d.sel}
   else if(d.moon){HMOON=!HMOON}
