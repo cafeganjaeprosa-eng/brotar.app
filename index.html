@@ -665,6 +665,23 @@ details.erec[open]>summary{margin-bottom:6px}
 .dtab td.dw{color:var(--muted)}
 .ftabs.fsub{margin-top:-4px;padding:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
 .ftabs.fsub button{padding:8px 12px;font-size:14px}
+
+.mgw{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}
+.mgw button{padding:10px 0;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700;min-height:0}
+.mgw button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.mgg{display:grid;gap:10px}
+.mgc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--mc)}
+.mgn{font:700 17px 'Bricolage Grotesque',sans-serif;color:var(--mc)}
+.mgd{text-align:right}.mgd b{font-size:20px}
+.dtab.mgt{min-width:560px}
+.dtab.mgt td{padding:8px 2px;min-width:34px}
+.dtab.mgt td[style]{background:color-mix(in srgb,var(--mc) 22%,var(--bg));border-color:color-mix(in srgb,var(--mc) 55%,transparent)}
+.dtab.mgt td.cur{outline:2px solid var(--accent);outline-offset:1px}
+.mgph{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;color:var(--muted)}
+
+.ecph{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ecph button{padding:8px 12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:14px;min-height:0}
+.ecph button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -1381,13 +1398,53 @@ function dimmyBody(){
   <div class="fbox"><h3>Tabela completa</h3><div class="meta">Todos os vasos e fases, como na tabela do fabricante. Deslize para o lado.</div>${tb}</div>
   <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>As doses são as da tabela de uso dos fertilizantes Dimmy. Confira no rótulo de cada produto se a medida é por litro de água.</li><li>Na fase Vega, use os dois produtos (10 10 10 e 15 5 5), na dose indicada para cada um.</li><li>A tabela é uma orientação geral. Observe a planta e ajuste conforme a resposta dela.</li><li>Fonte: tabela de uso Dimmy. As marcas e os conteúdos pertencem aos seus fabricantes e autores.</li></ul></div>`;
 }
+
+const MGP=[['Vega','#00a06a',[0,1,2,3,4,2,1,1,2,3,0,0]],['Flora','#8a5aa8',[0,0,0,1,2,2,3,3,4,4,0,0]],['Micros','#cc6a3c',[0,1,2,2,1,1,1,2,2,1,0,0]]];
+const mgPh=w=>w<=2?'Germinação e enraizamento':w<=6?'Vegetativa e pré-floração':w<=10?'Floração':'Flush e colheita';
+let MGW=2;try{MGW=+localStorage.getItem('diario-mgw')||2}catch(e){}
+function manoBody(){
+  const w=MGW,fm=v=>v?`<b>${v} ml/L</b> de água`:'<span class="meta">Não usar nesta semana</span>';
+  const cards=MGP.map(([n,c,a])=>`<div class="mgc" style="--mc:${c}"><b class="mgn">Mano ${n}</b><div class="mgd">${fm(a[w-1])}</div></div>`).join('');
+  const none=MGP.every(x=>!x[2][w-1]);
+  const tb=`<div class="dscroll"><table class="dtab mgt"><thead><tr><th></th>${[...Array(12)].map((_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>${MGP.map(([n,c,a])=>`<tr><th style="color:${c}">Mano ${n}</th>${a.map((v,i)=>`<td${i+1===w?' class="cur"':''}${v?` style="--mc:${c}"`:''}>${v?'<b>'+v+'</b>':'–'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="fbox"><h3>Mano Grow</h3><div class="meta">Dosagem recomendada para cada fase do cultivo, em ml por litro de água. Escolha a semana.</div>
+  <div class="mgw" role="tablist">${[...Array(12)].map((_,i)=>`<button role="tab" class="${w===i+1?'on':''}" data-mgw="${i+1}">${i+1}</button>`).join('')}</div>
+  <div class="dwk"><b>Semana ${w}</b><span>${mgPh(w)}</span></div>
+  <div class="mgg">${cards}</div>
+  ${none?`<div class="dnote">💧 ${w===1?'Semana 1: sem fertilizantes ainda. Regue só com água.':'Fase de flush: regue só com água, sem fertilizantes.'}</div>`:''}</div>
+  <div class="fbox"><h3>Tabela completa</h3><div class="meta">Semanas 1 a 12, em ml/L de água. A semana escolhida fica destacada. Deslize para o lado.</div>${tb}
+  <div class="mgph"><span>Semanas 1 e 2: Germinação e enraizamento</span><span>3 a 6: Vegetativa e pré-floração</span><span>7 a 10: Floração</span><span>11 e 12: Flush e colheita</span></div></div>
+  <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Doses da tabela de dosagem recomendada da Mano Grow. Confira o rótulo dos produtos.</li><li>As semanas 11 e 12 são de flush: só água, antes da colheita.</li><li>Observe a planta e ajuste se aparecerem sinais de excesso ou falta.</li><li>Fonte: Mano Grow. A marca e a tabela pertencem ao fabricante.</li></ul></div>`;
+}
+
+const ECR=[['Brotos recém germinados','0,50','0,50','0,10','1-2 semanas','1-2 semanas',.5,.5,.1,'#bfe8a8'],['Vega','1,00','1,00','0,20','4-8 semanas','2-4 semanas',1,1,.2,'#7fd47f'],['Início de flora','1,25','1,25','0,25','2 semanas','1 semana',1.25,1.25,.25,'#4fb86a'],['Meio de flora','1,00','1,00','0,50','3-4 semanas','1-2 semanas',1,1,.5,'#3f9a58'],['Final de flora','0,50','0,50','0,50','2 semanas','1 semana',.5,.5,.5,'#2f7a47'],['Última semana','0,00','0,00','0,00','1 semana','1 semana',0,0,0,'#8a6a4a']];
+let ECS=0,ECL=10;try{ECS=+localStorage.getItem('diario-ecs')||0;ECL=+localStorage.getItem('diario-ecl')||10}catch(e){}
+const ecN=v=>(Math.round(v*100)/100).toString().replace('.',',');
+function easyBody(){
+  const r=ECR[ECS]||ECR[0],L=ECL;
+  const parts=[['A','#9ad37a',r[6]],['B','#e0c040',r[7]],['C','#b8b8b8',r[8]]];
+  const cards=parts.map(([n,c,g])=>`<div class="mgc" style="--mc:${c}"><b class="mgn">Parte ${n}</b><div class="mgd">${g?`<b>${ecN(g*L)} g</b><div class="meta">${ecN(g)} g/L</div>`:'<span class="meta">Não usar</span>'}</div></div>`).join('');
+  const tb=`<div class="dscroll"><table class="dtab"><thead><tr><th>Fase</th><th>Parte A</th><th>Parte B</th><th>Parte C</th><th>Fotoperíodo</th><th>Automáticas</th></tr></thead><tbody>${ECR.map((x,i)=>`<tr><th${i===ECS?' style="outline:2px solid var(--accent)"':''}>${x[0]}</th><td><b>${x[1]}</b></td><td><b>${x[2]}</b></td><td><b>${x[3]}</b></td><td>${x[4]}</td><td>${x[5]}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="fbox"><h3>Easy Coco</h3><div class="meta">Tabela de alimentação, em gramas por litro de água. Escolha a fase e o volume de água para saber quanto pesar.</div>
+  <div class="ecph">${ECR.map((x,i)=>`<button class="${ECS===i?'on':''}" data-ecs="${i}">${x[0]}</button>`).join('')}</div>
+  <div class="dwk"><b>${r[0]}</b><span>Tempo aproximado: fotoperíodo ${r[4]} · automáticas ${r[5]}</span></div>
+  <div class="meta" style="margin:10px 0 6px">Volume de água</div>
+  <div class="dpots">${[1,5,10,20].map(v=>`<button class="${L===v?'on':''}" data-ecl="${v}">${v} L</button>`).join('')}</div>
+  <div class="mgg">${cards}</div>
+  ${r[6]?'':'<div class="dnote">💧 Última semana: só água, sem fertilizantes.</div>'}</div>
+  <div class="fbox"><h3>Tabela de alimentação</h3><div class="meta">Gramas por litro de água. Deslize para o lado.</div>${tb}</div>
+  <div class="fbox"><h3>Instruções de uso</h3><ol style="margin:6px 0 0;padding-left:22px"><li>Dilua por completo a Parte A antes de adicionar B e C.</li><li>Regue sempre com volume suficiente para escoar de 10% a 20% do volume regado.</li><li>Para plantas com mais de 8 semanas de floração, acrescente a fase Meio de flora.</li><li>Comece a nutrição quando a planta tiver ao menos 2 nós.</li><li>Todas as regas devem ser feitas com fertilizante, exceto na última semana, que é só água.</li><li>Aumente a dosagem se o verde das folhas clarear e diminua se as pontas das folhas aparecerem queimadas.</li></ol></div>
+  <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Dados da tabela de alimentação da embalagem do kit Easy Coco. Confira sempre o rótulo do produto.</li><li>Fonte: Easy Coco. A marca e a tabela pertencem ao fabricante.</li></ul></div>`;
+}
 function fertViewMin(){
   const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
-  if(!isS&&FT!=='info'&&FT!=='dimmy')FT='info';
+  if(!isS&&FT!=='info'&&FT!=='dimmy'&&FT!=='mano'&&FT!=='easy')FT='info';
   if(isS)FS=FT;
-  const tabs=[['info','Informativo'],['dimmy','Dimmy'],['sais','Sais']];
+  const tabs=[['info','Informativo'],['dimmy','Dimmy'],['mano','Mano Grow'],['easy','Easy Coco'],['sais','Sais']];
   let body;
   if(FT==='dimmy')body=dimmyBody();
+  else if(FT==='mano')body=manoBody();
+  else if(FT==='easy')body=easyBody();
   else if(FT==='info'){
     body=`<div class="fbox"><h3>Informações de plantio</h3><div class="meta">Parâmetros recomendados para cada fase.</div><div class="icards">${INFO.map(r=>`<div class="icard"><b class="ih">${r[0]}</b><div class="ig"><div class="c3"><small>EC</small><b>${r[1]}</b></div><div class="c3"><small>pH</small><b>5,5–6,2</b></div><div class="c3"><small>Temp. (°C)</small><b>${r[5]}</b></div><div class="c3"><small>UR (%)</small><b>${r[6]}</b></div><div class="c4"><small>PPFD</small><b>${r[2]}</b></div><div class="c4"><small>Dist. do LED</small><b>${r[3]}</b></div><div class="c4"><small>Fotoperíodo</small><b>${r[4]}</b></div></div></div>`).join('')}</div></div>
     <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Iniciar a rega após o quinto dia de vida da planta.</li><li>Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.</li><li>Subir o EC quando a planta apresentar um verde mais claro.</li></ul></div>`;
@@ -2034,6 +2091,9 @@ document.addEventListener('click',e=>{
   else if(d.dellog){const p=plant(view);if(p){p.logs=p.logs.filter(l=>l.id!==d.dellog);save()}}
   else if(d.wk){H.sel=addDays(H.sel,+d.wk)}
   else if(d.pk){const k=d.pk.indexOf('|'),id=d.pk.slice(0,k);document.getElementById(id).value=d.pk.slice(k+1);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
+  else if(d.ecs){ECS=+d.ecs;try{localStorage.setItem('diario-ecs',ECS)}catch(_){}}
+  else if(d.ecl){ECL=+d.ecl;try{localStorage.setItem('diario-ecl',ECL)}catch(_){}}
+  else if(d.mgw){MGW=+d.mgw;try{localStorage.setItem('diario-mgw',MGW)}catch(_){}}
   else if(d.dpot){DPOT=d.dpot;try{localStorage.setItem('diario-dpot',DPOT)}catch(_){}}
   else if(d.ftab){FT=d.ftab==='sais'?(FS||FERT[0].k):d.ftab;try{localStorage.setItem('diario-ft',FT)}catch(_){}}
   else if(d.fec){const o=FCV(FT);o.ec=+d.fec;FSAVE();}
