@@ -639,6 +639,30 @@ details.erec[open]>summary{margin-bottom:6px}
 .edet .card.eplant h3 .sico{width:26px;height:26px}
 .cpr{text-align:center;color:var(--muted);font-size:12px;opacity:.8;padding:22px 0 8px}
 .cpr.hm{text-align:left;padding-right:165px;padding-left:4px}
+
+/* ===== Dimmy ===== */
+.dpots{display:flex;gap:8px;margin:12px 0}
+.dpots button{flex:1;padding:10px 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.dpots button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dwk{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;background:rgba(240,200,70,.12);border:1px solid rgba(240,200,70,.4);margin-bottom:10px}
+.dwk span{color:var(--muted);font-size:14px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dcard{border-radius:16px;padding:12px;background:var(--bg);border:1px solid var(--line);border-top:4px solid var(--dc);display:flex;flex-direction:column;gap:8px}
+.dcard .dh{font:700 15px 'Bricolage Grotesque',sans-serif}
+.dp{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{padding:4px 10px;border-radius:99px;color:#14201a;font-weight:700;font-size:13px}
+.dd{padding:8px 10px;border-radius:12px;background:rgba(110,225,160,.14);border:1px solid rgba(110,225,160,.35);font-size:15px}
+.dd b{font-size:19px}
+.df{font-size:13px;color:var(--muted)}
+.dnote{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.dnote.warn{border-color:rgba(240,170,60,.55);background:rgba(240,170,60,.09)}
+.dscroll{overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch}
+.dtab{border-collapse:separate;border-spacing:6px;min-width:620px;font-size:13px}
+.dtab th{font-weight:700;text-align:center;padding:8px 6px;border-radius:10px;background:rgba(240,200,70,.2)}
+.dtab tbody th{text-align:left;background:var(--bg);white-space:nowrap}
+.dtab td{text-align:center;padding:8px 6px;border-radius:10px;background:var(--bg);border:1px solid var(--line);vertical-align:top}
+.dtab td b{display:block;margin:3px 0}
+.dtab td.dw{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1336,11 +1360,31 @@ function fertViewOrg(){
 let COLF={};try{COLF=JSON.parse(localStorage.getItem('diario-colf')||'{}')}catch(e){}
 function fbEnh(){document.querySelectorAll('#app .fbox').forEach(bx=>{const h=bx.querySelector(':scope>h3');if(!h)return;const key=FT+':'+h.textContent,c=document.createElement('div');c.className='fbc';while(h.nextSibling)c.appendChild(h.nextSibling);bx.appendChild(c);const b=document.createElement('button');b.type='button';b.className='fbh';b.dataset.fcol=key;const closed=!!COLF[key];b.setAttribute('aria-expanded',closed?'false':'true');b.innerHTML='<span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';b.firstChild.textContent=h.textContent;h.replaceWith(b);if(closed)bx.classList.add('fclosed')})}
 function fertView(){return ORG()?fertViewOrg():fertViewMin()}
+
+const DIMP=[['7','Vaso 7 L'],['11','Vaso 11 L'],['15','Vaso 15 L']];
+const DIMD={'7':['0,7','0,5','0,7','0,7'],'11':['1','0,8','1','1'],'15':['1,25','1','1,25','1,25']};
+const DIMF=[{n:'Semana 2',c:'#7fd47f',p:[['8 8 8','#bfe8a8']]},{n:'Vega',c:'#5b8def',p:[['10 10 10','#8fa8f0'],['15 5 5','#c26ab0']]},{n:'Flora mês 1',c:'#a863c9',p:[['4 14 8','#6f7fe0']]},{n:'Flora mês 2',c:'#e0662f',p:[['Rosa do Deserto','#c0719a']]}];
+let DPOT='11';try{DPOT=localStorage.getItem('diario-dpot')||'11'}catch(e){}
+function dimmyBody(){
+  const dz=DIMD[DPOT]||DIMD['11'],eachW=i=>i===1?' de cada':'';
+  const chip=(t,c)=>`<span class="dchip" style="background:${c}">${t}</span>`;
+  const cards=DIMF.map((f,i)=>`<div class="dcard" style="--dc:${f.c}"><b class="dh">${f.n}</b><div class="dp">${f.p.map(([t,c])=>chip(t,c)).join('')}</div><div class="dd"><b>${dz[i]} ml</b>${i===1?' de cada':''}</div><div class="df">A cada 2 dias</div></div>`).join('');
+  const tb=`<div class="dscroll"><table class="dtab"><thead><tr><th></th><th>Semana 1</th>${DIMF.map(f=>`<th>${f.n}</th>`).join('')}</tr></thead><tbody>${DIMP.map(([k,n])=>`<tr><th>${n}</th><td class="dw">Sem fertilizantes</td>${DIMF.map((f,i)=>`<td><div>${f.p.map(([t])=>t).join(' + ')}</div><b>${DIMD[k][i]} ml${i===1?' de cada':''}</b><div>A cada 2 dias</div></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  return `<div class="fbox"><h3>Fertilizantes Dimmy</h3><div class="meta">Tabela de uso por tamanho de vaso. Escolha o vaso para ver as doses de cada fase.</div>
+  <div class="dpots" role="tablist">${DIMP.map(([k,n])=>`<button role="tab" class="${DPOT===k?'on':''}" data-dpot="${k}">${n}</button>`).join('')}</div>
+  <div class="dwk"><b>Semana 1</b><span>Sem fertilizantes. Regue só com água.</span></div>
+  <div class="dgrid">${cards}</div>
+  <div class="dnote">💧 Regue apenas com água nos intervalos entre as fertilizações.</div>
+  <div class="dnote warn">✂️ Cortar a nutrição 10 dias antes da colheita.</div></div>
+  <div class="fbox"><h3>Tabela completa</h3><div class="meta">Todos os vasos e fases, como na tabela do fabricante. Deslize para o lado.</div>${tb}</div>
+  <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>As doses são as da tabela de uso dos fertilizantes Dimmy. Confira no rótulo de cada produto se a medida é por litro de água.</li><li>Na fase Vega, use os dois produtos (10 10 10 e 15 5 5), na dose indicada para cada um.</li><li>A tabela é uma orientação geral. Observe a planta e ajuste conforme a resposta dela.</li><li>Fonte: tabela de uso Dimmy. As marcas e os conteúdos pertencem aos seus fabricantes e autores.</li></ul></div>`;
+}
 function fertViewMin(){
-  const tabs=[['info','Informativo'],...FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')])];
+  const tabs=[['info','Informativo'],['dimmy','Dimmy'],...FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')])];
   if(!tabs.some(x=>x[0]===FT))FT='info';
   let body;
-  if(FT==='info'){
+  if(FT==='dimmy')body=dimmyBody();
+  else if(FT==='info'){
     body=`<div class="fbox"><h3>Informações de plantio</h3><div class="meta">Parâmetros recomendados para cada fase.</div><div class="icards">${INFO.map(r=>`<div class="icard"><b class="ih">${r[0]}</b><div class="ig"><div class="c3"><small>EC</small><b>${r[1]}</b></div><div class="c3"><small>pH</small><b>5,5–6,2</b></div><div class="c3"><small>Temp. (°C)</small><b>${r[5]}</b></div><div class="c3"><small>UR (%)</small><b>${r[6]}</b></div><div class="c4"><small>PPFD</small><b>${r[2]}</b></div><div class="c4"><small>Dist. do LED</small><b>${r[3]}</b></div><div class="c4"><small>Fotoperíodo</small><b>${r[4]}</b></div></div></div>`).join('')}</div></div>
     <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Iniciar a rega após o quinto dia de vida da planta.</li><li>Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.</li><li>Subir o EC quando a planta apresentar um verde mais claro.</li></ul></div>`;
   }else{
@@ -1986,6 +2030,7 @@ document.addEventListener('click',e=>{
   else if(d.dellog){const p=plant(view);if(p){p.logs=p.logs.filter(l=>l.id!==d.dellog);save()}}
   else if(d.wk){H.sel=addDays(H.sel,+d.wk)}
   else if(d.pk){const k=d.pk.indexOf('|'),id=d.pk.slice(0,k);document.getElementById(id).value=d.pk.slice(k+1);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
+  else if(d.dpot){DPOT=d.dpot;try{localStorage.setItem('diario-dpot',DPOT)}catch(_){}}
   else if(d.ftab){FT=d.ftab;try{localStorage.setItem('diario-ft',FT)}catch(_){}}
   else if(d.fec){const o=FCV(FT);o.ec=+d.fec;FSAVE();}
   else if(d.sel){H.sel=d.sel}
