@@ -1699,8 +1699,8 @@ async function authGo(kind){
     if(kind==='in'){setSession(await sbReq('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw}}));AU={tab:'in',msg:'',busy:false};LS.set('diario-semconta',null);view='home';await afterLogin();return}
     LS.set('diario-termos-v',TERMS_V);const j=await sbReq('/auth/v1/signup?redirect_to='+encodeURIComponent(SITE),{method:'POST',body:{email:em,password:pw,data:{terms:TERMS_V,privacy:TERMS_V,age18:true,accepted_at:new Date().toISOString()}}});
     if(j&&j.access_token){setSession(j);AU={tab:'in',msg:'',busy:false};LS.set('diario-semconta',null);view='home';await afterLogin();toast('Conta criada. Seus dados agora ficam salvos na nuvem.');return}
-    AU={tab:'in',busy:false,kind:'ok',em,msg:'Conta criada! Enviamos um e-mail de confirmação para '+em+'. Abra o link do e-mail e depois entre aqui com a sua senha.'};
-  }catch(e){AU.msg=e.msg;AU.busy=false}
+    AU={tab:'in',busy:false,kind:'ok',pend:1,em,msg:'Conta criada! Enviamos um e-mail de confirmação para '+em+'. Abra o link do e-mail e depois entre aqui com a sua senha.'};
+  }catch(e){AU.msg=e.msg;AU.busy=false;AU.pend=(e.code==='email_not_confirmed'||/not confirmed|confirme/i.test(e.msg||''))?1:0}
   render();
 }
 const DONATE={pix:'',link:''};
@@ -1925,7 +1925,7 @@ function authView(){
   ${up||np?`<label for="a-pw2">Repita a senha</label><div class="afield"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><input id="a-pw2" type="password" class="pw" autocomplete="new-password" placeholder="Repita a senha" value="${esc(AU.pw2||'')}"><button type="button" class="eye" data-eye="a-pw2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>`:''}
   ${up?`<label class="acc"><input type="checkbox" id="a-ok"${AU.ok?' checked':''}><span>Tenho 18 anos ou mais e li e aceito os Termos de Uso e a Política de Privacidade.</span></label><div class="alinks acl"><button type="button" data-legal="terms">Ler os Termos de Uso</button><button type="button" data-legal="priv">Ler a Política de Privacidade</button></div>`:''}
   <button class="go" data-auth="${rec?'recover':np?'newpw':up?'up':'in'}"${AU.busy?' disabled':''}>${AU.busy?'Aguarde…':rec?'Enviar e-mail':np?'Salvar senha nova':up?'Criar conta':'Entrar'}</button>
-  ${AU.msg?`<div class="amsg ${AU.kind||'err'}" role="${AU.kind==='ok'?'status':'alert'}">${esc(AU.msg)}</div>`:''}
+  ${AU.msg?`<div class="amsg ${AU.kind||'err'}" role="${AU.kind==='ok'?'status':'alert'}">${esc(AU.msg)}</div>`:''}${AU.pend&&AU.em&&!rec&&!np?`<div class="meta" style="margin:8px 0">Não chegou? Veja a caixa de <b>Spam</b> ou <b>Lixo eletrônico</b> (no Hotmail e Outlook costuma cair lá) e marque como “não é spam”.</div><div class="alinks"><button type="button" data-resend="1"${AU.busy?' disabled':''}>Reenviar e-mail de confirmação</button></div>`:''}
   ${rec?'<div class="alinks"><button data-atab="in">‹ Voltar para entrar</button></div>':(!up&&!np?'<div class="alinks"><button data-atab="rec">Esqueci minha senha</button></div>':'')}
   ${canInstall()&&!np?`<div class="alinks" style="justify-content:center"><button data-install="1">📲 Instalar o app no celular</button></div>${AU.inst?`<div class="amsg ok" role="status">${esc(instHelp())}</div>`:''}`:''}
 <div class="cpr">© 2026 Brotar. Todos os direitos reservados.</div></div></div>`;
@@ -2190,6 +2190,7 @@ document.addEventListener('click',e=>{
   if(d.otab){FO=d.otab;try{localStorage.setItem('diario-fo',FO)}catch(_){}render();return}
   if(d.eye){const i=document.getElementById(d.eye);if(i){const sh=i.type==='password';i.type=sh?'text':'password';t.classList.toggle('on',sh);t.setAttribute('aria-pressed',sh);t.setAttribute('aria-label',sh?'Ocultar senha':'Mostrar senha')}return}
   if(d.install){doInstall();return}
+  if(d.resend){const em=AU.em||val('a-em');if(!em||AU.busy)return;AU.busy=true;render();sbReq('/auth/v1/resend?redirect_to='+encodeURIComponent(SITE),{method:'POST',body:{type:'signup',email:em}}).then(()=>{AU.kind='ok';AU.msg='Reenviamos o e-mail de confirmação para '+em+'. Pode levar alguns minutos.'}).catch(e=>{AU.kind='err';AU.msg=e.msg||'Não foi possível reenviar agora. Tente de novo em instantes.'}).finally(()=>{AU.busy=false;AU.pend=1;render()});return}
   if(d.atab){AU.ok=!!(document.getElementById('a-ok')||{}).checked;AU.em=val('a-em')||AU.em;AU.pw='';AU.pw2='';AU.tab=d.atab;AU.msg='';render();return}
   if(d.auth){authGo(d.auth);return}
   if(d.legal){AU.em=val('a-em')||AU.em;AU.pw=val('a-pw');AU.pw2=val('a-pw2');AU.ok=!!(document.getElementById('a-ok')||{}).checked;AU.legal=d.legal;render();window.scrollTo(0,0);return}
