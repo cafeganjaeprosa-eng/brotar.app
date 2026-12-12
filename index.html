@@ -1657,7 +1657,17 @@ function loadRemote(row){const keep={...S};Object.keys(S).forEach(k=>S[k]=Array.
 async function afterLogin(){
   trackLogin();
   let row=null;try{row=await cloudPull()}catch(e){toast('Entrou, mas não foi possível buscar os dados agora.');render();return}
-  const owner=LS.get('diario-dono'),local=hasData(S);
+  const owner=LS.get('diario-dono');
+  if(owner&&owner!==SESSION.user.id){
+    /* outra conta usou este aparelho: nunca copiar os dados dela para esta conta */
+    Object.keys(S).forEach(k=>{if(Array.isArray(S[k]))S[k]=[];else delete S[k]});S.byMode={};
+    try{P=[];localStorage.removeItem('diario-fotos')}catch(e){}
+    try{localStorage.setItem('diario-plantas',JSON.stringify(S))}catch(e){}
+    LS.set('diario-dirty',null);LS.set('diario-sync-at',null);
+    if(row&&hasCloud(row.data))loadRemote(row);else LS.set('diario-dono',SESSION.user.id);
+    render();return;
+  }
+  const local=hasData(S);
   if(row&&hasCloud(row.data)){
     if(local&&owner!==SESSION.user.id){modal={k:'syncpick'};render();return}
     loadRemote(row);
