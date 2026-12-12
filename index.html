@@ -694,6 +694,21 @@ details.erec[open]>summary{margin-bottom:6px}
 .lgw span{display:block;margin-top:8px;font-size:11px;letter-spacing:.14em;color:#a9c79a}
 @keyframes lgfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.logoa.lgn img{animation:none}}
+
+/* ===== Tour ===== */
+#tour{position:fixed;inset:0;z-index:10000}
+.tx-dim{position:absolute;inset:0}
+.tx-ring{position:absolute;border-radius:18px;border:2px solid var(--accent,#6ee1a0);box-shadow:0 0 0 9999px rgba(2,10,6,.78),0 0 24px rgba(110,225,160,.6);pointer-events:none;transition:all .25s}
+.tx-card{position:absolute;width:min(92vw,380px);padding:18px;border-radius:20px;background:var(--surface,#12281f);color:var(--ink,#eef);border:1px solid rgba(110,225,160,.45);box-shadow:0 14px 44px rgba(0,0,0,.55)}
+.tx-card h3{margin:2px 0 6px;font-size:20px}
+.tx-card p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--muted,#aab)}
+.tx-count{font-size:12px;color:var(--muted,#aab);letter-spacing:.06em}
+.tx-dots{display:flex;gap:6px;margin-bottom:12px}
+.tx-dots i{width:7px;height:7px;border-radius:50%;background:var(--line,#456)}
+.tx-dots i.on{background:var(--accent,#6ee1a0);width:18px;border-radius:4px}
+.tx-row{display:flex;gap:8px}
+.tx-row button{flex:1;min-height:44px;border-radius:12px;font-weight:700}
+.tx-row .tx-go{flex:1.4;background:var(--accent,#6ee1a0);color:var(--on-accent,#06281a);border:0}
 </style>
 </head>
 <body>
@@ -1541,6 +1556,7 @@ function modalView(){
   if(m.k==='wxc')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${wxcModal()}<div class="row" style="margin-top:4px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='doar')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">💚 Ajude o Brotar</h2><p>O Brotar é gratuito, sem planos pagos e sem propagandas. Se ele ajuda você e quiser contribuir para manter e melhorar o projeto, sua doação é muito bem-vinda. Ela é voluntária, não muda nada no seu uso do app e <b>não é reembolsável</b>.</p>${DONATE.pix?'<div class="spec"><span>Chave Pix</span><span style="word-break:break-all">'+esc(DONATE.pix)+'</span></div><div class="row"><button data-donacopy="1">Copiar chave Pix</button></div>':''}${DONATE.link?'<div class="row"><a class="btnlink" href="'+esc(DONATE.link)+'" target="_blank" rel="noopener">Doar pelo link</a></div>':''}${!DONATE.pix&&!DONATE.link?'<div class="meta">A forma de doação será liberada em breve. Obrigado pelo carinho!</div>':''}<div class="row" style="margin-top:8px"><button class="ghost" data-close="1">Fechar</button></div></div></div>`;
   if(m.k==='solan')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">🔍 Análise da receita</h2>${m.name?'<div class="meta">'+esc(m.name)+'</div>':''}${anHtml(analyzeRecipe(m.items,m.liters))}<div class="row" style="margin-top:12px"><button data-close="1">Entendi</button></div></div></div>`;
+  if(m.k==='tourask')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">Quer conhecer o Brotar? 🌱</h2><p>Faça um tour rápido, de cerca de 1 minuto, pelas telas do app. Se preferir, pule agora e faça depois em Conta, Tour pelo app.</p><div class="row"><button class="ghost" data-tourno="1">Agora não</button><button data-tourgo="1">Fazer o tour</button></div></div></div>`;
   if(m.k==='legalchg')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true">${m.show?legalHtml(m.show)+'<div class="row" style="margin-top:8px"><button class="ghost" data-lcshow="">Voltar</button></div>':'<h2 style="margin-top:0">📄 Termos e Política atualizados</h2><p>'+TERMS_NOTE+'</p><div class="row"><button class="ghost" data-lcshow="terms">Ler os Termos</button><button class="ghost" data-lcshow="priv">Ler a Política</button></div><div class="row"><button data-lcack="1">Entendi e continuo</button></div><div class="meta">Ao continuar usando o Brotar, você concorda com as versões atualizadas.</div>'}</div></div>`;
   if(m.k==='notifask')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">🔔 Ativar notificações?</h2><p>O Brotar avisa quando você cadastra uma tarefa e lembra você se ficar 7 dias sem registrar nada.</p><div class="row"><button data-notifon="1">Ativar notificações</button><button class="ghost" data-close="1">Agora não</button></div><div class="meta">Você pode mudar isso depois, em Conta.</div></div></div>`;
   if(m.k==='delacc')return `<div class="overlay" id="modal"><div class="sheet" role="dialog" aria-modal="true"><h2 style="margin-top:0">Excluir minha conta</h2><p>Isso apaga de vez a sua conta e tudo o que está salvo na nuvem: plantas, ambientes, tarefas e registros. Não dá para desfazer. As fotos que estão só neste aparelho também serão removidas daqui.</p><div class="meta" style="margin:10px 0 2px"><b>Por que você quer sair?</b> (obrigatório)</div>${DELR.map(([k,n])=>`<label class="acc" style="margin:8px 0"><input type="radio" name="dr" value="${k}"${m.reason===k?' checked':''}><span>${n}</span></label>`).join('')}<label for="dr-d" style="margin-top:10px">Quer contar mais? (opcional)</label><textarea id="dr-d" maxlength="500" rows="3" placeholder="Sua opinião ajuda a melhorar o app">${esc(m.detail||'')}</textarea><label for="dr-t" style="margin-top:10px">Para confirmar, digite EXCLUIR</label><input id="dr-t" autocomplete="off" autocapitalize="characters" value="${esc(m.typed||'')}">${m.err?`<div class="amsg err" role="alert">${esc(m.err)}</div>`:''}<div class="row"><button class="danger" data-delaccgo="1"${m.busy?' disabled':''}>${m.busy?'Excluindo…':'Excluir definitivamente'}</button><button class="ghost" data-close="1">Cancelar</button></div></div></div>`;
@@ -1715,6 +1731,78 @@ function ownGet(id){
 }
 /* ===== Aviso de mudança nos Termos e na Política ===== */
 let LCQ=false;
+
+/* ===== Tour pelo app ===== */
+let TOUR=null;
+const tourFlag=()=>'diario-tour-'+((SESSION&&SESSION.user&&SESSION.user.id)||'x');
+const TSTEPS=()=>[
+ {t:'Bem-vindo ao Brotar 🌱',d:'Em poucos passos você conhece as telas principais. Dá para sair quando quiser.'},
+ {sel:'#tabs [data-go="home"]',v:'home',t:'Início',d:'Calendário, fase da lua, clima e as tarefas do dia. Use o botão Nova tarefa para programar regas, adubações e lembretes.'},
+ {sel:'#tabs [data-go="list"]',v:'list',t:'Jardim',d:'Cadastre seus ambientes (tenda, estufa, outdoor) e as plantas. Acompanhe o estágio e registre rega, fotos e anotações.'},
+ {sel:'#tabs [data-go="fert"]',v:'fert',t:ORG()?'Orgânico':'Fertilizantes',d:ORG()?'Receitas de solo, preparos, maturação e análise da sua receita própria.':'Tabelas de fertilizantes por fase (Dimmy, Mano Grow, Easy Coco e Sais) e calculadoras.'},
+ {sel:'#tabs [data-go="gal"]',v:'gal',t:'Galeria',d:'Todas as fotos das suas plantas em um só lugar, para ver a evolução.'},
+ {sel:'#tabs [data-go="notif"]',v:'notif',t:'Notificações',d:'Avisos de tarefas, de solo pronto e novidades do app.'},
+ {sel:'#tabs [data-modal="conta"]',v:'home',t:'Sua conta',d:'Aqui você troca o tipo de cultivo (mineral ou orgânico), ativa as notificações, doa para o projeto e lê os Termos e a Política. Também dá para rever este tour.'},
+ {t:'Tudo pronto! ✅',d:'Comece criando seu primeiro ambiente no Jardim. Para rever o tour, toque na sua conta e em Tour pelo app.'}
+];
+function tourStart(){TOUR={i:0};try{LS.set(tourFlag(),'1')}catch(e){}tourShow()}
+function tourEnd(){
+  TOUR=null;const o=document.getElementById('tour');if(o)o.remove();
+  try{LS.set(tourFlag(),'1')}catch(e){}
+  view='home';render();window.scrollTo(0,0);
+  setTimeout(()=>{if(!modal)notifAskMaybe()},500);
+}
+function tourAskMaybe(){
+  if(!SESSION||!S.mode||modal||TOUR)return;
+  if(LS.get(tourFlag()))return;
+  LS.set(tourFlag(),'1');modal={k:'tourask'};render();
+}
+function tourShow(){
+  if(!TOUR)return;
+  const st=TSTEPS(),n=st.length,s=st[TOUR.i];
+  if(s.v&&view!==s.v){view=s.v;render()}
+  let o=document.getElementById('tour');
+  if(!o){o=document.createElement('div');o.id='tour';document.body.appendChild(o);
+    o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!TOUR)return;
+      if(b.dataset.tk==='skip'){tourEnd();return}
+      if(b.dataset.tk==='next'){if(TOUR.i>=TSTEPS().length-1){tourEnd();return}TOUR.i++;tourShow();return}
+      if(b.dataset.tk==='prev'){if(TOUR.i>0){TOUR.i--;tourShow()}}});
+    addEventListener('resize',()=>{if(TOUR)tourPlace()})}
+  o.innerHTML=`<div class="tx-dim"></div><div class="tx-ring" hidden></div><div class="tx-card" role="dialog" aria-modal="true" aria-label="Tour pelo app"><div class="tx-count">${TOUR.i+1} de ${n}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><div class="tx-dots">${st.map((_,k)=>`<i class="${k===TOUR.i?'on':''}"></i>`).join('')}</div><div class="tx-row"><button type="button" class="ghost" data-tk="skip">${TOUR.i>=n-1?'Fechar':'Pular'}</button>${TOUR.i>0?'<button type="button" class="ghost" data-tk="prev">Voltar</button>':''}<button type="button" class="tx-go" data-tk="next">${TOUR.i>=n-1?'Concluir':'Próximo'}</button></div></div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(tourPlace));
+}
+function tourPlace(){
+  const o=document.getElementById('tour');if(!o||!TOUR)return;
+  const s=TSTEPS()[TOUR.i],ring=o.querySelector('.tx-ring'),card=o.querySelector('.tx-card'),dim=o.querySelector('.tx-dim');
+  const el=s.sel?document.querySelector(s.sel):null;
+  if(!el){ring.hidden=true;dim.style.background='rgba(2,10,6,.78)';card.style.cssText='top:50%;left:50%;transform:translate(-50%,-50%)';return}
+  const r=el.getBoundingClientRect(),pad=6;
+  dim.style.background='transparent';ring.hidden=false;
+  ring.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
+  const ch=card.offsetHeight,below=r.top<innerHeight/2;
+  let top=below?r.bottom+pad+14:r.top-pad-14-ch;top=Math.max(12,Math.min(top,innerHeight-ch-12));
+  card.style.cssText=`top:${top}px;left:50%;transform:translateX(-50%)`;
+}
+
+/* ===== Botão voltar do celular ===== */
+let LASTV,VST=[],NAVSKIP=false;
+try{history.replaceState({bt:'root'},'');history.pushState({bt:'v'},'')}catch(e){}
+function navTrack(){
+  if(LASTV===undefined){LASTV=view;return}
+  if(view!==LASTV){
+    if(!NAVSKIP){VST.push(LASTV);if(VST.length>40)VST.shift();try{history.pushState({bt:'v'},'')}catch(e){}}
+    LASTV=view;
+  }
+}
+addEventListener('popstate',()=>{
+  if(!SESSION||!S.mode){try{history.pushState({bt:'v'},'')}catch(e){}return}
+  const keep=()=>{try{history.pushState({bt:'v'},'')}catch(e){}};
+  if(TOUR){TOUR=null;const o=document.getElementById('tour');if(o)o.remove();keep();return}
+  if(modal){modal=null;render();keep();return}
+  if(VST.length){view=VST.pop();LASTV=view;NAVSKIP=true;render();NAVSKIP=false;window.scrollTo(0,0);return}
+  // já está na tela inicial: deixa o app sair
+  try{history.back()}catch(e){}
+});
 function termsMaybe(){
   if(!SESSION||!S.mode||modal)return;
   if(LS.get('diario-termos-v')===TERMS_V)return;
@@ -1776,7 +1864,7 @@ async function delAccount(){
 }
 async function signOut(){
   try{await ensureFresh();await sbReq('/auth/v1/logout',{method:'POST',auth:1})}catch(e){}
-  SESSION=null;LS.set('diario-sessao',null);modal=null;view='home';render();
+  SESSION=null;LS.set('diario-sessao',null);modal=null;view='home';VST=[];LASTV=undefined;render();
 }
 const LEAF='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 14c-1-4-4-6-8-5.5.4 3.8 3.6 6 8 5.5z"/><path d="M12 11c.6-4.3 3.6-7 8.5-7-.2 4.8-3.5 7.6-8.5 7z" fill="#F4B63F" stroke="#F4B63F"/></svg>';
 let AUSEEN=false;
@@ -1921,10 +2009,11 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='wxc-q'){wxSear
 function contaModal(){
   if(!SESSION)return `<h2 style="margin-top:0">Conta</h2><p>Você está usando o app sem conta. Os dados ficam só neste aparelho.</p><div class="row"><button data-entrar="1">Entrar ou criar conta</button></div>${modeBox()}<div class="row" style="margin-top:4px"><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div><div class="cpr" style="margin-top:16px">© 2026 Brotar. Todos os direitos reservados.</div>`;
   const st=SYNC.st==='err'?'<span class="syncdot warn"></span>Não foi possível sincronizar. Verifique a internet.':SYNC.st==='sync'?'<span class="syncdot"></span>Sincronizando…':SYNC.at?'<span class="syncdot"></span>Salvo na nuvem em '+new Date(SYNC.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'<span class="syncdot"></span>Conectado';
-  return `<h2 style="margin-top:0">Sua conta</h2><div class="spec"><span>E-mail</span><span>${esc(SESSION.user.email)}</span></div><div class="meta" style="margin:12px 0">${st}</div><div class="meta">Plantas, ambientes, solos, tarefas e registros ficam salvos na nuvem. As fotos continuam só neste aparelho.</div><div class="row"><button data-syncnow="1">Sincronizar agora</button><button class="danger" data-sair="1">Sair da conta</button></div>${canNotify()?(Notification.permission==='granted'?'<div class="spec"><span>🔔 Notificações</span><span>Ativadas</span></div>':Notification.permission==='denied'?'<div class="meta" style="margin:10px 0">🔔 As notificações estão bloqueadas. Libere nas configurações do aparelho ou do navegador.</div>':'<div class="row" style="margin-top:4px"><button class="ghost" data-notifon="1">🔔 Ativar notificações</button></div>'):''}<div class="row" style="margin-top:4px"><button class="sugbtn big" data-modal="doar">💚 Doe e ajude o projeto</button></div><div class="row" style="margin-top:4px"><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div><div class="cpr" style="margin-top:16px">© 2026 Brotar. Todos os direitos reservados.</div>${isAdm()?'<div class="row" style="margin-top:4px"><button data-openadm="1">🛡 Painel do administrador</button></div>':''}<div class="row" style="margin-top:14px"><button class="ghost" style="color:var(--warn)" data-delacc="1">Excluir minha conta</button></div>`;
+  return `<h2 style="margin-top:0">Sua conta</h2><div class="spec"><span>E-mail</span><span>${esc(SESSION.user.email)}</span></div><div class="meta" style="margin:12px 0">${st}</div><div class="meta">Plantas, ambientes, solos, tarefas e registros ficam salvos na nuvem. As fotos continuam só neste aparelho.</div><div class="row"><button data-syncnow="1">Sincronizar agora</button><button class="danger" data-sair="1">Sair da conta</button></div>${canNotify()?(Notification.permission==='granted'?'<div class="spec"><span>🔔 Notificações</span><span>Ativadas</span></div>':Notification.permission==='denied'?'<div class="meta" style="margin:10px 0">🔔 As notificações estão bloqueadas. Libere nas configurações do aparelho ou do navegador.</div>':'<div class="row" style="margin-top:4px"><button class="ghost" data-notifon="1">🔔 Ativar notificações</button></div>'):''}<div class="row" style="margin-top:4px"><button class="ghost" data-tour="1">🧭 Tour pelo app</button></div><div class="row" style="margin-top:4px"><button class="sugbtn big" data-modal="doar">💚 Doe e ajude o projeto</button></div><div class="row" style="margin-top:4px"><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div><div class="cpr" style="margin-top:16px">© 2026 Brotar. Todos os direitos reservados.</div>${isAdm()?'<div class="row" style="margin-top:4px"><button data-openadm="1">🛡 Painel do administrador</button></div>':''}<div class="row" style="margin-top:14px"><button class="ghost" style="color:var(--warn)" data-delacc="1">Excluir minha conta</button></div>`;
 }
 function render(){
-  if(SESSION&&S.mode&&!NAQ){NAQ=true;setTimeout(()=>{termsMaybe();if(!modal)notifAskMaybe()},1800)}
+  if(SESSION&&S.mode)navTrack();
+  if(SESSION&&S.mode&&!NAQ){NAQ=true;setTimeout(()=>{termsMaybe();if(!modal)tourAskMaybe();if(!modal&&!TOUR)notifAskMaybe()},1800)}
   const app=document.getElementById('app');
   if(needAuth()||AU.tab==='newpw'){applyTheme();document.getElementById('tabs').style.display='none';const o0=document.getElementById('modal');if(o0)o0.remove();app.className='am';app.innerHTML=authView();return}
   document.getElementById('tabs').style.display='';app.className='';
@@ -2036,6 +2125,9 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if(d.wx){wxLoad(false);return}
   if(d.mode){MSEL=d.mode;document.querySelectorAll('.mopt').forEach(b=>b.classList.toggle('on',b.dataset.mode===MSEL));const g=document.querySelector('.auth .go');if(g)g.disabled=false;return}
+  if(d.tourgo){modal=null;render();tourStart();return}
+  if(d.tourno){modal=null;render();setTimeout(()=>{if(!modal)notifAskMaybe()},400);toast('Tudo bem. Você pode fazer o tour em Conta, Tour pelo app.');return}
+  if(d.tour){modal=null;render();tourStart();return}
   if(d.modeok){if(!MSEL)return;swapMode(MSEL);MSEL='';save();view='home';render();toast('Pronto! Você pode trocar o tipo de cultivo no botão de conta.');return}
   if(d.swmode){swapMode(d.swmode);save();modal=null;view='home';render();toast('Agora o app mostra só o cultivo '+(d.swmode==='organico'?'orgânico':'mineral')+'.');return}
   if(d.otab){FO=d.otab;try{localStorage.setItem('diario-fo',FO)}catch(_){}render();return}
