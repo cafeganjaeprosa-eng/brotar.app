@@ -1626,7 +1626,7 @@ let AU={tab:'in',msg:'',kind:'',busy:false},SYNC={st:'',at:LS.get('diario-sync-a
 const needAuth=()=>!SESSION;
 const guestData=()=>!SESSION&&hasData(S)&&!LS.get('diario-dono');
 const hasData=d=>d&&['plants','envs','tasks','reminders','soils','diary'].some(k=>(d[k]||[]).length);
-const hasCloud=d=>hasData(d)||!!(d&&d.mode);
+const hasCloud=d=>hasData(d)||!!(d&&(d.mode||d.nick));
 (()=>{try{if(guestData())AU.tab='up'}catch(e){}})();
 const ORG=()=>S.mode==='organico';
 const AERR={invalid_credentials:'E-mail ou senha incorretos.',email_not_confirmed:'Confirme o seu e-mail antes de entrar. Abra o link que enviamos e tente de novo.',user_already_exists:'Já existe uma conta com esse e-mail. Toque em Entrar.',email_exists:'Já existe uma conta com esse e-mail. Toque em Entrar.',weak_password:'Senha fraca. Use pelo menos 6 caracteres.',over_email_send_rate_limit:'Muitos e-mails enviados agora. Espere alguns minutos e tente de novo.',over_request_rate_limit:'Muitas tentativas. Espere um pouco e tente de novo.',validation_failed:'Confira o e-mail digitado.',email_address_invalid:'Esse e-mail não é válido.',signup_disabled:'Cadastro desativado no servidor.'};
