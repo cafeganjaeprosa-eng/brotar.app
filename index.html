@@ -2146,44 +2146,7 @@ authHash().finally(()=>{render();if(window.__scrollTo){const y=window.__scrollTo
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudStart();else if(LS.get('diario-dirty')==='1')cloudPush()});
 </script>
 <script>
-(function(){
-if(!('serviceWorker' in navigator))return;
-var upd=false,shown=false,css=document.createElement('style');
-css.textContent='.updb{position:fixed;left:12px;right:12px;bottom:92px;z-index:9999;max-width:460px;margin:0 auto;padding:16px;border-radius:20px;background:var(--surface,#12281f);color:var(--ink,#eef);border:1px solid var(--accent,#6ee1a0);box-shadow:0 12px 40px rgba(0,0,0,.5);font-family:inherit}.updb h3{margin:0 0 6px;font-size:18px}.updb ul{margin:6px 0 10px;padding-left:20px;font-size:14px}.updb .um{font-size:12px;opacity:.75;margin:0 0 10px}.updb .ub{display:flex;gap:8px}.updb button{flex:1;min-height:44px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid var(--line,#345);background:transparent;color:inherit;cursor:pointer}.updb button.go{background:var(--accent,#6ee1a0);color:var(--on-accent,#06281a);border-color:transparent}';
-document.head.appendChild(css);
-function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function show(w,info){
-  if(shown)return;shown=true;
-  var n=info&&info.notes||{},it=(n.itens||[]).map(function(x){return '<li>'+esc(x)+'</li>'}).join('');
-  var d=document.createElement('div');d.className='updb';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Atualização disponível');
-  d.innerHTML='<h3>'+esc(n.titulo||'Nova versão do Brotar')+'</h3>'+(it?'<ul>'+it+'</ul>':'<div class="um">Há melhorias e novas funções disponíveis.</div>')+(n.icone?'<p class="um">O ícone do atalho muda quando o Android atualizar o app instalado, o que pode levar alguns dias.</p>':'')+'<div class="ub"><button type="button" data-later>Depois</button><button type="button" class="go" data-now>Atualizar agora</button></div>';
-  document.body.appendChild(d);
-  d.querySelector('[data-later]').onclick=function(){d.remove()};
-  d.querySelector('[data-now]').onclick=function(){
-    this.disabled=true;this.textContent='Atualizando…';upd=true;
-    try{w.postMessage({t:'skip'})}catch(e){location.reload()}
-    setTimeout(function(){location.reload()},4000);
-  };
-}
-function offer(w){
-  if(!w||shown)return;var got=false;
-  function onm(e){var d=e.data;if(d&&d.t==='info'){got=true;navigator.serviceWorker.removeEventListener('message',onm);show(w,d)}}
-  navigator.serviceWorker.addEventListener('message',onm);
-  try{w.postMessage({t:'info'})}catch(e){}
-  setTimeout(function(){if(!got){navigator.serviceWorker.removeEventListener('message',onm);show(w,null)}},1500);
-}
-navigator.serviceWorker.addEventListener('controllerchange',function(){if(upd)location.reload()});
-function boot(){
-  navigator.serviceWorker.register('sw.js').then(function(r){
-    if(r.waiting&&navigator.serviceWorker.controller)offer(r.waiting);
-    r.addEventListener('updatefound',function(){var n=r.installing;if(!n)return;n.addEventListener('statechange',function(){if(n.state==='installed'&&navigator.serviceWorker.controller)offer(n)})});
-    var chk=function(){r.update().catch(function(){})};
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
-    setInterval(chk,30*60*1000);
-  }).catch(function(){});
-}
-if(document.readyState==='complete')boot();else addEventListener('load',boot);
-})();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 (function(){const m=document.querySelector('meta[name=theme-color]');const sync=()=>{if(m)m.content=document.documentElement.getAttribute('data-theme')==='dark'?'#0A1D15':'#E9F3EE'};new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});sync()})();
 </script>
 </body>
