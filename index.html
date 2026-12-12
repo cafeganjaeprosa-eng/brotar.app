@@ -1092,9 +1092,7 @@ let PT={tab:'stg',f:'all'};
 const fmtLong=s=>new Date(s+'T00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
 const fmtFull=s=>s.split('-').reverse().join('/');
 function stagesTab(p){
-  let h=p.logs.filter(l=>l.type==='Estágio').map(l=>({s:l.note.replace('Mudou para ',''),d:l.date}));
-  if(!h.length)h=[{s:p.stage,d:p.stageDate||p.start}];
-  h.sort((a,b)=>a.d.localeCompare(b.d));
+  const h=stHist(p);
   const pl=(n,a,b)=>n+' '+(n===1?a:b);
   const rows=h.map((x,k)=>{const i=Math.max(0,six(x.s)),last=k===h.length-1,end=last?today():h[k+1].d,n=Math.max(0,dd(x.d)-dd(end)),w=Math.floor(n/7);
     return {i,cls:last?'cur':'done',t:snm(p,x.s),sub:fmtFull(x.d)+' - '+pl(n,'dia','dias')+' ('+pl(w,'semana','semanas')+')'}});
@@ -1102,9 +1100,7 @@ function stagesTab(p){
   return `<div class="vt">${rows.map(r=>`<div class="vi ${r.cls}" style="--c:${C[r.i]}"><span class="vc">${ico(r.i,'')}</span><div><b>${esc(r.t)}</b><div class="meta">${r.sub}</div></div></div>`).join('')}</div>`;
 }
 function stagesTabV2(p){
-  let h=p.logs.filter(l=>l.type==='Estágio').map(l=>({s:l.note.replace('Mudou para ',''),d:l.date}));
-  if(!h.length)h=[{s:p.stage,d:p.stageDate||p.start}];
-  h.sort((a,b)=>a.d.localeCompare(b.d));
+  const h=stHist(p);
   return h.map((x,k)=>{const i=Math.max(0,six(x.s)),end=h[k+1]?h[k+1].d:today(),n=Math.max(0,dd(x.d)-dd(end));
     return `<div class="ti" style="display:flex;gap:12px;align-items:center"><span class="avatar" style="flex-basis:44px;width:44px;height:44px;background:color-mix(in srgb,${C[i]} 20%,var(--surface))">${ico(i,'')}</span><div><b>${esc(snm(p,x.s))}</b><div class="meta">${fmtLong(x.d)} · ${n} dia(s)${h[k+1]?'':' · atual'}</div></div></div>`}).reverse().join('');
 }
@@ -1142,7 +1138,9 @@ const ni=k=>`<i class="ni n-${k}" aria-hidden="true"></i>`;
 const snm=(p,st)=>st;
 const orgBtns=v=>'';
 const TABI={stage:'stg',env:'envt',meio:'meio',tl:'crono'};
-const stepper=p=>{const i=pidx(p.stage);return `<div class="step">${STAGES.map((s,k)=>`<span class="${k<i?'done':k===i?'cur':''}" title="${s}" style="--c:${C[k]}">${ico(k,'')}</span>`).join('')}</div>`};
+const isCl=p=>p.origin==='clone'||p.stage==='Clone'||(p.logs||[]).some(l=>l.type==='Estágio'&&/Clone$/.test(l.note||''));
+const stHist=p=>{let h=p.logs.filter(l=>l.type==='Estágio').map(l=>({s:l.note.replace('Mudou para ',''),d:l.date}));if(!h.length)h=[{s:p.stage,d:p.stageDate||p.start}];if(isCl(p)){const f=h.filter(x=>x.s!=='Germinação'&&x.s!=='Plântula');if(f.length)h=f}return h.sort((a,b)=>a.d.localeCompare(b.d))};
+const stepper=p=>{const seq=isCl(p)?[7,2,3,4,5,6]:[0,1,2,3,4,5,6],ci=seq.indexOf(six(p.stage));return `<div class="step">${seq.map((k,j)=>`<span class="${j<ci?'done':j===ci?'cur':''}" title="${k===7?'Clone':STAGES[k]}" style="--c:${C[k]}">${ico(k,'')}</span>`).join('')}</div>`};
 const tile=(k,n,m,id)=>`<button class="tile" data-modal="${m}" data-id="${id}"><i style="background:color-mix(in srgb,${UIC[k]} 16%,var(--surface))">${ui(k,'')}</i>${n}</button>`;
 const NUT={org:'Orgânico',min:'Mineral'};
 const INERT={turfa:'Turfa',coco:'Coco',po:'Pó de coco',fibra:'Fibra de coco'};
