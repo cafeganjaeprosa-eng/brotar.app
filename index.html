@@ -763,7 +763,13 @@ try{const r=localStorage.getItem('diario-fotos');if(r)P=JSON.parse(r)}catch(e){}
 const MSETS=['plants','tasks','reminders','diary','notifs'];
 function swapMode(nw){const old=S.mode;if(!old||old===nw){S.mode=nw;return}S.byMode=S.byMode||{};const st={};MSETS.forEach(k=>{st[k]=S[k]||[]});S.byMode[old]=st;const ld=S.byMode[nw]||{};MSETS.forEach(k=>{S[k]=ld[k]||[]});delete S.byMode[nw];S.mode=nw}
 const otherPlantIds=()=>{const o=new Set();Object.values(S.byMode||{}).forEach(m=>(m.plants||[]).forEach(p=>o.add(p.id)));return o};
-const save=()=>{try{localStorage.setItem('diario-plantas',JSON.stringify(S))}catch(e){}cloudDirty()};
+function reconcile(){let ch=false;(S.plants||[]).forEach(p=>{if(!p||!Array.isArray(p.logs))return;const sl=p.logs.filter(l=>l.type==='Estágio');if(!sl.length)return;const sd=p.stageDate||p.start;if(!sd)return;
+  const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(cur&&cur.date!==sd){cur.date=sd;ch=true}
+  const first=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];
+  if(first&&first!==cur&&p.start&&first.date!==p.start){first.date=p.start;ch=true}
+  if(ch)p.logs.sort((a,b)=>b.date.localeCompare(a.date))});return ch}
+const save=()=>{reconcile();try{localStorage.setItem('diario-plantas',JSON.stringify(S))}catch(e){}cloudDirty()};
 const saveP=()=>{try{localStorage.setItem('diario-fotos',JSON.stringify(P));return true}catch(e){toast('O espaço do navegador está cheio. Exclua algumas fotos e tente de novo.');return false}};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const pad=n=>String(n).padStart(2,'0');
@@ -2075,6 +2081,7 @@ function contaModal(){
   <div class="row" style="margin-top:10px"><button class="ghost" style="color:var(--warn);border:1px solid var(--line);display:flex;gap:8px;align-items:center" data-delacc="1">${ic.trash.replace('<svg','<svg style="width:22px;height:22px"')}<span>Excluir minha conta</span></button></div>`;
 }
 function render(){
+  if(reconcile())save();
   if(SESSION&&S.mode)navTrack();
   if(SESSION&&S.mode&&!NAQ){NAQ=true;setTimeout(()=>{termsMaybe();if(!modal)nickAskMaybe();if(!modal)tourAskMaybe();if(!modal&&!TOUR)notifAskMaybe()},1800)}
   const app=document.getElementById('app');
@@ -2111,7 +2118,7 @@ function commit(){
     const custom=val('f-size')==='custom';
     const size=custom?[val('f-w'),val('f-d'),val('f-h')].map(x=>x||'?').join('×'):val('f-size');
     const out=val('f-etype')==='out',d=out?{name,type:'out',hours:val('f-hours'),sun:val('f-sun'),supp:document.getElementById('f-supp').checked}:{name,type:'in',size,custom,lights:readLights(),vent:val('f-vent'),ventQty:parseInt(val('f-vq'))||1,exh:val('f-exh'),flow:val('f-flow'),carbon:document.getElementById('f-carbon').checked};
-    if(m.id)Object.assign(env(m.id),d);else{const ne={id:uid(),...d};S.envs.push(ne);save();modal=S.plants.length?{k:'envp',id:ne.id}:null;render();return}
+    if(m.id){const ev0=env(m.id),on=ev0.name;Object.assign(ev0,d);if(on!==d.name)S.plants.forEach(pp=>(pp.logs||[]).forEach(l=>{if(l.type==='Alterar ambiente'&&(l.eid===ev0.id||l.note==='Movida para '+on)){l.note='Movida para '+d.name;l.eid=ev0.id}}))}else{const ne={id:uid(),...d};S.envs.push(ne);save();modal=S.plants.length?{k:'envp',id:ne.id}:null;render();return}
   }
   if(m.k==='plant'){
     const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
@@ -2123,9 +2130,9 @@ function commit(){
   if(m.k==='task'){addTask();H.sel=val('f-tdate')||today()}
   if(m.k==='taskOld'){const dsc=val('f-tdesc').trim(),title=val('f-ttype')+(dsc?' · '+dsc:''),date=val('f-tdate')||today(),ev=parseInt(val('f-trep'))||0,pid=val('f-plant');if(ev>0)S.reminders.push({id:uid(),plantId:pid,task:title,every:ev,last:addDays(date,-ev)});else S.tasks.push({id:uid(),title,date,plantId:pid,done:false});H.sel=date}
   if(m.k==='note'){const text=val('f-ntext').trim();if(!text){document.getElementById('f-ntext').focus();return}const date=val('f-ndate')||today();S.diary.push({id:uid(),date,text,plantId:val('f-plant'),envId:val('f-nenv')});H.sel=date}
-  if(m.k==='pedit'){const p=plant(m.id),name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}p.name=name;p.strain=val('f-strain').trim();p.origin=val('f-origin')||'semente';p.env=val('f-env');const oldStart=p.start,oldSd=p.stageDate||oldStart;p.start=val('f-start')||p.start;const ns=val('f-pstage');let nd=val('f-sdate')||today();if(p.start!==oldStart&&nd===oldSd&&oldSd===oldStart)nd=p.start;const sl=p.logs.filter(l=>l.type==='Estágio');if(p.start!==oldStart){const es=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];if(es&&es.date===oldStart)es.date=p.start}if(ns!==p.stage){p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+ns});p.stage=ns}else if(nd!==oldSd){const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];if(cur)cur.date=nd;else p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+p.stage})}p.logs.sort((a,b)=>b.date.localeCompare(a.date));p.stageDate=nd}
+  if(m.k==='pedit'){const p=plant(m.id),name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}p.name=name;p.strain=val('f-strain').trim();p.origin=val('f-origin')||'semente';const ne0=val('f-env');if(ne0!==p.env){p.env=ne0;p.logs.push({id:uid(),type:'Alterar ambiente',date:today(),vol:'',ph:'',note:'Movida para '+((env(ne0)||{}).name||'sem ambiente'),eid:ne0||''})}const oldStart=p.start,oldSd=p.stageDate||oldStart;p.start=val('f-start')||p.start;const ns=val('f-pstage');let nd=val('f-sdate')||today();if(p.start!==oldStart&&nd===oldSd&&oldSd===oldStart)nd=p.start;const sl=p.logs.filter(l=>l.type==='Estágio');if(p.start!==oldStart){const es=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];if(es&&es.date===oldStart)es.date=p.start}if(ns!==p.stage){p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+ns});p.stage=ns}else if(nd!==oldSd){const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];if(cur)cur.date=nd;else p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+p.stage})}p.logs.sort((a,b)=>b.date.localeCompare(a.date));p.stageDate=nd}
   if(m.k==='nstage'){const p=plant(m.id),ns=val('f-nst')||p.stage,dt=val('f-sdate')||today();if(ns!==p.stage){p.stage=ns;p.stageDate=dt;p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((a,b)=>b.date.localeCompare(a.date));toast(p.name+' passou para '+ns+' em '+fmt(dt))}}
-  if(m.k==='pmvenv'){const p=plant(m.id),e=val('f-env');if(e!==p.env){p.env=e;p.logs.push({id:uid(),type:'Alterar ambiente',date:val('f-date')||today(),vol:'',ph:'',note:'Movida para '+((env(e)||{}).name||'sem ambiente')});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}}
+  if(m.k==='pmvenv'){const p=plant(m.id),e=val('f-env');if(e!==p.env){p.env=e;p.logs.push({id:uid(),type:'Alterar ambiente',date:val('f-date')||today(),vol:'',ph:'',note:'Movida para '+((env(e)||{}).name||'sem ambiente'),eid:e||''});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}}
   if(m.k==='envp'){const on=[...document.querySelectorAll('.pchk:checked')].map(c=>c.value);S.plants.forEach(p=>{if(on.includes(p.id))p.env=m.id;else if(p.env===m.id)p.env=''})}
   if(m.k==='meio'){const p=plant(m.id),nu=val('f-mnut'),sub=nu==='org'?'org':nu==='min'?val('f-msub'):'',ok=nu==='org'?val('f-mok'):'';p.medium={nut:nu,sub,ok,brand:ok==='brand'?val('f-mbrand').trim():'',rec:ok==='own'?ownGet('own-m').rec:'',items:ok==='own'?ownGet('own-m').items:[],obs:val('f-mobs').trim()};if(ok==='own'&&p.medium.items.length)SOLAN={k:'solan',items:p.medium.items,liters:0,name:p.name}}
   if(m.k==='soil'){const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
