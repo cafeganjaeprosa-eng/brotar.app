@@ -783,7 +783,7 @@ const eld=t=>Math.max(0,Math.floor((Date.now()-t)/864e5));
 const pn=p=>eld(p.since||anch(p.start)),pns=p=>eld(p.ssince||anch(p.stageDate||p.start));
 const stamp=p=>{p.since=anch(p.start);p.ssince=anch(p.stageDate||p.start)};
 const fmt=s=>{const[,m,d]=s.split('-');return d+'/'+m};
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plant=id=>S.plants.find(p=>p.id===id);
 const env=id=>S.envs.find(e=>e.id===id);
 const oriStages=o=>o==='clone'?['Clone',...STAGES.slice(2)]:STAGES.slice();
