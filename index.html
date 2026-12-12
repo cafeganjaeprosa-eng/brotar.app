@@ -1857,7 +1857,6 @@ function admList(){
   const lastT=x=>new Date(x.last_open||x.last_login||x.last_sign_in_at||x.created_at).getTime();
   let r=u.filter(x=>!q||(x.email||'').toLowerCase().includes(q));
   if(ADM.f==='inactive')r=r.filter(x=>now-lastT(x)>14*864e5);
-  else if(ADM.f==='noplants')r=r.filter(x=>!x.plants);
   else if(ADM.f==='installed')r=r.filter(x=>x.installed);
   else if(ADM.f==='pending')r=r.filter(x=>!x.confirmed);
   const ky={last:x=>-lastT(x),plants:x=>-(x.plants||0),signup:x=>-new Date(x.created_at).getTime(),opens:x=>-(x.opens_30d||0)}[ADM.o]||(x=>0);
@@ -1866,16 +1865,16 @@ function admList(){
 }
 function admUserCard(x){
   return `<div class="admu"><b>${esc(x.email||'(sem e-mail)')}</b><div class="meta">Último acesso: ${fmtDT(x.last_open||x.last_sign_in_at)} (${admAgo(x.last_open||x.last_sign_in_at)})<br>Último login: ${x.last_login?fmtDT(x.last_login):(x.last_sign_in_at?fmtDT(x.last_sign_in_at):'nunca')} · Cadastro ${fmtD(x.created_at)}</div>
-  <div class="chips" style="margin-top:6px"><span class="chip ${x.plants?'okc':''}">🌱 ${x.plants||0} ${x.plants===1?'planta':'plantas'}</span><span class="chip">${x.envs||0} ${x.envs===1?'ambiente':'ambientes'}</span><span class="chip">${x.tasks||0} tarefas</span><span class="chip">${x.diary||0} registros</span>${x.mode?`<span class="chip">${x.mode==='organico'?'Orgânico':'Mineral'}</span>`:''}</div>
-  <div class="chips" style="margin-top:6px"><span class="chip">Hoje ${x.opens_today}</span><span class="chip">7 dias ${x.opens_7d}</span><span class="chip">30 dias ${x.opens_30d}</span><span class="chip">Total ${x.opens_total}</span><span class="chip">${x.days_30d||0} dias ativos/30</span><span class="chip">${x.logins_total||0} logins</span></div>
+  <div class="chips" style="margin-top:6px"><span class="chip ${x.opens_total>0?'okc':''}">${x.opens_total>0?'✅ Já abriu o app':'Nunca abriu o app'}</span>${x.mode?`<span class="chip">${x.mode==='organico'?'Orgânico':'Mineral'}</span>`:''}</div>
+  <div class="chips" style="margin-top:6px"><span class="chip">Aberturas hoje: ${x.opens_today||0}</span><span class="chip">7 dias: ${x.opens_7d||0}</span><span class="chip">30 dias: ${x.opens_30d||0}</span><span class="chip">Total: ${x.opens_total||0}</span><span class="chip">${x.days_30d||0} ${(x.days_30d||0)===1?'dia ativo':'dias ativos'} em 30</span><span class="chip">${x.logins_total||0} ${(x.logins_total||0)===1?'login':'logins'}</span></div>
   <div class="chips" style="margin-top:6px"><span class="chip ${x.installed?'okc':''}">${x.installed?'📲 Instalado':'Não instalou'}</span>${x.platform?`<span class="chip">${ADM_PL[x.platform]||esc(x.platform)}</span>`:''}<span class="chip">${x.confirmed?'E-mail confirmado':'E-mail pendente'}</span>${x.terms?`<span class="chip">Termos ${esc(x.terms)}</span>`:''}</div>
   <div class="meta" style="margin-top:6px">Dados sincronizados: ${x.data_updated_at?fmtDT(x.data_updated_at):'nunca'}</div></div>`;
 }
 function admUsersHtml(){const r=admList();return `<div class="meta" style="margin:4px 0 8px">${r.length} de ${((ADM.d&&ADM.d.users)||[]).length} usuários</div>`+(r.map(admUserCard).join('')||'<div class="meta">Nenhum usuário encontrado.</div>')}
 function admCsv(){
-  const H=['email','cadastro','confirmado','ultimo_login','ultimo_acesso','plantas','ambientes','tarefas','registros','modo','aberturas_hoje','aberturas_7d','aberturas_30d','aberturas_total','dias_ativos_30d','logins','instalado','plataforma','termos','dados_sincronizados'];
+  const H=['email','cadastro','confirmado','ultimo_login','ultimo_acesso','modo','aberturas_hoje','aberturas_7d','aberturas_30d','aberturas_total','dias_ativos_30d','logins','instalado','plataforma','termos','dados_sincronizados'];
   const q=v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const rows=admList().map(x=>[x.email,x.created_at,x.confirmed?'sim':'nao',x.last_login||x.last_sign_in_at,x.last_open,x.plants,x.envs,x.tasks,x.diary,x.mode,x.opens_today,x.opens_7d,x.opens_30d,x.opens_total,x.days_30d,x.logins_total,x.installed?'sim':'nao',x.platform,x.terms,x.data_updated_at].map(q).join(','));
+  const rows=admList().map(x=>[x.email,x.created_at,x.confirmed?'sim':'nao',x.last_login||x.last_sign_in_at,x.last_open,x.mode,x.opens_today,x.opens_7d,x.opens_30d,x.opens_total,x.days_30d,x.logins_total,x.installed?'sim':'nao',x.platform,x.terms,x.data_updated_at].map(q).join(','));
   const blob=new Blob(['﻿'+H.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brotar-usuarios-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
@@ -1903,7 +1902,7 @@ function adminView(){
   const kv=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div class="admw"><span>${esc(ADM_PL[k]||k)}</span><span><b>${n}</b></span></div>`).join('')||'<div class="meta">Sem dados ainda.</div>';
   const SB2=[['nova','Nova'],['vista','Vista'],['planejada','Planejada'],['feita','Feita']];
   const sl=sg.map(x=>`<div class="admu"><div>${esc(x.text)}</div><div class="meta">${esc(x.email||'')} · ${fmtDT(x.created_at)}</div><div class="chips" style="margin-top:8px">${SB2.map(([k,n])=>`<button class="chip ${x.status===k?'okc':''}" data-admsug="${x.id}:${k}">${n}</button>`).join('')}<button class="chip" data-admsug="${x.id}:excluir">Excluir</button></div></div>`).join('');
-  const FL=[['all','Todos'],['inactive','Parados 14+ dias'],['noplants','Sem plantas'],['installed','Instalados'],['pending','E-mail pendente']],OL=[['last','Último acesso'],['plants','Plantas'],['opens','Aberturas 30d'],['signup','Cadastro']];
+  const FL=[['all','Todos'],['inactive','Parados 14+ dias'],['installed','Instalados'],['pending','E-mail pendente']],OL=[['last','Último acesso'],['opens','Aberturas 30d'],['signup','Cadastro']];
   const avg=t.registered?(t.plants/t.registered).toFixed(1).replace('.',','):'0';
   return `<div class="adm"><div class="admh"><button class="iconbtn" data-go="home" aria-label="Voltar">‹</button><h1>Painel do administrador</h1><button class="chip" data-adm="refresh">Atualizar</button></div>
   ${ADM.busy&&!d?'<div class="meta">Carregando…</div>':''}${ADM.err?`<div class="amsg err">${esc(ADM.err)}</div>`:''}
