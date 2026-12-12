@@ -766,7 +766,7 @@ const otherPlantIds=()=>{const o=new Set();Object.values(S.byMode||{}).forEach(m
 const sOrd=x=>x==='Clone'?-1:STAGES.indexOf(x);
 const stSort=(a,b)=>a.date.localeCompare(b.date)||sOrd(a.note.replace('Mudou para ',''))-sOrd(b.note.replace('Mudou para ',''));
 function stInfo(p){const sl=(p.logs||[]).filter(l=>l.type==='Estágio');if(!sl.length)return null;const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;let vis=sl;if(isCl(p)){const f=sl.filter(l=>!/(Germinação|Plântula)$/.test(l.note));if(f.length)vis=f}const fv=vis.slice().sort(stSort)[0];return {sl,cur,vis,fv,first:!!cur&&(cur===fv||vis.length===1)}}
-function reconcile(){let ch=false;(S.plants||[]).forEach(p=>{if(!p||!Array.isArray(p.logs))return;const k=stInfo(p);if(!k||!p.start)return;
+function reconcile(){let ch=false;(S.plants||[]).forEach(p=>{if(!p||!Array.isArray(p.logs))return;if(p.start&&(!p.since||!p.ssince)){stamp(p);ch=true}const k=stInfo(p);if(!k||!p.start)return;
   const set=(l,d)=>{if(l&&d&&l.date!==d){l.date=d;ch=true}};
   if(k.first){set(k.cur,p.start);if(p.stageDate!==p.start){p.stageDate=p.start;ch=true}}
   else{set(k.cur,p.stageDate||p.start);set(k.fv,p.start)}
@@ -778,6 +778,10 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const dd=s=>Math.round((new Date(today()+'T00:00')-new Date(s+'T00:00'))/864e5);
+const anch=d=>dd(d)<=1?Date.now():new Date(d+'T00:00').getTime();
+const eld=t=>Math.max(0,Math.floor((Date.now()-t)/864e5));
+const pn=p=>eld(p.since||anch(p.start)),pns=p=>eld(p.ssince||anch(p.stageDate||p.start));
+const stamp=p=>{p.since=anch(p.start);p.ssince=anch(p.stageDate||p.start)};
 const fmt=s=>{const[,m,d]=s.split('-');return d+'/'+m};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plant=id=>S.plants.find(p=>p.id===id);
@@ -1019,7 +1023,7 @@ function homeView(){
 }
 function strip(p){
   const i=pidx(p.stage);
-  return `<div class="strip" aria-hidden="true">${STAGES.map((s,k)=>`<i class="${k<=i?'on':''} ${k===i?'cur':''}"></i>`).join('')}</div><div class="stagename" style="display:flex;align-items:center;gap:6px">${ico(Math.max(0,i),'sico')}${esc(p.stage)} · há ${Math.max(0,dd(p.stageDate||p.start))} dia(s)</div>`;
+  return `<div class="strip" aria-hidden="true">${STAGES.map((s,k)=>`<i class="${k<=i?'on':''} ${k===i?'cur':''}"></i>`).join('')}</div><div class="stagename" style="display:flex;align-items:center;gap:6px">${ico(Math.max(0,i),'sico')}${esc(p.stage)} · há ${pns(p)} dia(s)</div>`;
 }
 
 function envList(){
@@ -1079,8 +1083,8 @@ function envDetail(e){
 
 const gsub=k=>`<div class="gtabs" role="tablist"><button role="tab" class="${k==='list'?'on':''}" data-go="list">Plantas</button><button role="tab" class="${k==='env'?'on':''}" data-go="env">Ambientes</button>${ORG()?`<button role="tab" class="${k==='solo'?'on':''}" data-go="solo">Solo</button>`:''}</div>`;
 function plantRow(p){
-  const i=Math.max(0,six(p.stage)),d=dd(p.start),ds=Math.max(0,dd(p.stageDate||p.start)),ph=P.find(x=>x.plantId===p.id),nx=nextStg(p.stage),e=env(p.env);
-  return `<div class="prc" style="--sc:${C[i]}"><button class="open" data-open="${p.id}"><span class="avatar" style="background:color-mix(in srgb,${C[i]} 20%,var(--surface))">${ph?`<img src="${ph.src}" alt="">`:ico(i,'')}</span><span style="min-width:0"><b class="nm">${esc(p.name)}</b><span class="spill">${ico(i,'')}${esc(snm(p,p.stage))}</span><span class="meta" style="display:block">Dia ${ds+1} · Semana ${Math.floor(ds/7)+1}${p.origin==='clone'?' · Clone':''}${p.strain?' · '+esc(p.strain):''}</span></span></button>${nx&&!p.status?`<button class="nsbtn" style="--nc:${C[six(nx)]}" data-modal="nstage" data-id="${p.id}" aria-label="Passar ${esc(p.name)} para ${nx}">${ico(six(nx),'')}<span>${nx}</span></button>`:''}</div>`;
+  const i=Math.max(0,six(p.stage)),d=pn(p),ds=pns(p),ph=P.find(x=>x.plantId===p.id),nx=nextStg(p.stage),e=env(p.env);
+  return `<div class="prc" style="--sc:${C[i]}"><button class="open" data-open="${p.id}"><span class="avatar" style="background:color-mix(in srgb,${C[i]} 20%,var(--surface))">${ph?`<img src="${ph.src}" alt="">`:ico(i,'')}</span><span style="min-width:0"><b class="nm">${esc(p.name)}</b><span class="spill">${ico(i,'')}${esc(snm(p,p.stage))}</span><span class="meta" style="display:block">Dia ${ds} · Semana ${Math.floor(ds/7)+1}${p.origin==='clone'?' · Clone':''}${p.strain?' · '+esc(p.strain):''}</span></span></button>${nx&&!p.status?`<button class="nsbtn" style="--nc:${C[six(nx)]}" data-modal="nstage" data-id="${p.id}" aria-label="Passar ${esc(p.name)} para ${nx}">${ico(six(nx),'')}<span>${nx}</span></button>`:''}</div>`;
 }
 const stPicker=(id,cur)=>`<input type="hidden" id="${id}" value="${esc(cur)}"><div class="stp">${STG_ALL.map((x)=>`<button type="button" class="${x===cur?'on':''}" data-pk="${id}|${x}">${ico(six(x),'')}<span>${x}</span></button>`).join('')}</div>`;
 function listView(){
@@ -1093,7 +1097,7 @@ function listView(){
 }
 function listViewOld(){
   const items=S.plants.map(p=>{const e=env(p.env);
-    return `<button class="card" data-open="${p.id}"><div class="cardtop"><div><h3>${esc(p.name)}</h3><div class="meta">${esc(p.strain||'Sem variedade')}${e?' · '+esc(e.name):''}</div></div><div class="day">${dd(p.start)+1}<small>dia</small></div></div>${strip(p)}</button>`}).join('');
+    return `<button class="card" data-open="${p.id}"><div class="cardtop"><div><h3>${esc(p.name)}</h3><div class="meta">${esc(p.strain||'Sem variedade')}${e?' · '+esc(e.name):''}</div></div><div class="day">${pn(p)}<small>dia</small></div></div>${strip(p)}</button>`}).join('');
   return `<header class="top"><h1>Plantas</h1><button data-modal="plant">Nova planta</button></header>
   ${items||'<div class="empty">Nenhuma planta ainda. Toque em “Nova planta” para começar o diário.</div>'}`;
 }
@@ -1215,7 +1219,7 @@ function dayEvents(p,d){
 function plantView(p){
   if(!p)return listView();
   if(PD.id!==p.id)PD={id:p.id,sel:today(),more:false};
-  const e=env(p.env),i=Math.max(0,six(p.stage)),n=Math.max(0,dd(p.start)),sd=PD.sel,t=today();
+  const e=env(p.env),i=Math.max(0,six(p.stage)),n=pn(p),sd=PD.sel,t=today();
   const body=PT.tab==='stg'?stagesTab(p):PT.tab==='env'?envTab(p):PT.tab==='meio'?meioTab(p):cronoTab(p);
   const sn=dd(p.stageDate||p.start)-dd(sd),stl=sn>=0?'Dia '+(sn+1)+' (Semana '+(Math.floor(sn/7)+1)+')':'Antes de '+p.stage;
   const dt=new Date(sd+'T00:00'),st=addDays(sd,-dt.getDay()),days=Array.from({length:7},(_,k)=>addDays(st,k)),idx=dt.getDay();
@@ -1237,7 +1241,7 @@ function plantView(p){
 }
 function plantViewV3(p){
   if(!p)return listView();
-  const e=env(p.env),i=Math.max(0,six(p.stage)),n=Math.max(0,dd(p.start)),ph=P.find(x=>x.plantId===p.id);
+  const e=env(p.env),i=Math.max(0,six(p.stage)),n=pn(p),ph=P.find(x=>x.plantId===p.id);
   const body=PT.tab==='stg'?stagesTab(p):PT.tab==='env'?envTab(p):PT.tab==='meio'?meioTab(p):cronoTab(p);
   const card=(ih,c,l,v,t,a)=>`<${t||'div'} class="ic"${a||''}><i style="background:color-mix(in srgb,${c} 16%,var(--surface))">${ih}</i><span><small>${l}</small><b>${v}</b></span></${t||'div'}>`;
   return `<button class="back" data-go="list">‹ Jardim</button>
@@ -1249,12 +1253,12 @@ function plantViewV3(p){
 }
 function plantViewV2(p){
   if(!p)return listView();
-  const e=env(p.env),i=Math.max(0,six(p.stage)),n=Math.max(0,dd(p.start)),ph=P.find(x=>x.plantId===p.id);
+  const e=env(p.env),i=Math.max(0,six(p.stage)),n=pn(p),ph=P.find(x=>x.plantId===p.id);
   const body=PT.tab==='stg'?stagesTab(p):PT.tab==='env'?envTab(p):cronoTab(p);
   const stat=(k,v,l)=>`<div class="stat">${ui(k,'')}<b>${v}</b><span>${l}</span></div>`;
   return `<button class="back" data-go="list">‹ Jardim</button>
   <div class="hero"><span class="avatar" style="background:color-mix(in srgb,${C[i]} 20%,var(--surface))">${ph?`<img src="${ph.src}" alt="">`:ico(i,'')}</span><div style="min-width:0"><h1>${esc(p.name)}</h1><div class="meta">${esc(p.strain||'Sem variedade')}</div>${e?`<button class="chipb" data-open="e:${e.id}">${eico(e.type==='out','')} ${esc(e.name)}</button>`:''}</div></div>
-  <div class="stats">${stat('cal',n+1,'dia do cultivo')}${stat('week',Math.floor(n/7)+1,'semana')}${stat('hour',Math.max(0,dd(p.stageDate||p.start)),'dias no estágio')}</div>
+  <div class="stats">${stat('cal',n,'dia do cultivo')}${stat('week',Math.floor(n/7)+1,'semana')}${stat('hour',pns(p),'dias no estágio')}</div>
   <div class="card" style="cursor:default;padding:14px 16px">${stepper(p)}<div class="meta" style="text-align:center"><b style="color:var(--ink)">${esc(p.stage)}</b> · ${dd(p.stageDate||p.start)<0?'a partir de':'desde'} ${fmt(p.stageDate||p.start)}</div></div>
   <div class="tiles">${tile('log','Registro','log',p.id)}${tile('stage','Estágio','stage',p.id)}${tile('note','Nota','note',p.id)}${tile('photo','Foto','photo',p.id)}${tile('rem','Lembrete','rem',p.id)}</div>
   <div class="seg s3">${[['stg','Estágios','stage'],['env','Ambiente','env'],['crono','Cronograma','tl']].map(([k,t,ic])=>`<button class="${PT.tab===k?'on':''}" data-ptab="${k}">${ni(TABI[ic])}${t}</button>`).join('')}</div>${body}
@@ -1264,7 +1268,7 @@ function plantViewV1(p){
   if(!p)return listView();
   const e=env(p.env),body=PT.tab==='stg'?stagesTab(p):PT.tab==='env'?envTab(p):cronoTab(p);
   return `<button class="back" data-go="list">‹ Jardim</button>
-  <header class="top"><div><h1>${esc(p.name)}</h1><div class="meta">${esc(p.strain||'Sem variedade')} · dia ${dd(p.start)+1}${e?' · '+esc(e.name):''}</div></div></header>
+  <header class="top"><div><h1>${esc(p.name)}</h1><div class="meta">${esc(p.strain||'Sem variedade')} · dia ${pn(p)}${e?' · '+esc(e.name):''}</div></div></header>
   <div class="card" style="cursor:default">${strip(p)}</div>
   <div class="row"><button data-modal="log" data-id="${p.id}">Novo registro</button><button class="ghost" data-modal="stage" data-id="${p.id}">Mudar estágio</button><button class="ghost" data-modal="note" data-id="${p.id}">Nota</button><button class="ghost" data-modal="photo" data-id="${p.id}">Fotos</button><button class="ghost" data-modal="rem" data-id="${p.id}">Lembrete</button></div>
   <div class="seg s3">${[['stg','Estágios'],['env','Ambiente'],['crono','Cronograma']].map(([k,n])=>`<button class="${PT.tab===k?'on':''}" data-ptab="${k}">${n}</button>`).join('')}</div>${body}
@@ -1276,7 +1280,7 @@ function plantViewOld(p){
   const logs=p.logs.map(l=>`<div class="log"><div class="when">${fmt(l.date)}</div><div><b>${esc(l.type)}</b>${l.vol?' · '+esc(l.vol)+' ml':''}${l.ph?' · pH '+esc(l.ph):''}${l.note?'<div>'+esc(l.note)+'</div>':''}</div></div>`).join('');
   const ph=P.filter(x=>x.plantId===p.id).map(x=>`<button class="thumb" data-photo="${x.id}"><img src="${x.src}" alt="${esc(x.note||'Foto da planta')}"></button>`).join('');
   return `<button class="back" data-go="list">‹ Plantas</button>
-  <header class="top"><div><h1>${esc(p.name)}</h1><div class="meta">${esc(p.strain||'Sem variedade')} · dia ${dd(p.start)+1}${e?' · '+esc(e.name):''}</div></div></header>
+  <header class="top"><div><h1>${esc(p.name)}</h1><div class="meta">${esc(p.strain||'Sem variedade')} · dia ${pn(p)}${e?' · '+esc(e.name):''}</div></div></header>
   <div class="card" style="cursor:default">${strip(p)}</div>
   <div class="row"><button data-modal="log" data-id="${p.id}">Novo registro</button><button class="ghost" data-modal="stage" data-id="${p.id}">Mudar estágio</button><button class="ghost" data-modal="rem" data-id="${p.id}">Lembrete</button></div>
   <h2>Fotos</h2><div class="row" style="margin-top:6px"><button class="ghost small" data-modal="photo" data-id="${p.id}">Adicionar fotos</button></div>${ph?'<div class="grid">'+ph+'</div>':''}
@@ -2131,14 +2135,14 @@ function commit(){
     const start=val('f-start')||today();
     const ori=val('f-origin')==='clone'?'clone':'semente',first=ori==='clone'?'Clone':'Germinação',stg=val('f-stage')||first,sd=stg===first?start:(start>today()?start:today());
     const lg=[{id:uid(),type:'Estágio',date:start,vol:'',ph:'',note:'Mudou para '+first}];if(stg!==first)lg.push({id:uid(),type:'Estágio',date:sd,vol:'',ph:'',note:'Mudou para '+stg});lg.sort((a,b)=>b.date.localeCompare(a.date));
-    S.plants.unshift({id:uid(),name,strain:val('f-strain').trim(),origin:ori,env:val('f-env'),start,stage:stg,stageDate:sd,logs:lg});
+    S.plants.unshift({id:uid(),name,strain:val('f-strain').trim(),origin:ori,env:val('f-env'),start,stage:stg,stageDate:sd,logs:lg});stamp(S.plants[0]);
   }
   if(m.k==='log'){const p=plant(m.id);p.logs.push({id:uid(),type:val('f-type'),date:val('f-date')||today(),vol:val('f-vol'),ph:val('f-ph'),note:val('f-note').trim()});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
-  if(m.k==='stage'){const p=plant(m.id),dt=val('f-sdate')||today();p.stage=val('f-stage');p.stageDate=dt;p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+p.stage});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
+  if(m.k==='stage'){const p=plant(m.id),dt=val('f-sdate')||today();p.stage=val('f-stage');p.stageDate=dt;p.ssince=anch(dt);p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+p.stage});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
   if(m.k==='task'){addTask();H.sel=val('f-tdate')||today()}
   if(m.k==='taskOld'){const dsc=val('f-tdesc').trim(),title=val('f-ttype')+(dsc?' · '+dsc:''),date=val('f-tdate')||today(),ev=parseInt(val('f-trep'))||0,pid=val('f-plant');if(ev>0)S.reminders.push({id:uid(),plantId:pid,task:title,every:ev,last:addDays(date,-ev)});else S.tasks.push({id:uid(),title,date,plantId:pid,done:false});H.sel=date}
   if(m.k==='note'){const text=val('f-ntext').trim();if(!text){document.getElementById('f-ntext').focus();return}const date=val('f-ndate')||today();S.diary.push({id:uid(),date,text,plantId:val('f-plant'),envId:val('f-nenv')});H.sel=date}
-  if(m.k==='pedit'){const p=plant(m.id),name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}p.name=name;p.strain=val('f-strain').trim();p.origin=val('f-origin')||'semente';const ne0=val('f-env');if(ne0!==p.env){p.env=ne0;p.logs.push({id:uid(),type:'Alterar ambiente',date:today(),vol:'',ph:'',note:'Movida para '+((env(ne0)||{}).name||'sem ambiente'),eid:ne0||''})}const oldStart=p.start,oldSd=p.stageDate||oldStart,wasFirst=(stInfo(p)||{}).first;p.start=val('f-start')||p.start;const ns=val('f-pstage');let nd=val('f-sdate')||today();if(wasFirst&&ns===p.stage){if(p.start!==oldStart)nd=p.start;else if(nd!==oldSd)p.start=nd}else if(p.start!==oldStart&&nd===oldSd&&oldSd===oldStart)nd=p.start;const sl=p.logs.filter(l=>l.type==='Estágio');if(p.start!==oldStart){const es=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];if(es&&es.date===oldStart)es.date=p.start}if(ns!==p.stage){p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+ns});p.stage=ns}else if(nd!==oldSd){const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];if(cur)cur.date=nd;else p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+p.stage})}p.logs.sort((a,b)=>b.date.localeCompare(a.date));p.stageDate=nd}
+  if(m.k==='pedit'){const p=plant(m.id),name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}p.name=name;p.strain=val('f-strain').trim();p.origin=val('f-origin')||'semente';const ne0=val('f-env');if(ne0!==p.env){p.env=ne0;p.logs.push({id:uid(),type:'Alterar ambiente',date:today(),vol:'',ph:'',note:'Movida para '+((env(ne0)||{}).name||'sem ambiente'),eid:ne0||''})}const oldStart=p.start,oldSd=p.stageDate||oldStart,wasFirst=(stInfo(p)||{}).first;p.start=val('f-start')||p.start;const ns=val('f-pstage');let nd=val('f-sdate')||today();if(wasFirst&&ns===p.stage){if(p.start!==oldStart)nd=p.start;else if(nd!==oldSd)p.start=nd}else if(p.start!==oldStart&&nd===oldSd&&oldSd===oldStart)nd=p.start;const sl=p.logs.filter(l=>l.type==='Estágio');if(p.start!==oldStart){const es=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];if(es&&es.date===oldStart)es.date=p.start}if(ns!==p.stage){p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+ns});p.stage=ns}else if(nd!==oldSd){const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];if(cur)cur.date=nd;else p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+p.stage})}p.logs.sort((a,b)=>b.date.localeCompare(a.date));p.stageDate=nd;stamp(p)}
   if(m.k==='nstage'){const p=plant(m.id),ns=val('f-nst')||p.stage,dt=val('f-sdate')||today();if(ns!==p.stage){p.stage=ns;p.stageDate=dt;p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((a,b)=>b.date.localeCompare(a.date));toast(p.name+' passou para '+ns+' em '+fmt(dt))}}
   if(m.k==='pmvenv'){const p=plant(m.id),e=val('f-env');if(e!==p.env){p.env=e;p.logs.push({id:uid(),type:'Alterar ambiente',date:val('f-date')||today(),vol:'',ph:'',note:'Movida para '+((env(e)||{}).name||'sem ambiente'),eid:e||''});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}}
   if(m.k==='envp'){const on=[...document.querySelectorAll('.pchk:checked')].map(c=>c.value);S.plants.forEach(p=>{if(on.includes(p.id))p.env=m.id;else if(p.env===m.id)p.env=''})}
@@ -2266,7 +2270,7 @@ document.addEventListener('click',e=>{
   else if(d.pact){const p=plant(view);PD.more=false;if(p){const a=d.pact,dt=PD.sel;
     if(a==='edit'){modal={k:'pedit',id:p.id}}
     else if(a==='env'){modal={k:'pmvenv',id:p.id,date:dt}}
-    else if(a==='next'){const ns=nextStg(p.stage);if(ns){p.stage=ns;p.stageDate=dt;p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((x,y)=>y.date.localeCompare(x.date));save();toast('Mudou para '+ns+' em '+fmt(dt))}}
+    else if(a==='next'){const ns=nextStg(p.stage);if(ns){p.stage=ns;p.stageDate=dt;p.ssince=anch(dt);p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((x,y)=>y.date.localeCompare(x.date));save();toast('Mudou para '+ns+' em '+fmt(dt))}}
     else if(a==='dead'){if(p.status==='morta'){delete p.status;delete p.statusDate}else{p.status='morta';p.statusDate=dt;p.logs.push({id:uid(),type:'Declarar morte',date:dt,vol:'',ph:'',note:'Planta marcada como morta'});toast('Marcada como morta. Ela sai da lista do Jardim.')}save()}
     else if(a==='arch'){if(p.status==='arquivada'){delete p.status;delete p.statusDate}else{p.status='arquivada';p.statusDate=dt;toast('Arquivada. Ela sai da lista do Jardim.')}save()}
     else if(a==='restore'){delete p.status;delete p.statusDate;save();toast('Planta restaurada.')}}}
