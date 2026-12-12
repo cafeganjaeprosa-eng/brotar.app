@@ -2,8 +2,26 @@
 const V = 'diario-plantas-v89';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './badge-96.png'];
 
+
+// Novidades mostradas no aviso de atualização (edite a cada versão).
+const NOTES = {
+  titulo: 'Nova versão do Brotar',
+  itens: [
+    'Novo ícone do app',
+    'Fertilizantes: novas abas Dimmy, Mano Grow, Easy Coco e Sais',
+    'Aviso para atualizar o app quando sair versão nova'
+  ],
+  icone: true
+};
+
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.t === 'skip') self.skipWaiting();
+  if (d.t === 'info' && e.source) e.source.postMessage({ t: 'info', v: V, notes: NOTES });
+});
+
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', e => {
