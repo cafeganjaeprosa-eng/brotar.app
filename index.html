@@ -709,6 +709,12 @@ details.erec[open]>summary{margin-bottom:6px}
 .tx-row{display:flex;gap:8px}
 .tx-row button{flex:1;min-height:44px;border-radius:12px;font-weight:700}
 .tx-row .tx-go{flex:1.4;background:var(--accent,#6ee1a0);color:var(--on-accent,#06281a);border:0}
+
+.cult{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px;padding:8px 8px 8px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}
+.cult .cl{font-size:13px;font-weight:600;color:var(--muted)}
+.cseg{display:flex;gap:4px;padding:3px;border-radius:14px;background:var(--bg,rgba(0,0,0,.25));border:1px solid var(--line)}
+.cseg button{min-height:40px;padding:0 14px;border-radius:11px;font-weight:700;font-size:14px;background:transparent;color:var(--muted);border:0;white-space:nowrap}
+.cseg button.on{background:var(--accent);color:var(--on-accent,#06281a)}
 </style>
 </head>
 <body>
@@ -970,7 +976,7 @@ function homeView(){
   const cal=`<div class="cal"><div class="calhead"><button class="ghost small" data-wk="-7" aria-label="Semana anterior">‹</button><b>${month}</b><button class="ghost small" data-wk="7" aria-label="Próxima semana">›</button></div><div class="week">${Array.from({length:7},(_,i)=>addDays(st,i)).map(x=>`<button class="wd${x===s?' sel':''}${x===t?' today':''}" data-sel="${x}" aria-label="${x.slice(8)}/${x.slice(5,7)}"><span>${WD[new Date(x+'T00:00').getDay()]}</span><b>${+x.slice(8)}</b><i${has(x)?'':' style="visibility:hidden"'}></i></button>`).join('')}</div></div>`;
   const tr=dueOn(s).map(({r,due})=>`<div class="tcard"><span class="tic">${tico(r.task.split(' · ')[0],'')}</span><div style="flex:1;min-width:0"><b>${esc(r.task)}</b><div class="meta">${tnames(r)?esc(tnames(r))+' · ':''}A cada ${r.every} dia(s)${due<t?' · <span class="due">atrasada</span>':''}</div></div><button class="small" data-done="${r.id}">Feito</button><button class="ghost small" data-delrem="${r.id}" aria-label="Remover tarefa">✕</button></div>`).join('');
   const tk=tasksOn(s).map(x=>`<div class="tcard${x.done?' done':''}"><span class="tic">${tico(x.title.split(' · ')[0],'')}</span><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><div class="meta">${tnames(x)?esc(tnames(x)):'Geral'}${!x.done&&x.date<t?' · <span class="due">atrasada</span>':''}</div></div>${x.done?'<span class="meta">Feita</span>':`<button class="small" data-tdone="${x.id}">Feito</button>`}<button class="ghost small" data-deltask="${x.id}" aria-label="Remover tarefa">✕</button></div>`).join('');
-  return `<header class="top" style="align-items:center"><h1>${s===t?'Hoje':s.slice(8)+'/'+s.slice(5,7)}</h1><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><button class="msw${ORG()?' org':''}" role="switch" aria-checked="${ORG()}" aria-label="Tipo de cultivo: ${ORG()?'orgânico':'mineral'}. Toque para trocar para ${ORG()?'mineral':'orgânico'}" data-swmode="${ORG()?'mineral':'organico'}"><i></i><span>🧪</span><span>🌱</span></button>${s===t?'':'<button class="ghost small" data-sel="'+t+'">Voltar para hoje</button>'}${SESSION?'<button class="sugbtn" data-opensug="1">💡 Sugestão</button>':''}</div></header>${cal}
+  return `<header class="top" style="align-items:center"><h1>${s===t?'Hoje':s.slice(8)+'/'+s.slice(5,7)}</h1><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${s===t?'':'<button class="ghost small" data-sel="'+t+'">Voltar para hoje</button>'}${SESSION?'<button class="sugbtn" data-opensug="1">💡 Sugestão</button>':''}</div></header><div class="cult" role="group" aria-label="Tipo de cultivo"><span class="cl">Tipo de cultivo</span><div class="cseg"><button type="button" class="${ORG()?'':'on'}" aria-pressed="${!ORG()}" data-swmode="mineral">🧪 Mineral</button><button type="button" class="${ORG()?'on':''}" aria-pressed="${ORG()}" data-swmode="organico">🌱 Orgânico</button></div></div>${cal}
   <button class="moonbtn" data-moon="1" aria-expanded="${HMOON}"><span>${MGI[g]}</span><b>${MG[g]}</b><small>${HMOON?'Fechar':'Ver fases da lua'}</small></button>${HMOON?moonPanel(s):''}
   <div class="wx" id="wx">${wxHtml()}</div>${(setTimeout(wxBoot,0),'')}
   <h2>Tarefas do dia</h2>${tr+tk||`<div class="empty emjar">${LOGOA('c')}<div class="e1">Nenhuma tarefa para este dia.</div><div class="e2">Toque em Nova tarefa para programar.</div></div>`}
@@ -1738,6 +1744,7 @@ const tourFlag=()=>'diario-tour-'+((SESSION&&SESSION.user&&SESSION.user.id)||'x'
 const TSTEPS=()=>[
  {t:'Bem-vindo ao Brotar 🌱',d:'Em poucos passos você conhece as telas principais. Dá para sair quando quiser.'},
  {sel:'#tabs [data-go="home"]',v:'home',t:'Início',d:'Calendário, fase da lua, clima e as tarefas do dia. Use o botão Nova tarefa para programar regas, adubações e lembretes.'},
+ {sel:'.cult',v:'home',t:'Tipo de cultivo',d:'Escolha entre Mineral e Orgânico. Cada tipo tem as suas próprias plantas, ambientes e fertilizantes, e você pode trocar quando quiser.'},
  {sel:'#tabs [data-go="list"]',v:'list',t:'Jardim',d:'Cadastre seus ambientes (tenda, estufa, outdoor) e as plantas. Acompanhe o estágio e registre rega, fotos e anotações.'},
  {sel:'#tabs [data-go="fert"]',v:'fert',t:ORG()?'Orgânico':'Fertilizantes',d:ORG()?'Receitas de solo, preparos, maturação e análise da sua receita própria.':'Tabelas de fertilizantes por fase (Dimmy, Mano Grow, Easy Coco e Sais) e calculadoras.'},
  {sel:'#tabs [data-go="gal"]',v:'gal',t:'Galeria',d:'Todas as fotos das suas plantas em um só lugar, para ver a evolução.'},
@@ -2129,7 +2136,7 @@ document.addEventListener('click',e=>{
   if(d.tourno){modal=null;render();setTimeout(()=>{if(!modal)notifAskMaybe()},400);toast('Tudo bem. Você pode fazer o tour em Conta, Tour pelo app.');return}
   if(d.tour){modal=null;render();tourStart();return}
   if(d.modeok){if(!MSEL)return;swapMode(MSEL);MSEL='';save();view='home';render();toast('Pronto! Você pode trocar o tipo de cultivo no botão de conta.');return}
-  if(d.swmode){swapMode(d.swmode);save();modal=null;view='home';render();toast('Agora o app mostra só o cultivo '+(d.swmode==='organico'?'orgânico':'mineral')+'.');return}
+  if(d.swmode){if(S.mode===d.swmode)return;swapMode(d.swmode);save();modal=null;view='home';render();toast('Agora o app mostra só o cultivo '+(d.swmode==='organico'?'orgânico':'mineral')+'.');return}
   if(d.otab){FO=d.otab;try{localStorage.setItem('diario-fo',FO)}catch(_){}render();return}
   if(d.eye){const i=document.getElementById(d.eye);if(i){const sh=i.type==='password';i.type=sh?'text':'password';t.classList.toggle('on',sh);t.setAttribute('aria-pressed',sh);t.setAttribute('aria-label',sh?'Ocultar senha':'Mostrar senha')}return}
   if(d.install){doInstall();return}
