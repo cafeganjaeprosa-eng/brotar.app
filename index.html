@@ -1122,7 +1122,7 @@ function envTab(p){
 function cronoTab(p){
   const f=PT.f,ev=[],rel=x=>tplants(x).some(q=>q.id===p.id);
   if(!p.logs.some(l=>l.type==='Estágio'))ev.push({d:p.stageDate||p.start,k:0,t:'stage',s:p.stage});
-  p.logs.forEach(l=>l.type==='Estágio'?ev.push({d:l.date,k:0,t:'stage',s:l.note.replace('Mudou para ','')}):ev.push({d:l.date,k:1,t:'log',l}));
+  p.logs.forEach(l=>l.type==='Estágio'?(hidSt(p,l.note.replace('Mudou para ',''))||ev.push({d:l.date,k:0,t:'stage',s:l.note.replace('Mudou para ','')})):ev.push({d:l.date,k:1,t:'log',l}));
   S.diary.filter(n=>n.plantId===p.id||(n.envId&&n.envId===p.env&&n.date>=p.start)).forEach(n=>ev.push({d:n.date,k:2,t:'note',n}));
   P.filter(x=>x.plantId===p.id).forEach(x=>ev.push({d:x.date,k:3,t:'photo',x}));
   const g={};ev.filter(e=>f==='all'||e.t===f||e.t==='stage').sort((a,b)=>a.k-b.k).forEach(e=>(g[e.d]=g[e.d]||[]).push(e));
@@ -1147,6 +1147,7 @@ const ni=k=>`<i class="ni n-${k}" aria-hidden="true"></i>`;
 const snm=(p,st)=>st;
 const orgBtns=v=>'';
 const TABI={stage:'stg',env:'envt',meio:'meio',tl:'crono'};
+const hidSt=(p,s)=>(s==='Germinação'||s==='Plântula')&&isCl(p)&&p.logs.some(l=>l.type==='Estágio'&&!/(Germinação|Plântula)$/.test(l.note));
 const isCl=p=>p.origin==='clone'||p.stage==='Clone'||(p.logs||[]).some(l=>l.type==='Estágio'&&/Clone$/.test(l.note||''));
 const stHist=p=>{let h=p.logs.filter(l=>l.type==='Estágio').map(l=>({s:l.note.replace('Mudou para ',''),d:l.date}));if(!h.length)h=[{s:p.stage,d:p.stageDate||p.start}];if(isCl(p)){const f=h.filter(x=>x.s!=='Germinação'&&x.s!=='Plântula');if(f.length)h=f}return h.sort((a,b)=>a.d.localeCompare(b.d))};
 const stepper=p=>{const seq=isCl(p)?[7,2,3,4,5,6]:[0,1,2,3,4,5,6],ci=seq.indexOf(six(p.stage));return `<div class="step">${seq.map((k,j)=>`<span class="${j<ci?'done':j===ci?'cur':''}" title="${k===7?'Clone':STAGES[k]}" style="--c:${C[k]}">${ico(k,'')}</span>`).join('')}</div>`};
@@ -1202,7 +1203,7 @@ function dayEvents(p,d){
   const ev=[],rel=x=>tplants(x).some(q=>q.id===p.id);
   if(!p.logs.some(l=>l.type==='Estágio')&&(p.stageDate||p.start)===d)ev.push(`<div class="dev">${ico(Math.max(0,six(p.stage)),'')}<div><b>Início de ${esc(snm(p,p.stage))}</b></div></div>`);
   p.logs.filter(l=>l.date===d).forEach(l=>{
-    if(l.type==='Estágio'){const s2=l.note.replace('Mudou para ',''),i=Math.max(0,six(s2));ev.push(`<div class="dev">${ico(i,'')}<div><b>Início de ${esc(snm(p,s2))}</b></div></div>`);return}
+    if(l.type==='Estágio'){const s2=l.note.replace('Mudou para ',''),i=Math.max(0,six(s2));if(hidSt(p,s2))return;ev.push(`<div class="dev">${ico(i,'')}<div><b>Início de ${esc(snm(p,s2))}</b></div></div>`);return}
     ev.push(`<div class="dev">${tico(l.type,'')}<div><b>${esc(l.type)}</b>${l.vol?' · '+esc(l.vol)+' ml':''}${l.ph?' · pH '+esc(l.ph):''}${l.note?'<div class="meta">'+esc(l.note)+'</div>':''}</div><button class="x" data-dellog="${l.id}" aria-label="Apagar registro">✕</button></div>`)});
   S.tasks.filter(x=>x.date===d&&rel(x)).forEach(x=>ev.push(`<div class="dev">${tico(x.title.split(' · ')[0],'')}<div style="flex:1"><b style="${x.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(x.title)}</b><div class="meta">Tarefa${x.done?' feita':''}</div></div>${x.done?'':`<button class="small" data-tdone="${x.id}">Feito</button>`}</div>`));
   S.diary.filter(n=>n.date===d&&(n.plantId===p.id||(n.envId&&n.envId===p.env))).forEach(n=>ev.push(`<div class="dev">${ui('note','')}<div><b>Nota</b><div>${esc(n.text)}</div></div></div>`));
