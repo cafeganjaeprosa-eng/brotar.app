@@ -1,5 +1,5 @@
 {
-  "id": "/brotar.app/",
+  "id": "/brotar/",
   "name": "Brotar",
   "short_name": "Brotar",
   "description": "Diário de cultivo: ambientes, plantas, estágios, tarefas e fotos.",
@@ -24,7 +24,7 @@
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
