@@ -1628,7 +1628,7 @@ let INST=null;
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const inFr=()=>{try{return window.self!==window.top}catch(e){return true}};
 const canInstall=()=>!isStandalone()&&!inFr()&&/^https?:$/.test(location.protocol)&&location.hostname!=='appassets.local';
-const instHelp=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)?'No iPhone: abra este site no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.':'No Android: abra este site no Chrome, toque nos três pontinhos no canto de cima e escolha Instalar app (ou Adicionar à tela inicial).';
+const instHelp=()=>{const u=navigator.userAgent;if(/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|Twitter|LinkedInApp|GSA\//i.test(u))return 'Você abriu o Brotar dentro de outro app. Ele funciona em qualquer navegador: toque nos três pontinhos ou no ícone de compartilhar e escolha Abrir no navegador. Depois é só instalar.';if(/iphone|ipad|ipod/i.test(u))return 'No iPhone: toque em Compartilhar (o quadrado com a seta) e depois em Adicionar à Tela de Início. Funciona no Safari e, no iOS 16.4 ou mais novo, também no Chrome, Edge e Firefox.';return 'No Android: toque nos três pontinhos do navegador (Chrome, Edge, Firefox, Samsung Internet) e escolha Instalar app ou Adicionar à tela inicial.'};
 function doInstall(){
   if(INST){const e=INST;INST=null;e.prompt();return}
   if(needAuth()||AU.tab==='newpw'){AU.inst=!AU.inst;render();return}
