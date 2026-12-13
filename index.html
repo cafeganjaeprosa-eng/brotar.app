@@ -2064,7 +2064,6 @@ function adminView(){
   <div class="fbox"><h3>Conteúdo cadastrado</h3><div class="admw"><span>Plantas</span><span><b>${t.plants||0}</b> (média ${avg}/usuário)</span></div><div class="admw"><span>Ambientes</span><span><b>${t.envs||0}</b></span></div><div class="admw"><span>Tarefas</span><span><b>${t.tasks||0}</b></span></div><div class="admw"><span>Registros no diário</span><span><b>${t.diary||0}</b></span></div><div class="admw"><span>Modo Mineral / Orgânico</span><span><b>${t.mineral||0}</b> / <b>${t.organico||0}</b></span></div><div class="admw"><span>Aberturas do app (30 dias)</span><span><b>${t.opens_30d||0}</b></span></div></div>
   <div class="fbox"><h3>Aberturas por dia (30 dias)</h3><div class="admbars">${bars}</div></div>
   <div class="fbox"><h3>Por semana</h3>${wk}</div>
-  <div class="fbox"><h3>Plantas por estágio</h3>${kv(d.stages)}</div>
   <div class="fbox"><h3>Aparelhos</h3>${kv(d.platforms)}</div>
   ${admDelHtml()}
   <div class="seg" style="margin:6px 0 10px;grid-template-columns:repeat(3,1fr)"><button class="${ADM.tab==='users'?'on':''}" data-adm="users">Usuários (${u.length})</button><button class="${ADM.tab==='sug'?'on':''}" data-adm="sug">Sugestões (${sg.length})</button><button class="${ADM.tab==='rec'?'on':''}" data-adm="rec">Receitas (${(ADM.rc||[]).length})</button></div>
