@@ -826,6 +826,10 @@ const fmt=s=>{const[,m,d]=s.split('-');return d+'/'+m};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plant=id=>S.plants.find(p=>p.id===id);
 const env=id=>S.envs.find(e=>e.id===id);
+function ssdSync(){const o=document.getElementById('f-origin'),st=document.getElementById('f-stage'),sd=document.getElementById('f-sdate'),s0=document.getElementById('f-start'),h=document.getElementById('ssd-hint');if(!o||!st||!sd||!s0)return;
+  const first=o.value==='clone'?'Clone':'Germinação',isF=!st.value||st.value===first,t=today(),a=s0.value||t;
+  if(isF){sd.value=a;sd.disabled=true;sd.removeAttribute('min');sd.removeAttribute('max');if(h)h.textContent='Igual à data de início, porque é o primeiro estágio.'}
+  else{if(sd.disabled){sd.disabled=false;sd.value=a>t?a:t}const mx=a>t?a:t;sd.min=a;sd.max=mx;if(sd.value<a)sd.value=a;if(sd.value>mx)sd.value=mx;if(h)h.textContent='Quando esse estágio começou.'}}
 const oriStages=o=>o==='clone'?['Clone',...STAGES.slice(2)]:STAGES.slice();
 const opts=(a,cur)=>a.map(x=>`<option${x===cur?' selected':''}>${x}</option>`).join('');
 
@@ -1693,7 +1697,8 @@ function modalView(){
     <label>Ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
     <label>Como a planta começou?</label><input type="hidden" id="f-origin" value="semente"><div class="seg" id="pori"><button type="button" class="on" data-pori="semente">🌱 Germinação</button><button type="button" data-pori="clone">🌿 Clone</button></div>
     <label id="lb-start" for="f-start">Data da germinação</label><input id="f-start" type="date" value="${today()}">
-    <label for="f-stage">Estágio atual</label><select id="f-stage">${opts(oriStages('semente'))}</select>`;
+    <label for="f-stage">Estágio atual</label><select id="f-stage">${opts(oriStages('semente'))}</select>
+    <label for="f-sdate">Início do estágio atual</label><input id="f-sdate" type="date" value="${today()}" disabled><div class="meta" id="ssd-hint" style="margin-top:4px"></div>`;
   if(m.k==='pmvenv'){const p=plant(m.id);b=`<h2 style="margin-top:0">Alterar o ambiente</h2><div class="meta">${esc(p.name)}</div><label>Novo ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===p.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><label>Data</label><input id="f-date" type="date" value="${today()}">`;}
   if(m.k==='nstage'){const p=plant(m.id),i=Math.max(0,six(p.stage)),nx=nextStg(p.stage)||p.stage,j=six(nx);b=`<h2 style="margin-top:0">Mudar estágio</h2><div class="meta">${esc(p.name)}</div><div class="trans"><div><span class="ci" style="background:var(--surface);background:color-mix(in srgb,${C[i]} 18%,var(--surface))">${ico(i,'')}</span>${esc(p.stage)}</div><span class="arr">→</span><div><span class="ci" style="background:var(--surface);background:color-mix(in srgb,${C[j]} 25%,var(--surface))">${ico(j,'')}</span>${nx}</div></div><div class="fsec"><div class="fst">Data da mudança</div><input id="f-sdate" type="date" value="${today()}"><div class="meta" style="margin-top:4px">Já vem com a data de hoje. Toque para escolher outra.</div><div class="fst" style="margin-top:14px">Estágio</div>${stPicker('f-nst',nx)}</div>`;}
   if(m.k==='peditOld'){const p=plant(m.id);b=`<h2 style="margin-top:0">Editar planta</h2><label>Nome</label><input id="f-name" value="${esc(p.name)}"><label>Variedade</label><input id="f-strain" value="${esc(p.strain||'')}"><label>Ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===p.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><label>Data de início</label><input id="f-start" type="date" value="${esc(p.start)}"><div class="two"><div><label>Estágio</label><select id="f-pstage">${opts(STG_ALL,p.stage)}</select></div><div><label>Data do estágio</label><input id="f-sdate" type="date" value="${esc(p.stageDate||p.start)}"></div></div>`;}
@@ -2249,7 +2254,7 @@ function render(){
   const o=document.getElementById('modal');if(o)o.remove();
   if(view==='biblioteca'&&LIB.list===null&&!LIB.busy)setTimeout(libLoad,0);
   if(view==='fert'&&!ORG())fbEnh();
-  if(modal)document.body.insertAdjacentHTML('beforeend',modalView());if(modal)drRestore();if(modal&&modal.date){['f-date','f-ndate','f-tdate','f-sdate'].forEach(i=>{const x=document.getElementById(i);if(x)x.value=modal.date});if(modal.k==='task'&&modal.id){const c=document.getElementById('tp-'+modal.id);if(c)c.checked=true}}if(modal&&modal.k==='photo')renderPending();if(modal&&modal.k==='meio')meioVis();if(modal&&modal.k==='itemform')ikindVis();if(modal&&modal.k==='soil')soilVis();
+  if(modal)document.body.insertAdjacentHTML('beforeend',modalView());if(modal)drRestore();if(modal&&modal.date){['f-date','f-ndate','f-tdate','f-sdate'].forEach(i=>{const x=document.getElementById(i);if(x)x.value=modal.date});if(modal.k==='task'&&modal.id){const c=document.getElementById('tp-'+modal.id);if(c)c.checked=true}}if(modal&&modal.k==='photo')renderPending();if(modal&&modal.k==='meio')meioVis();if(modal&&modal.k==='itemform')ikindVis();if(modal&&modal.k==='plant')ssdSync();if(modal&&modal.k==='soil')soilVis();
 }
 
 let PENDING=[];
@@ -2279,7 +2284,7 @@ function commit(){
   if(m.k==='plant'){
     const name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}
     const start=val('f-start')||today();
-    const ori=val('f-origin')==='clone'?'clone':'semente',first=ori==='clone'?'Clone':'Germinação',stg=val('f-stage')||first,sd=stg===first?start:(start>today()?start:today());
+    const ori=val('f-origin')==='clone'?'clone':'semente',first=ori==='clone'?'Clone':'Germinação',stg=val('f-stage')||first;let sd=start;if(stg!==first){sd=val('f-sdate')||today();if(sd<start)sd=start;if(sd>today())sd=start>today()?start:today()}
     const lg=[{id:uid(),type:'Estágio',date:start,vol:'',ph:'',note:'Mudou para '+first}];if(stg!==first)lg.push({id:uid(),type:'Estágio',date:sd,vol:'',ph:'',note:'Mudou para '+stg});lg.sort((a,b)=>b.date.localeCompare(a.date));
     S.plants.unshift({id:uid(),name,strain:val('f-strain').trim(),origin:ori,env:val('f-env'),start,stage:stg,stageDate:sd,logs:lg});stamp(S.plants[0]);
   }
@@ -2314,6 +2319,7 @@ let SOLAN=null;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('.auth')){const b=document.querySelector('.auth .go');if(b&&!b.disabled)b.click()}});
 document.addEventListener('input',e=>{if(e.target.id==='f-sug'){SUG.draft=e.target.value;return}if(e.target.classList&&e.target.classList.contains('fgi')){const v=parseFloat(String(e.target.value).replace(',','.'));fset(e.target.dataset.fk2,+e.target.dataset.fi,isNaN(v)?0:v);return}if(e.target.classList&&e.target.classList.contains('oin')){const k=e.target.dataset.ok;FOV[k]=parseFloat(String(e.target.value).replace(',','.'))||0;FOSAVE();const x=document.getElementById('oout-'+k);if(x)x.innerHTML=orgOut(k);return}if(['f-w','f-d','f-h'].includes(e.target.id)){updRec();return}if(e.target.classList&&e.target.classList.contains('fin')){const o=FCV(e.target.dataset.fk);o[e.target.dataset.fv]=parseFloat(String(e.target.value).replace(',','.'))||0;FSAVE();const x=document.getElementById('fout');if(x)x.innerHTML=fertOut(e.target.dataset.fk);return}if(e.target.classList&&e.target.classList.contains('calcin')){const o=e.target.closest('.rec').querySelector('.calcout');o.innerHTML=matOut(parseFloat(String(e.target.value).replace(',','.')))}});
 document.addEventListener('change',e=>{
+  if(modal&&modal.k==='plant'&&(e.target.id==='f-stage'||e.target.id==='f-start')){ssdSync();return}
   if(e.target.dataset.src){addPending([...e.target.files]);e.target.value='';return}
   if(e.target.dataset.f){F[e.target.dataset.f]=e.target.value;render();return}
   if(e.target.id==='f-pstage'){const p=plant(modal.id);document.getElementById('f-sdate').value=e.target.value===p.stage?(p.stageDate||p.start):today()}
@@ -2432,7 +2438,7 @@ document.addEventListener('click',e=>{
   else if(d.quick){const p=plant(view);if(p){p.logs.push({id:uid(),type:d.quick,date:PD.sel,vol:'',ph:'',note:''});p.logs.sort((a,b)=>b.date.localeCompare(a.date));save();render();toast((d.quick==='Rega'?'Rega':d.quick)+' registrada em '+fmt(PD.sel));return}}
   else if(d.dellog){const p=plant(view);if(p){p.logs=p.logs.filter(l=>l.id!==d.dellog);save()}}
   else if(d.wk){H.sel=addDays(H.sel,+d.wk)}
-  else if(d.pori){const o=d.pori;document.getElementById('f-origin').value=o;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const lb=document.getElementById('lb-start');if(lb)lb.textContent=o==='clone'?'Data do clone':'Data da germinação';const st=document.getElementById('f-stage');if(st)st.innerHTML=opts(oriStages(o));return}
+  else if(d.pori){const o=d.pori;document.getElementById('f-origin').value=o;t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));const lb=document.getElementById('lb-start');if(lb)lb.textContent=o==='clone'?'Data do clone':'Data da germinação';const st=document.getElementById('f-stage');if(st)st.innerHTML=opts(oriStages(o));ssdSync();return}
   else if(d.pk){const k=d.pk.indexOf('|'),id=d.pk.slice(0,k);document.getElementById(id).value=d.pk.slice(k+1);t.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
   else if(d.ecs){ECS=+d.ecs;try{localStorage.setItem('diario-ecs',ECS)}catch(_){}}
   else if(d.ecl){ECL=+d.ecl;try{localStorage.setItem('diario-ecl',ECL)}catch(_){}}
