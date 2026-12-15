@@ -414,6 +414,20 @@ main.am{max-width:none;padding:0}
 .vwrap{position:relative;border-radius:14px;overflow:hidden;background:#000;margin-bottom:12px}
 .vwrap::before{content:"";display:block;padding-top:56.25%}
 .vwrap iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+/* lista compacta da Biblioteca */
+.vcard{display:flex;align-items:flex-start;gap:12px;padding:10px;margin:0 0 10px;border-radius:16px;overflow:hidden}
+.vcard .vth{flex:0 0 132px;width:132px;border-radius:12px;overflow:hidden}
+.vcard .vth::before{padding-top:56.25%}
+.vcard .vth.nt::before{padding-top:56.25%;height:auto}
+.vcard .vplay{width:32px;height:32px;margin:-16px 0 0 -16px;font-size:12px;padding-left:2px}
+.vcard .vbig{font-size:20px}
+.vcard .vkind{top:auto;right:5px;bottom:5px;font-size:10px;padding:1px 7px}
+.vcard .vseen{top:5px;left:5px;font-size:10px;padding:1px 7px}
+.vcard .vb{flex:1;min-width:0;padding:0}
+.vcard .vt{font-size:14.5px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vcard .vcr{font-size:12.5px;margin-top:4px}
+.vcard .vadm{margin-top:8px;gap:6px}.vcard .vadm .chip{min-width:34px;padding:4px 10px;font-size:13px}
+.vgrp{margin:16px 0 8px;font-size:16px}
 .amsg{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:15px}
 .amsg.err{background:var(--surface);background:color-mix(in srgb,var(--warn) 14%,var(--surface));color:var(--ink);border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--warn) 40%,var(--line))}
 .amsg.ok{background:var(--surface);background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line))}
@@ -1577,7 +1591,7 @@ function bibView(){
   const kinds=Object.keys(KINDS).filter(k=>L.some(v=>v.kind===k)),kcur=kinds.includes(LIB.kind)?LIB.kind:'';
   const gr=all.filter(g=>g.items.length),show=cur?gr.filter(g=>g.cat===cur):gr,done=L.filter(v=>seen[v.id]).length;
   const thumb=v=>v.kind==='video'?'https://i.ytimg.com/vi/'+yid(v.yt_id)+'/mqdefault.jpg':(v.kind==='image'?itemUrl(v):'');
-  const card=(v,i,n)=>{const t=thumb(v),K=KINDS[v.kind]||KINDS.link;return `<div class="card vcard"><button class="vth${t?'':' nt'}" data-iopen="${esc(v.id)}" aria-label="${K.open}: ${esc(v.title)}">${t?'<img src="'+esc(t)+'" alt="" loading="lazy">':'<span class="vbig">'+K.ic+'</span>'}${v.kind==='video'?'<span class="vplay" aria-hidden="true">▶</span>':''}<span class="vkind">${K.n}</span>${seen[v.id]?'<span class="vseen">✓ Visto</span>':''}</button><div class="vb"><b class="vt">${esc(v.title)}</b><div class="vcr">${creditHtml(v)}</div>${v.descr?'<div class="meta vd">'+esc(v.descr)+'</div>':''}${adm?`<div class="vadm"><button class="chip" data-imove="up:${esc(v.id)}"${i===0?' disabled':''} aria-label="Subir">↑</button><button class="chip" data-imove="down:${esc(v.id)}"${i===n-1?' disabled':''} aria-label="Descer">↓</button><button class="chip" data-modal="itemform" data-id="${esc(v.id)}">Editar</button></div>`:''}</div></div>`};
+  const card=(v,i,n)=>{const t=thumb(v),K=KINDS[v.kind]||KINDS.link;return `<div class="card vcard"><button class="vth${t?'':' nt'}" data-iopen="${esc(v.id)}" aria-label="${K.open}: ${esc(v.title)}">${t?'<img src="'+esc(t)+'" alt="" loading="lazy">':'<span class="vbig">'+K.ic+'</span>'}${v.kind==='video'?'<span class="vplay" aria-hidden="true">▶</span>':''}<span class="vkind">${K.n}</span>${seen[v.id]?'<span class="vseen">✓ Visto</span>':''}</button><div class="vb"><b class="vt">${esc(v.title)}</b><div class="vcr">${creditHtml(v)}</div>${adm?`<div class="vadm"><button class="chip" data-imove="up:${esc(v.id)}"${i===0?' disabled':''} aria-label="Subir">↑</button><button class="chip" data-imove="down:${esc(v.id)}"${i===n-1?' disabled':''} aria-label="Descer">↓</button><button class="chip" data-modal="itemform" data-id="${esc(v.id)}">Editar</button></div>`:''}</div></div>`};
   let body='';
   if(LIB.busy&&!L.length)body='<div class="empty">Carregando a biblioteca…</div>';
   else if(LIB.err&&!L.length)body=`<div class="empty">${esc(LIB.err)}</div><div class="row"><button class="ghost" data-libreload="1">Tentar de novo</button></div>`;
