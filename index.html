@@ -1534,16 +1534,16 @@ function notifView(){
 }
 const FB={can:['Nitrato de Cálcio CalPrime','Haifa'],kn:['Nitrato de Potássio','Yara Krista K'],mkp:['MKP (Fosfato Monopotássico)','Haifa'],mg:['Sulfato de Magnésio','Multi Nutrientes'],mic:['Micronutrientes','Rigrantec Micromix'],cao:['Óxido de Cálcio','Cálcio GreenPlus']};
 const FERT=[
+ {k:'tam',n:'Tamponamento',tam:true,d:[['can',0.7],['mg',0.2]],notes:[]},
  {k:'veg',n:'Vegetativo',fixed:2.491,ph:'5,5 a 6,2',d:[['can',1.12],['kn',0.5],['mkp',0.24],['mg',0.8],['mic',0.06]],ecs:[['0,5','Semana 1',0.5],['1,0','Semana 2',1.0],['1,2','Semanas 3 e 4',1.2]],
-  notes:['Iniciar a rega após o quinto dia de vida da planta.','Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.','Subir o EC quando a planta apresentar um verde mais claro.'],
-  extra:{t:'Tamponamento da fibra de coco',rows:[['Nitrato de Cálcio CalPrime',0.7],['Sulfato de Magnésio',0.2]]}},
+  notes:['Iniciar a rega após o quinto dia de vida da planta.','Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.','Subir o EC quando a planta apresentar um verde mais claro.']},
  {k:'f13',n:'Floração · semanas 1 a 3',fixed:2.672,ph:'5,5 a 6,2',d:[['can',1.12],['kn',0.5],['mkp',0.5],['mg',0.8],['mic',0.06]],ecs:[['1,6','Semanas 1 a 3',1.6]],notes:[]},
  {k:'f47',n:'Floração · semanas 4 a 7',fixed:2.278,ph:'5,5 a 6,2',d:[['can',0.7],['kn',0.5],['mkp',0.5],['mg',0.8],['mic',0.06]],ecs:[['1,6','Semana 4',1.6],['1,2','Semana 5',1.2],['1,0','Semana 6',1.0],['0,5','Semana 7',0.5]],notes:[]},
  {k:'fin',n:'Finalização da floração',fixed:2.001,ph:'5,5 a 6,2',d:[['can',0.15],['cao',0.45],['kn',0.55],['mkp',0.55],['mg',0.8],['mic',0.06]],ecs:[['1,5','Finalização',1.5],['1,0','Finalização',1.0],['0,8','Última semana',0.8],['0,5','Última semana',0.5]],notes:['Finalização: EC de 1,5 a 1,0.','Última semana: EC de 0,8 a 0,5.']}];
 const INFO=[['Plântula (1 semana)','0','200–300','50–75 cm','18/6 h','28','65–80'],['Clone (7 a 30 dias)','0,5','200–300','50–75 cm','24 h','28','80–100'],['Vegetativo inicial · sem. 1','0,5','200–300','30–60 cm','18/6 h','28','65–70'],['Vegetativo inicial · sem. 2','1,0','300–600','30–60 cm','18/6 h','28','65–70'],['Vegetativo avançado · sem. 3','1,2','300–600','30–60 cm','18/6 h','28','60–65'],['Vegetativo avançado · sem. 4','1,2','300–600','30–60 cm','18/6 h','28','60–65'],['Floração · sem. 1','1,6','600–1200','20–35 cm','12/12 h','25','55–60'],['Floração · sem. 2','1,6','600–1200','20–35 cm','12/12 h','25','55–60'],['Floração · sem. 3','1,6','600–1200','20–35 cm','12/12 h','25','50–55'],['Floração · sem. 4','1,6','600–1200','20–35 cm','12/12 h','22','50–55'],['Floração · sem. 5','1,2','600–1200','20–35 cm','12/12 h','22','40–50'],['Floração · sem. 6','1,0','600–1200','20–35 cm','12/12 h','22','40–50'],['Floração · sem. 7','0,5','600–1200','20–35 cm','12/12 h','20','40–50'],['Fim de floração · sem. 8','0','600–1200','20–35 cm','12/12 h','20','40–50']];
 let FT='info',FC={},FS='';
 try{FT=localStorage.getItem('diario-ft')||'info';FC=JSON.parse(localStorage.getItem('diario-fert')||'{}')}catch(e){}
-const FCV=k=>{if(!FC[k]){const r=FERT.find(x=>x.k===k);FC[k]={ec:r?r.ecs[0][2]:1,vol:20}}return FC[k]};
+const FCV=k=>{if(!FC[k]){const r=FERT.find(x=>x.k===k);FC[k]={ec:r&&r.ecs?r.ecs[0][2]:1,vol:20}}return FC[k]};
 const FSAVE=()=>{try{localStorage.setItem('diario-fert',JSON.stringify(FC))}catch(e){}};
 const n2=(x,d)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 function fupd(k){const r=FERT.find(x=>x.k===k);if(!r)return;const x=document.getElementById('fout');if(x)x.innerHTML=fertOut(k);const e=document.getElementById('fec');if(e){e.textContent=n2(fec(r),2);e.parentElement.firstChild.textContent=fedit(r)?'EC estimada da receita: ':'EC da receita base: '}const b=document.getElementById('frst');if(b)b.innerHTML=fedit(r)?`<button class="small" data-freset="${k}">Restaurar receita original</button>`:''}
@@ -1556,7 +1556,14 @@ const rdd=r=>r.d.map(([b],i)=>[b,fdl(r)[i]]);
 const fedit=r=>!!(FRD[r.k]&&FRD[r.k].length===r.d.length&&FRD[r.k].some((g,i)=>Math.abs(g-r.d[i][1])>1e-9));
 const fec=r=>fedit(r)?rdd(r).reduce((s,[b,g])=>s+(ECOEF[b]||1)*g,0):r.fixed;
 const SCOL=['#4CCB7C','#4C8DFF','#36B6C9','#9ACD32','#F2A93B','#C77DFF'];
+function tamOut(k){
+  const r=FERT.find(x=>x.k===k),c=FCV(k);
+  if(!(c.vol>0))return '<div class="meta">Digite o volume de água.</div>';
+  const tot=r.d.reduce((s,[,g])=>s+g*c.vol,0);
+  return `<div class="fst" style="margin-top:2px">Total para ${n2(c.vol,c.vol%1?1:0)} L de água</div>`+r.d.map(([b,g],i)=>{const col=SCOL[i%SCOL.length],q=g*c.vol;return `<div class="srow"><span class="sbd" style="--sc:${col}">${i+1}</span><div class="sn"><b>${FB[b][0]}</b> <small>• ${FB[b][1]}</small></div><span class="sg" style="--sc:${col}">${n2(q,q<10?2:1)} g</span><span class="sgl">${n2(g,1)} g/L</span></div>`}).join('')+`<div class="stot"><span>Total de sais: <b>${n2(tot,tot<10?2:1)} g</b></span></div><div class="meta" style="margin-top:8px">Dissolva um de cada vez, nesta ordem, mexendo bem.</div>`;
+}
 function fertOut(k){
+  if((FERT.find(x=>x.k===k)||{}).tam)return tamOut(k);
   const r=FERT.find(x=>x.k===k),c=FCV(k),f=c.ec>0?c.ec/fec(r):0;
   if(!(c.ec>0&&c.vol>0))return '<div class="meta">Digite o EC desejado e o volume de água.</div>';
   const tot=rdd(r).reduce((s,[,g])=>s+g*f*c.vol,0);
@@ -1701,6 +1708,14 @@ function fertViewMin(){
     <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Iniciar a rega após o quinto dia de vida da planta.</li><li>Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.</li><li>Subir o EC quando a planta apresentar um verde mais claro.</li></ul></div>`;
   }else{
     const r=FERT.find(x=>x.k===FT),c=FCV(FT);
+    if(r.tam){const vl=n2(c.vol,c.vol%1?1:0),mx0=Math.max(...r.d.map(x=>x[1]));
+    body=`<div class="fbox"><h3>Tamponamento da fibra de coco</h3><div class="meta">Receita fixa por litro de água, sem ajuste de EC.</div>
+    <div class="fst" style="margin-top:12px">Receita base (g por litro)</div>${r.d.map(([b,g],i)=>`<div class="srow"><span class="sbd" style="--sc:#4CCB7C">${i+1}</span><div class="sn"><b>${FB[b][0]}</b> <small>• ${FB[b][1]}</small></div><span class="sbar"><i style="width:${Math.max(6,Math.round(g/mx0*100))}%"></i></span><b class="sq">${n2(g,1)} g/L</b></div>`).join('')}</div>
+    <div class="fbox fcalc"><h3>Calculadora de volume</h3>
+    <div class="fch"><span class="fct"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8 7h8M8 12h1M12 12h1M16 12h.01M8 16h1M12 16h1M16 16h.01"/></svg></span><div><span class="ctag">CALCULADORA RÁPIDA</span><div class="meta" style="margin-top:4px">Digite quantos litros de água você quer preparar.</div></div></div>
+    <div class="fbig"><div class="fbt" style="--tc:#4C9DFF"><span class="fbi">${itI('ur')}</span><div class="fbm"><span class="fbl">Volume de água</span><span class="fbv"><input id="fi-vol" class="fin" aria-label="Volume de água em litros" data-fk="${r.k}" data-fv="vol" type="number" step="any" min="0" inputmode="decimal" value="${c.vol}"><span class="u">L</span></span></div><div class="fbs"><button type="button" data-fstep="vol" data-dir="1" aria-label="Aumentar o volume">+</button><button type="button" data-fstep="vol" data-dir="-1" aria-label="Diminuir o volume">−</button></div></div></div>
+    <div class="fdyn" id="fbn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span>Ajuste dinâmico ativo · Calculando para ${vl} ${c.vol===1?'litro':'litros'}</span></div></div>
+    <div class="fbox"><h3>Quanto pesar</h3><div id="fout">${fertOut(r.k)}</div></div>`}else{
     const mx=Math.max(...r.d.map(x=>x[1]));
     body=`<div class="fbox"><h3>${r.n}</h3><div class="fkv fkv2"><span class="kc">${itI('ph')}pH ideal: <b>${r.ph}</b></span><span class="kc">${itI('ec')}EC da receita base: <b>${n2(r.fixed,2)} mS/cm</b></span></div>
     <div class="fst" style="margin-top:12px">Receita base (g por litro)</div>${r.d.map(([b,g],i)=>`<div class="srow"><span class="sbd" style="--sc:#4CCB7C">${i+1}</span><div class="sn"><b>${FB[b][0]}</b> <small>• ${FB[b][1]}</small></div><span class="sbar"><i style="width:${Math.max(6,Math.round(g/mx*100))}%"></i></span><b class="sq">${n2(g,2)} g/L</b></div>`).join('')}</div>
@@ -1710,8 +1725,7 @@ function fertViewMin(){
     <div class="fbt" style="--tc:#4C9DFF"><span class="fbi">${itI('ur')}</span><div class="fbm"><span class="fbl">Volume de água</span><span class="fbv"><input id="fi-vol" class="fin" aria-label="Volume de água em litros" data-fk="${r.k}" data-fv="vol" type="number" step="any" min="0" inputmode="decimal" value="${c.vol}"><span class="u">L</span></span></div><div class="fbs"><button type="button" data-fstep="vol" data-dir="1" aria-label="Aumentar o volume">+</button><button type="button" data-fstep="vol" data-dir="-1" aria-label="Diminuir o volume">−</button></div></div></div>
     <div class="fdyn" id="fbn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><span>Ajuste dinâmico ativo · Calculando para ${n2(c.vol,c.vol%1?1:0)} ${c.vol===1?'litro':'litros'}</span></div></div>
     <div class="fbox"><h3>Quanto pesar</h3><div id="fout">${fertOut(r.k)}</div></div>
-    ${r.extra?`<div class="fbox"><h3>${r.extra.t}</h3>${r.extra.rows.map(([n,g])=>`<div class="spec"><span>${n}</span><span>${n2(g,1)} g/L</span></div>`).join('')}</div>`:''}
-    ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`;
+    ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`}
   }
   return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar receita</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${FT===k?eIc('sprout','currentColor'):''}${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
 }
