@@ -315,6 +315,20 @@ nav.tabs .nacc svg{width:17px;height:17px}
 .rcs{flex:0 0 auto;font:600 12px 'Instrument Sans',sans-serif;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}.rco{color:#6ee1a0;border-color:rgba(110,225,160,.4)}.rcw{color:#f2c14e;border-color:rgba(242,193,78,.45)}.rcx{color:#ff8a5c;border-color:rgba(255,138,92,.45)}.rcd{color:var(--muted);border-color:var(--line)}
 .rcb{margin:10px 0 6px}.rcl b{font:700 22px 'Bricolage Grotesque',sans-serif}
 .rci{margin:8px 0 0;padding-left:20px;line-height:1.5}.rca{display:flex;gap:8px;margin-top:12px}.rca button{flex:1}
+.icard{background:var(--bg);background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),color-mix(in srgb,var(--ic) 10%,var(--bg));border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--ic) 45%,var(--line));border-radius:18px;padding:12px}
+.ich{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ics{flex:0 0 40px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface);background:color-mix(in srgb,var(--ic) 22%,var(--surface));border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--ic) 55%,var(--line));overflow:hidden}.ics svg,.ics img{width:30px;height:30px}
+.ich .ih{flex:1 1 140px;min-width:0;margin:0;font:700 17px 'Bricolage Grotesque',sans-serif}
+.ictag{flex:0 0 auto;font:600 12px 'Instrument Sans',sans-serif;padding:4px 10px;border-radius:99px;color:var(--ic);background:var(--surface);background:color-mix(in srgb,var(--ic) 14%,transparent);border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--ic) 40%,transparent);white-space:nowrap}
+.ig2{display:grid;grid-template-columns:repeat(12,1fr);gap:8px}
+.it{display:flex;align-items:flex-start;gap:8px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.it.r1{grid-column:span 6}.it.r2{grid-column:span 4}
+.iti{flex:0 0 20px;width:20px;height:20px;color:var(--ic);margin-top:2px}.iti svg{width:20px;height:20px;display:block}
+.itt{min-width:0;flex:1;display:block}.itt small{display:block;color:var(--muted);font-size:12px;line-height:1.2}.itt b{display:block;font:700 15px 'Instrument Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.itb{display:block;height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}.itb u{display:block;height:100%;border-radius:99px;text-decoration:none}
+.itb.ph u{background:linear-gradient(90deg,#8fd06a,#e3b93c)}.itb.temp u{background:linear-gradient(90deg,#e3b93c,#e0662f)}.itb.ur u{background:linear-gradient(90deg,#36b6c9,#5aa7ff)}
+.it.r2{flex-direction:column;gap:4px;padding:8px}.it.r2 .iti{margin-top:0}.it.r2 .itt b{font-size:14px}
+@media (min-width:520px){.it.r1{grid-column:span 3}.it.r2{flex-direction:row;gap:8px;padding:8px 10px}.it.r2 .iti{margin-top:2px}}
 .hbell{position:relative;flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid var(--line)}.hbell svg{width:21px;height:21px}.hbell .nbadge{top:-5px;right:-5px}
 .addbtn{width:46px;height:46px;padding:0;border-radius:50%;font-size:26px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px transparent;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .prc{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 10px;margin-bottom:10px}
@@ -363,12 +377,6 @@ nav.tabs .nacc svg{width:17px;height:17px}
 .frow .q{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.frow .q b{font-size:17px}.frow .q small{display:block;color:var(--muted)}
 .fkv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}.fkv span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px}
 .icards{display:grid;gap:10px;margin-top:12px}
-.icard{background:var(--bg);border-radius:14px;padding:11px 12px}
-.icard .ih{display:block;font:700 15.5px 'Bricolage Grotesque',sans-serif;margin-bottom:8px}
-.icard .ig{display:grid;grid-template-columns:repeat(12,1fr);gap:8px 6px}
-.icard .c3{grid-column:span 3}.icard .c4{grid-column:span 4}
-.icard small{display:block;color:var(--muted);font-size:11.5px;line-height:1.2;margin-bottom:1px}
-.icard .ig b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .itab{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
 .itab th,.itab td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .itab th{color:var(--muted);font-weight:600;font-size:12.5px}
@@ -1624,6 +1632,27 @@ function recView(){
     ${its.length?`<ul class="rci">${its.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.note?`<div class="meta" style="margin-top:6px">${esc(r.note)}</div>`:''}
     <div class="rca"><button class="ghost small" data-modal="rcuse" data-id="${r.id}"${done?' disabled':''}>Usei</button><button class="ghost small" data-modal="rcp" data-id="${r.id}">Editar</button><button class="ghost small" data-rcdel="${r.id}">Excluir</button></div></div>`}).join('');
 }
+const IT_I={ec:'<circle cx="12" cy="13" r="8"/><path d="M12 13l3.5-3.5M7 13h1M16 13h1M12 8v1"/>',ph:'<path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.600 6-11 6-11z"/>',temp:'<path d="M10 14.200V5a2 2 0 0 1 4 0v9.200a4 4 0 1 1-4 0z"/><path d="M12 9v6"/>',ur:'<path d="M12 4s5 5.400 5 9.200a5 5 0 0 1-10 0C7 9.400 12 4 12 4z"/><path d="M9.500 14a2.500 2.500 0 0 0 2.500 2.500"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100"/>',dist:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+const itI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IT_I[k]}</svg>`;
+function infoCards(){
+  const rows=INFO.map(r=>r.slice());
+  const out=[];
+  rows.forEach((r,i)=>{
+    const wk=(r[0].match(/sem\. (\d+)/)||[])[1];
+    let t,tag,col,st;
+    if(i===0){t='Plântula (1 semana)';tag='Fase inicial · 1 semana';col='#E3B93C';st='Plântula'}
+    else if(i===1){t='Clone (7 a 30 dias)';tag='Enraizamento · 7–30 dias';col='#36B6C9';st='Clone'}
+    else if(i<=3){t='Vegetativo inicial - sem. '+wk;tag='Crescimento · Semana '+wk;col='#4CCB7C';st='Vegetativo'}
+    else if(i===4){t='Vegetativo avançado (sem. 3 e 4)';tag='Crescimento · Semanas 3 e 4';col='#4CCB7C';st='Vegetativo'}
+    else if(i===5)return;
+    else if(i===13){t='Fim de floração - sem. '+wk;tag='Finalização · Semana '+wk;col='#E0662F';st='Colheita'}
+    else{t='Floração - sem. '+wk;tag='Floração · Semana '+wk;col='#A863C9';st='Floração'}
+    const tm=parseFloat(String(r[5]).replace(',','.')),ur=parseFloat(String(r[6]).split('–').pop()),
+      tile=(k,lb,v,bar,cls)=>`<div class="it ${cls||''}"><span class="iti">${itI(k)}</span><span class="itt"><small>${lb}</small><b>${v}</b>${bar!=null?`<i class="itb ${k}"><u style="width:${bar}%"></u></i>`:''}</span></div>`;
+    out.push(`<div class="icard" style="--ic:${col}"><div class="ich"><span class="ics">${ico(six(st),'')}</span><b class="ih">${t}</b><span class="ictag">${tag}</span></div><div class="ig2">${tile('ec','EC',r[1],null,'r1')}${tile('ph','pH','5,5–6,2',57,'r1')}${tile('temp','Temp',r[5]+'°C',Math.max(8,Math.min(100,Math.round((tm-15)/20*100))),'r1')}${tile('ur','UR',r[6]+'%',Math.max(8,Math.min(100,Math.round(ur))),'r1')}${tile('sun','PPFD',r[2],null,'r2')}${tile('dist','Dist.',r[3],null,'r2')}${tile('clock','Fotoperíodo',r[4],null,'r2')}</div></div>`);
+  });
+  return out.join('');
+}
 function fertViewMin(){
   const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
   if(!isS&&FT!=='rec'&&FT!=='info'&&FT!=='dimmy')FT='info';
@@ -1633,7 +1662,7 @@ function fertViewMin(){
   if(FT==='rec')body=recView();
   else if(FT==='dimmy')body=dimmyBody();
   else if(FT==='info'){
-    body=`<div class="fbox"><h3>Informações de plantio</h3><div class="meta">Parâmetros recomendados para cada fase.</div><div class="icards">${INFO.map(r=>`<div class="icard"><b class="ih">${r[0]}</b><div class="ig"><div class="c3"><small>EC</small><b>${r[1]}</b></div><div class="c3"><small>pH</small><b>5,5–6,2</b></div><div class="c3"><small>Temp. (°C)</small><b>${r[5]}</b></div><div class="c3"><small>UR (%)</small><b>${r[6]}</b></div><div class="c4"><small>PPFD</small><b>${r[2]}</b></div><div class="c4"><small>Dist. do LED</small><b>${r[3]}</b></div><div class="c4"><small>Fotoperíodo</small><b>${r[4]}</b></div></div></div>`).join('')}</div></div>
+    body=`<div class="fbox"><h3>Informações de plantio</h3><div class="meta">Parâmetros recomendados para cada fase.</div><div class="icards">${infoCards()}</div></div>
     <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Iniciar a rega após o quinto dia de vida da planta.</li><li>Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.</li><li>Subir o EC quando a planta apresentar um verde mais claro.</li></ul></div>`;
   }else{
     const r=FERT.find(x=>x.k===FT),c=FCV(FT);
