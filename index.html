@@ -1664,11 +1664,11 @@ function easyBody(){
 const rcLeft=r=>{const ex=addDays(r.date,+r.days||7);return{ex,d:Math.round((new Date(ex+'T00:00')-new Date(today()+'T00:00'))/864e5)}};
 function recView(){
   const L=(S.recipes||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  if(!L.length)return `<div class="empty">Prepara vários litros de uma vez para usar durante a semana? Toque em Cadastrar receita para guardar o volume, a data do preparo, a validade e os ingredientes, e acompanhe quanto ainda resta.</div>`;
+  if(!L.length)return `<div class="empty">Preparou vários litros de fertilizante para usar durante a semana? Toque em Cadastrar preparo, informe os litros e a data, e veja quantos dias faltam para vencer e quanto ainda resta no balde.</div>`;
   return L.map(r=>{const v=rcLeft(r),vol=+r.vol||0,left=Math.max(0,+r.left),pc=vol?Math.max(0,Math.min(100,Math.round(left/vol*100))):0,done=left<=0,exp=v.d<0;
-    const st=done?['Acabou','rcd']:exp?['Vencida há '+(-v.d)+(v.d===-1?' dia':' dias'),'rcx']:v.d===0?['Vence hoje','rcw']:v.d<=1?['Vence amanhã','rcw']:['Válida por mais '+v.d+' dias','rco'];
+    const st=done?['Acabou','rcd']:exp?['Vencido há '+(-v.d)+(v.d===-1?' dia':' dias'),'rcx']:v.d===0?['Vence hoje','rcw']:v.d<=1?['Falta 1 dia','rcw']:['Faltam '+v.d+' dias','rco'];
     const its=(r.items||'').split('\n').map(x=>x.trim()).filter(Boolean);
-    return `<div class="fbox rcc"><div class="rch"><b>${esc(r.name)}</b><span class="rcs ${st[1]}">${st[0]}</span></div><div class="meta">Preparada em ${fmt(r.date)} · usar até ${fmt(v.ex)}</div>
+    return `<div class="fbox rcc"><div class="rch"><b>${esc(r.name)}</b><span class="rcs ${st[1]}">${st[0]}</span></div><div class="meta">Preparado em ${fmt(r.date)} · usar até ${fmt(v.ex)}</div>
     <div class="rcb"><div class="rcl"><b>${n2(left,1)} L</b> <span class="meta">restam de ${n2(vol,1)} L</span></div><div class="jbar" style="max-width:none;--sc:${exp?'var(--warn)':'var(--accent)'}"><i style="width:${pc}%"></i></div></div>
     ${(r.ec||r.ph)?`<div class="fkv">${r.ec?`<span>EC: <b>${esc(r.ec)}</b></span>`:''}${r.ph?`<span>pH: <b>${esc(r.ph)}</b></span>`:''}</div>`:''}
     ${its.length?`<ul class="rci">${its.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.note?`<div class="meta" style="margin-top:6px">${esc(r.note)}</div>`:''}
@@ -1699,7 +1699,7 @@ function fertViewMin(){
   const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
   if(!isS&&FT!=='rec'&&FT!=='info'&&FT!=='dimmy')FT='info';
   if(isS)FS=FT;
-  const tabs=[['rec','Minhas receitas'],['info','Informativo'],['dimmy','Dimmy'],['sais','Sais']];
+  const tabs=[['rec','Meus preparos'],['info','Informativo'],['dimmy','Dimmy'],['sais','Sais']];
   let body;
   if(FT==='rec')body=recView();
   else if(FT==='dimmy')body=dimmyBody();
@@ -1727,7 +1727,7 @@ function fertViewMin(){
     <div class="fbox"><h3>Quanto pesar</h3><div id="fout">${fertOut(r.k)}</div></div>
     ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`}
   }
-  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar receita</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${FT===k?eIc('sprout','currentColor'):''}${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
+  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar preparo</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${FT===k?eIc('sprout','currentColor'):''}${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
 }
 
 /* ===== Biblioteca (base de conhecimento) ===== */
@@ -1855,13 +1855,10 @@ function modalView(){
     <label for="f-stage">Estágio atual</label><select id="f-stage">${opts(oriStages('semente'))}</select>
     <div id="g-ssd" style="display:none"><label for="f-sdate">Início do estágio atual</label><input id="f-sdate" type="date" value="${today()}" disabled><div class="meta" id="ssd-hint" style="margin-top:4px"></div></div>${fwField(9)}`;
   if(m.k==='pmvenv'){const p=plant(m.id);b=`<h2 style="margin-top:0">Alterar o ambiente</h2><div class="meta">${esc(p.name)}</div><label>Novo ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===p.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><label>Data</label><input id="f-date" type="date" value="${today()}">`;}
-  if(m.k==='rcp'){const x=m.id?(S.recipes||[]).find(q=>q.id===m.id)||{}:{};b=`<h2 style="margin-top:0">${m.id?'Editar receita':'Cadastrar receita'}</h2><div class="meta">Para quando você prepara vários litros de uma vez e usa durante a semana.</div>
-    <label for="f-rname">Nome da receita</label><input id="f-rname" maxlength="60" placeholder="Ex.: Floração semana 3" value="${esc(x.name||'')}">
-    <div class="two"><div><label for="f-rvol">Litros preparados</label><input id="f-rvol" type="number" step="any" min="0" inputmode="decimal" value="${x.vol||''}" placeholder="Ex.: 20"></div><div><label for="f-rdays">Válida por (dias)</label><input id="f-rdays" type="number" min="1" max="60" inputmode="numeric" value="${x.days||7}"></div></div>
+  if(m.k==='rcp'){const x=m.id?(S.recipes||[]).find(q=>q.id===m.id)||{}:{};b=`<h2 style="margin-top:0">${m.id?'Editar preparo':'Cadastrar preparo'}</h2><div class="meta">Preparou vários litros de fertilizante? Registre aqui e veja quantos dias faltam para vencer.</div>
+    <div class="two"><div><label for="f-rvol">Litros preparados</label><input id="f-rvol" type="number" step="any" min="0" inputmode="decimal" value="${x.vol||''}" placeholder="Ex.: 20"></div><div><label for="f-rdays">Usar em até (dias)</label><input id="f-rdays" type="number" min="1" max="60" inputmode="numeric" value="${x.days||7}"></div></div>
     <label for="f-rdate">Data do preparo</label><input id="f-rdate" type="date" value="${x.date||today()}">
-    <div class="two"><div><label for="f-rec">EC</label><input id="f-rec" maxlength="10" inputmode="decimal" placeholder="Opcional" value="${esc(x.ec||'')}"></div><div><label for="f-rph">pH</label><input id="f-rph" maxlength="10" inputmode="decimal" placeholder="Opcional" value="${esc(x.ph||'')}"></div></div>
-    <label for="f-ritems">Ingredientes (um por linha)</label><textarea id="f-ritems" rows="5" maxlength="1200" placeholder="Ex.:&#10;Grow 40 ml&#10;Micro 40 ml&#10;Bloom 80 ml">${esc(x.items||'')}</textarea>
-    <label for="f-rnote">Observações</label><input id="f-rnote" maxlength="160" placeholder="Opcional" value="${esc(x.note||'')}">`;}
+    <label for="f-rname">Nome (opcional)</label><input id="f-rname" maxlength="60" placeholder="Ex.: Balde da floração" value="${esc(x.name||'')}">`;}
   if(m.k==='rcuse'){const x=(S.recipes||[]).find(q=>q.id===m.id)||{};b=`<h2 style="margin-top:0">Registrar uso</h2><div class="meta">${esc(x.name||'')} · restam ${n2(Math.max(0,+x.left||0),1)} L</div><label for="f-ruse">Quantos litros você usou?</label><input id="f-ruse" type="number" step="any" min="0" inputmode="decimal" placeholder="Ex.: 3">`;}
   if(m.k==='nstage'){const p=plant(m.id),i=Math.max(0,six(p.stage)),nx=nextStg(p.stage)||p.stage,j=six(nx);b=`<h2 style="margin-top:0">Mudar estágio</h2><div class="meta">${esc(p.name)}</div><div class="trans"><div><span class="ci" style="background:var(--surface);background:color-mix(in srgb,${C[i]} 18%,var(--surface))">${ico(i,'')}</span>${esc(p.stage)}</div><span class="arr">→</span><div><span class="ci" style="background:var(--surface);background:color-mix(in srgb,${C[j]} 25%,var(--surface))">${ico(j,'')}</span>${nx}</div></div><div class="fsec"><div class="fst">Data da mudança</div><input id="f-sdate" type="date" value="${today()}"><div class="meta" style="margin-top:4px">Já vem com a data de hoje. Toque para escolher outra.</div><div class="fst" style="margin-top:14px">Estágio</div>${stPicker('f-nst',nx)}${fwField(p.fw)}</div>`;}
   if(m.k==='peditOld'){const p=plant(m.id);b=`<h2 style="margin-top:0">Editar planta</h2><label>Nome</label><input id="f-name" value="${esc(p.name)}"><label>Variedade</label><input id="f-strain" value="${esc(p.strain||'')}"><label>Ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===p.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><label>Data de início</label><input id="f-start" type="date" value="${esc(p.start)}"><div class="two"><div><label>Estágio</label><select id="f-pstage">${opts(STG_ALL,p.stage)}</select></div><div><label>Data do estágio</label><input id="f-sdate" type="date" value="${esc(p.stageDate||p.start)}"></div></div>`;}
@@ -2473,10 +2470,10 @@ function commit(){
   }
   if(m.k==='log'){const p=plant(m.id);p.logs.push({id:uid(),type:val('f-type'),date:val('f-date')||today(),vol:val('f-vol'),ph:val('f-ph'),note:val('f-note').trim()});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
   if(m.k==='stage'){const p=plant(m.id),dt=val('f-sdate')||today();p.stage=val('f-stage');if(p.stage==='Floração')p.fw=+val('f-fw')||p.fw||9;p.stageDate=dt;p.ssince=anch(dt);p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+p.stage});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
-  if(m.k==='rcp'){const name=val('f-rname').trim(),vol=parseFloat(String(val('f-rvol')).replace(',','.'));if(!name){document.getElementById('f-rname').focus();return}if(!(vol>0)){document.getElementById('f-rvol').focus();return}
-    S.recipes=S.recipes||[];const o={name,vol,days:Math.max(1,Math.min(60,parseInt(val('f-rdays'))||7)),date:val('f-rdate')||today(),ec:val('f-rec').trim(),ph:val('f-rph').trim(),items:val('f-ritems').trim(),note:val('f-rnote').trim()};
+  if(m.k==='rcp'){const vol=parseFloat(String(val('f-rvol')).replace(',','.')),name=val('f-rname').trim()||'Preparo';if(!(vol>0)){document.getElementById('f-rvol').focus();return}
+    S.recipes=S.recipes||[];const o={name,vol,days:Math.max(1,Math.min(60,parseInt(val('f-rdays'))||7)),date:val('f-rdate')||today(),};
     if(m.id){const x=S.recipes.find(q=>q.id===m.id);if(x){const used=Math.max(0,(+x.vol||0)-(+x.left||0));Object.assign(x,o,{left:Math.max(0,vol-used)})}}else S.recipes.unshift({id:uid(),...o,left:vol});FT='rec';try{localStorage.setItem('diario-ft','rec')}catch(_){}}
-  if(m.k==='rcuse'){const x=(S.recipes||[]).find(q=>q.id===m.id),u=parseFloat(String(val('f-ruse')).replace(',','.'));if(!x||!(u>0)){document.getElementById('f-ruse').focus();return}x.left=Math.max(0,+x.left-u);toast(x.left>0?'Restam '+n2(x.left,1)+' L.':'Receita usada por completo.')}
+  if(m.k==='rcuse'){const x=(S.recipes||[]).find(q=>q.id===m.id),u=parseFloat(String(val('f-ruse')).replace(',','.'));if(!x||!(u>0)){document.getElementById('f-ruse').focus();return}x.left=Math.max(0,+x.left-u);toast(x.left>0?'Restam '+n2(x.left,1)+' L.':'Preparo usado por completo.')}
   if(m.k==='fw'){const p=plant(m.id);p.fw=+val('f-fw')||9;toast('Floração de '+p.fw+' semanas.')}
   if(m.k==='task'){addTask();H.sel=val('f-tdate')||today()}
   if(m.k==='taskOld'){const dsc=val('f-tdesc').trim(),title=val('f-ttype')+(dsc?' · '+dsc:''),date=val('f-tdate')||today(),ev=parseInt(val('f-trep'))||0,pid=val('f-plant');if(ev>0)S.reminders.push({id:uid(),plantId:pid,task:title,every:ev,last:addDays(date,-ev)});else S.tasks.push({id:uid(),title,date,plantId:pid,done:false});H.sel=date}
@@ -2664,7 +2661,7 @@ document.addEventListener('click',e=>{
     if(m.act==='dnote'){S.diary=S.diary.filter(q=>q.id!==m.id);save()}
     if(m.act==='rcp'){S.recipes=(S.recipes||[]).filter(x=>x.id!==m.id);save()}
     if(m.act==='soil'){S.soils=S.soils.filter(x=>x.id!==m.id);view='solo';save()}}
-  else if(d.rcdel){const x=(S.recipes||[]).find(q=>q.id===d.rcdel);modal={k:'confirm',act:'rcp',id:d.rcdel,title:'Excluir receita',msg:'A receita '+(x?x.name:'')+' será removida.'}}
+  else if(d.rcdel){const x=(S.recipes||[]).find(q=>q.id===d.rcdel);modal={k:'confirm',act:'rcp',id:d.rcdel,title:'Excluir preparo',msg:'O preparo '+(x?x.name:'')+' será removida.'}}
   else if(d.delenv){modal={k:'confirm',act:'env',id:d.delenv,title:'Excluir ambiente',msg:'As plantas deste ambiente continuam no app, mas ficam sem ambiente.'}}
   else if(d.delphoto){P=P.filter(x=>x.id!==d.delphoto);saveP();modal=null}
   else if(d.done){const r=S.reminders.find(x=>x.id===d.done);r.last=today();doneLog(r,r.task.split(' · ')[0],'Feito pelo lembrete');save()}
