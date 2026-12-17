@@ -329,6 +329,25 @@ nav.tabs .nacc svg{width:17px;height:17px}
 .itb.ph u{background:linear-gradient(90deg,#8fd06a,#e3b93c)}.itb.temp u{background:linear-gradient(90deg,#e3b93c,#e0662f)}.itb.ur u{background:linear-gradient(90deg,#36b6c9,#5aa7ff)}
 .it.r2{flex-direction:column;gap:4px;padding:8px}.it.r2 .iti{margin-top:0}.it.r2 .itt b{font-size:14px}
 @media (min-width:520px){.it.r1{grid-column:span 3}.it.r2{flex-direction:row;gap:8px;padding:8px 10px}.it.r2 .iti{margin-top:2px}}
+.ftabs.fsub{gap:6px;padding:8px;border-radius:18px}
+.ftabs.fsub button{padding:8px 13px;font-size:14px;display:inline-flex;align-items:center;gap:6px}.ftabs.fsub button svg{width:16px;height:16px}
+.fkv2{gap:8px;margin:8px 0}.fkv2 .kc{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:10px;padding:6px 10px}.fkv2 .kc svg{width:17px;height:17px;color:var(--accent);flex:0 0 17px}
+.srow{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.fst+.srow{border-top:0}
+.sbd{grid-row:span 2;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font:700 14px 'Instrument Sans',sans-serif;color:var(--sc);background:rgba(0,0,0,.2);background:color-mix(in srgb,var(--sc) 16%,transparent);border:1px solid var(--sc);align-self:start}
+.sn{min-width:0;grid-column:2/4;line-height:1.25}.sn small{color:var(--muted);font-size:14px}
+.sbar{grid-column:2;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.sbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4CCB7C,#7be0a0)}
+.sq{grid-column:3;font:700 16px 'Instrument Sans',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.sg{grid-column:2;justify-self:start;font:700 15px 'Instrument Sans',sans-serif;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:8px;color:var(--ink);background:rgba(0,0,0,.2);background:color-mix(in srgb,var(--sc) 20%,transparent);border:1px solid var(--sc)}
+.sgl{grid-column:3;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stot{display:flex;justify-content:center;margin-top:12px}.stot span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(0,0,0,.18)}.stot svg{width:19px;height:19px;color:var(--accent)}
+.fpills{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.fpill{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0;padding:6px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.18);margin:0;font:inherit;color:var(--ink)}
+.fpill:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.fpill svg{width:19px;height:19px;color:var(--accent);flex:0 0 19px}
+.fpill input{flex:0 1 70px;min-width:0;width:70px;margin:0;padding:6px 4px;border:0;background:transparent;font:700 16px 'Instrument Sans',sans-serif;color:var(--ink);box-shadow:none;text-align:left}
+.fpill .u{color:var(--muted);font-size:14px}
+.fpill input:focus,.fpill input:focus-visible{outline:0;box-shadow:none;border:0;background:transparent}
 .hbell{position:relative;flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid var(--line)}.hbell svg{width:21px;height:21px}.hbell .nbadge{top:-5px;right:-5px}
 .addbtn{width:46px;height:46px;padding:0;border-radius:50%;font-size:26px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px transparent;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .prc{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 10px;margin-bottom:10px}
@@ -1521,11 +1540,12 @@ const fdl=r=>(FRD[r.k]&&FRD[r.k].length===r.d.length)?FRD[r.k]:r.d.map(x=>x[1]);
 const rdd=r=>r.d.map(([b],i)=>[b,fdl(r)[i]]);
 const fedit=r=>!!(FRD[r.k]&&FRD[r.k].length===r.d.length&&FRD[r.k].some((g,i)=>Math.abs(g-r.d[i][1])>1e-9));
 const fec=r=>fedit(r)?rdd(r).reduce((s,[b,g])=>s+(ECOEF[b]||1)*g,0):r.fixed;
+const SCOL=['#4CCB7C','#4C8DFF','#36B6C9','#9ACD32','#F2A93B','#C77DFF'];
 function fertOut(k){
   const r=FERT.find(x=>x.k===k),c=FCV(k),f=c.ec>0?c.ec/fec(r):0;
   if(!(c.ec>0&&c.vol>0))return '<div class="meta">Digite o EC desejado e o volume de água.</div>';
   const tot=rdd(r).reduce((s,[,g])=>s+g*f*c.vol,0);
-  return rdd(r).map(([b,g],i)=>`<div class="frow"><span class="o">${i+1}</span><div class="n"><b>${FB[b][0]}</b><small>${FB[b][1]}</small></div><div class="q"><b>${n2(g*f*c.vol,g*f*c.vol<10?2:1)} g</b><small>${n2(g*f,3)} g/L</small></div></div>`).join('')+`<div class="meta" style="margin-top:8px">Total: ${n2(tot,1)} g em ${n2(c.vol,c.vol%1?1:0)} L para EC ${n2(c.ec,1)}. Dissolva um de cada vez, nesta ordem, mexendo bem antes do próximo.</div>`;
+  return `<div class="fst" style="margin-top:2px">Total para ${n2(c.vol,c.vol%1?1:0)} L com EC ${n2(c.ec,1)}</div>`+rdd(r).map(([b,g],i)=>{const col=SCOL[i%SCOL.length];return `<div class="srow"><span class="sbd" style="--sc:${col}">${i+1}</span><div class="sn"><b>${FB[b][0]}</b> <small>• ${FB[b][1]}</small></div><span class="sg" style="--sc:${col}">${n2(g*f*c.vol,g*f*c.vol<10?2:1)} g</span><span class="sgl">${n2(g*f,3)} g/L</span></div>`}).join('')+`<div class="stot"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M6 20h12M5 7h14M5 7l-2.500 6a3 3 0 0 0 5 0zM19 7l-2.500 6a3 3 0 0 0 5 0z"/></svg>Total de sais: <b>${n2(tot,2)} g</b></span></div><div class="meta" style="margin-top:8px">Dissolva um de cada vez, nesta ordem, mexendo bem antes do próximo.</div>`;
 }
 const OMAT=[['Farinha de algas',4.17],['Farinha de crustáceos',4.17],['Calcário de conchas',8.33],['Gesso agrícola',8.33],['Torta de neem',4.17],['Biochar',25],['Bokashi',25],['Pó de rocha',29.17]];
 const OREV=[['Húmus de minhoca',15000],['Bokashi',800],['Farinha de osso',400],['Torta de neem',160],['Pó de rocha Greensand',400],['Gesso agrícola',200],['Calcário dolomítico',160]];
@@ -1666,15 +1686,16 @@ function fertViewMin(){
     <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Iniciar a rega após o quinto dia de vida da planta.</li><li>Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.</li><li>Subir o EC quando a planta apresentar um verde mais claro.</li></ul></div>`;
   }else{
     const r=FERT.find(x=>x.k===FT),c=FCV(FT);
-    body=`<div class="fbox"><h3>${r.n}</h3><div class="fkv"><span>pH ideal: <b>${r.ph}</b></span><span>EC da receita base: <b>${n2(r.fixed,2)}</b></span></div>
-    <div class="fst" style="margin-top:12px">Receita base (g por litro)</div>${r.d.map(([b,g],i)=>`<div class="frow"><span class="o">${i+1}</span><div class="n"><b>${FB[b][0]}</b><small>${FB[b][1]}</small></div><div class="q"><b>${n2(g,2)}</b><small>g/L</small></div></div>`).join('')}</div>
+    const mx=Math.max(...r.d.map(x=>x[1]));
+    body=`<div class="fbox"><h3>${r.n}</h3><div class="fkv fkv2"><span class="kc">${itI('ph')}pH ideal: <b>${r.ph}</b></span><span class="kc">${itI('ec')}EC da receita base: <b>${n2(r.fixed,2)} mS/cm</b></span></div>
+    <div class="fst" style="margin-top:12px">Receita base (g por litro)</div>${r.d.map(([b,g],i)=>`<div class="srow"><span class="sbd" style="--sc:#4CCB7C">${i+1}</span><div class="sn"><b>${FB[b][0]}</b> <small>• ${FB[b][1]}</small></div><span class="sbar"><i style="width:${Math.max(6,Math.round(g/mx*100))}%"></i></span><b class="sq">${n2(g,2)} g/L</b></div>`).join('')}</div>
     <div class="fbox"><h3>Calculadora de EC e volume</h3><div class="meta">Digite o EC que você quer na solução e o volume de água.</div>
-    <div class="two"><div><label for="fi-ec">EC desejado</label><input id="fi-ec" class="fin" data-fk="${r.k}" data-fv="ec" type="number" step="0.1" min="0" inputmode="decimal" value="${c.ec}"></div><div><label for="fi-vol">Volume de água (L)</label><input id="fi-vol" class="fin" data-fk="${r.k}" data-fv="vol" type="number" step="any" min="0" inputmode="decimal" value="${c.vol}"></div></div>
-    <div class="fst" style="margin-top:14px">Quanto pesar</div><div id="fout">${fertOut(r.k)}</div></div>
+    <div class="fpills"><label class="fpill" for="fi-ec">${itI('ec')}<span>EC desejado:</span><input id="fi-ec" class="fin" data-fk="${r.k}" data-fv="ec" type="number" step="0.1" min="0" inputmode="decimal" value="${c.ec}"><span class="u">mS/cm</span></label><label class="fpill" for="fi-vol">${itI('ur')}<span>Volume de água:</span><input id="fi-vol" class="fin" data-fk="${r.k}" data-fv="vol" type="number" step="any" min="0" inputmode="decimal" value="${c.vol}"><span class="u">L</span></label></div></div>
+    <div class="fbox"><h3>Quanto pesar</h3><div id="fout">${fertOut(r.k)}</div></div>
     ${r.extra?`<div class="fbox"><h3>${r.extra.t}</h3>${r.extra.rows.map(([n,g])=>`<div class="spec"><span>${n}</span><span>${n2(g,1)} g/L</span></div>`).join('')}</div>`:''}
     ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`;
   }
-  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar receita</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
+  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar receita</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${FT===k?eIc('sprout','currentColor'):''}${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
 }
 
 /* ===== Biblioteca (base de conhecimento) ===== */
