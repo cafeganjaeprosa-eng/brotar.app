@@ -311,6 +311,10 @@ nav.tabs .nacc svg{width:17px;height:17px}
 .jhs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
 .jhs .prc{flex:0 0 min(88%,360px);scroll-snap-align:start;margin-bottom:0}.jhs.one .prc{flex-basis:100%}
 .jbar{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin:5px 0 3px;overflow:hidden;max-width:150px}.jbar i{display:block;height:100%;border-radius:99px;background:var(--sc)}
+.rcc{margin-top:12px}.rch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.rch b{font:700 18px 'Bricolage Grotesque',sans-serif;overflow-wrap:anywhere}
+.rcs{flex:0 0 auto;font:600 12px 'Instrument Sans',sans-serif;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}.rco{color:#6ee1a0;border-color:rgba(110,225,160,.4)}.rcw{color:#f2c14e;border-color:rgba(242,193,78,.45)}.rcx{color:#ff8a5c;border-color:rgba(255,138,92,.45)}.rcd{color:var(--muted);border-color:var(--line)}
+.rcb{margin:10px 0 6px}.rcl b{font:700 22px 'Bricolage Grotesque',sans-serif}
+.rci{margin:8px 0 0;padding-left:20px;line-height:1.5}.rca{display:flex;gap:8px;margin-top:12px}.rca button{flex:1}
 .hbell{position:relative;flex:0 0 40px;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--surface);color:var(--ink);border:1px solid var(--line)}.hbell svg{width:21px;height:21px}.hbell .nbadge{top:-5px;right:-5px}
 .addbtn{width:46px;height:46px;padding:0;border-radius:50%;font-size:26px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px transparent;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
 .prc{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 10px 10px 10px;margin-bottom:10px}
@@ -840,11 +844,11 @@ const SIZES=['40×40×120','60×60×140','80×80×160','100×100×200','120×120
 const LIGHTS=['LED quantum board','LED barra','LED COB','HPS / MH','Fluorescente / CFL','Outra'];
 const VENTS=['Nenhuma','Ventilador clip','Ventilador de torre','Ventilador oscilante'];
 const EXH=['Nenhuma','Exaustor inline 100 mm','Exaustor inline 150 mm','Exaustor inline 200 mm','Outro'];
-let S={envs:[],plants:[],reminders:[],tasks:[],diary:[],soils:[],notifs:[],mode:'',byMode:{}},P=[],view='home',modal=null;
+let S={envs:[],plants:[],reminders:[],tasks:[],diary:[],soils:[],notifs:[],recipes:[],mode:'',byMode:{}},P=[],view='home',modal=null;
 try{const r=localStorage.getItem('diario-plantas');if(r)Object.assign(S,JSON.parse(r))}catch(e){}
 try{const r=localStorage.getItem('diario-fotos');if(r)P=JSON.parse(r)}catch(e){}
 (S.plants||[]).forEach(p=>{if(p.stage==='Secagem')p.stage='Trima';(p.logs||[]).forEach(l=>{if(l.type==='Estágio'&&l.note==='Mudou para Secagem')l.note='Mudou para Trima'})});
-const MSETS=['plants','tasks','reminders','diary','notifs'];
+const MSETS=['plants','tasks','reminders','diary','notifs','recipes'];
 function swapMode(nw){const old=S.mode;if(!old||old===nw){S.mode=nw;return}S.byMode=S.byMode||{};const st={};MSETS.forEach(k=>{st[k]=S[k]||[]});S.byMode[old]=st;const ld=S.byMode[nw]||{};MSETS.forEach(k=>{S[k]=ld[k]||[]});delete S.byMode[nw];S.mode=nw}
 const otherPlantIds=()=>{const o=new Set();Object.values(S.byMode||{}).forEach(m=>(m.plants||[]).forEach(p=>o.add(p.id)));return o};
 const sOrd=x=>x==='Clone'?-1:STAGES.indexOf(x);
@@ -1169,7 +1173,7 @@ function envDetail(e){
   <h2>Plantas neste ambiente ${eIc('leaf')}</h2>${ps||'<div class="empty">Nenhuma planta aqui ainda.</div>'}</div>`;
 }
 
-const gsub=k=>`<div class="gtabs" role="tablist"><button role="tab" class="${k==='list'?'on':''}" data-go="list">Plantas</button><button role="tab" class="${k==='env'?'on':''}" data-go="env">Ambientes</button>${ORG()?`<button role="tab" class="${k==='solo'?'on':''}" data-go="solo">Solo</button>`:''}</div>`;
+const gsub=k=>`<div class="gtabs" role="tablist"><button role="tab" class="${k==='list'?'on':''}" data-go="list">Plantas</button><button role="tab" class="${k==='env'?'on':''}" data-go="env">Ambientes</button>${ORG()?`<button role="tab" class="${k==='solo'?'on':''}" data-go="solo">Solo</button>`:`<button role="tab" class="${k==='fert'?'on':''}" data-go="fert">Fertilizantes</button>`}</div>`;
 const fwField=cur=>`<div id="g-fw" style="display:none"><label for="f-fw">Semanas de floração</label><select id="f-fw">${Array.from({length:12},(_,k)=>k+5).map(n=>`<option value="${n}"${n===(+cur||9)?' selected':''}>${n} semanas</option>`).join('')}</select><div class="meta" style="margin-top:4px">Quantas semanas você pretende levar até a colheita. O Jardim mostra a evolução da floração em %.</div></div>`;
 function fwSync(){const x=document.getElementById('f-nst')||document.getElementById('f-stage'),g=document.getElementById('g-fw');if(g)g.style.display=x&&x.value==='Floração'?'':'none'}
 function fwInfo(p){if(p.stage!=='Floração')return null;const ds=pns(p);if(!p.fw)return{none:true,ds};const tot=p.fw*7;return{ds,tot,pct:Math.max(0,Math.min(100,Math.round(ds/tot*100))),left:Math.max(0,tot-ds),done:ds>=tot}}
@@ -1607,13 +1611,27 @@ function easyBody(){
   <div class="fbox"><h3>Instruções de uso</h3><ol style="margin:6px 0 0;padding-left:22px"><li>Dilua por completo a Parte A antes de adicionar B e C.</li><li>Regue sempre com volume suficiente para escoar de 10% a 20% do volume regado.</li><li>Para plantas com mais de 8 semanas de floração, acrescente a fase Meio de flora.</li><li>Comece a nutrição quando a planta tiver ao menos 2 nós.</li><li>Todas as regas devem ser feitas com fertilizante, exceto na última semana, que é só água.</li><li>Aumente a dosagem se o verde das folhas clarear e diminua se as pontas das folhas aparecerem queimadas.</li></ol></div>
   <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Dados da tabela de alimentação da embalagem do kit Easy Coco. Confira sempre o rótulo do produto.</li><li>Fonte: Easy Coco. A marca e a tabela pertencem ao fabricante.</li></ul></div>`;
 }
+const rcLeft=r=>{const ex=addDays(r.date,+r.days||7);return{ex,d:Math.round((new Date(ex+'T00:00')-new Date(today()+'T00:00'))/864e5)}};
+function recView(){
+  const L=(S.recipes||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!L.length)return `<div class="empty">Prepara vários litros de uma vez para usar durante a semana? Toque em Cadastrar receita para guardar o volume, a data do preparo, a validade e os ingredientes, e acompanhe quanto ainda resta.</div>`;
+  return L.map(r=>{const v=rcLeft(r),vol=+r.vol||0,left=Math.max(0,+r.left),pc=vol?Math.max(0,Math.min(100,Math.round(left/vol*100))):0,done=left<=0,exp=v.d<0;
+    const st=done?['Acabou','rcd']:exp?['Vencida há '+(-v.d)+(v.d===-1?' dia':' dias'),'rcx']:v.d===0?['Vence hoje','rcw']:v.d<=1?['Vence amanhã','rcw']:['Válida por mais '+v.d+' dias','rco'];
+    const its=(r.items||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    return `<div class="fbox rcc"><div class="rch"><b>${esc(r.name)}</b><span class="rcs ${st[1]}">${st[0]}</span></div><div class="meta">Preparada em ${fmt(r.date)} · usar até ${fmt(v.ex)}</div>
+    <div class="rcb"><div class="rcl"><b>${n2(left,1)} L</b> <span class="meta">restam de ${n2(vol,1)} L</span></div><div class="jbar" style="max-width:none;--sc:${exp?'var(--warn)':'var(--accent)'}"><i style="width:${pc}%"></i></div></div>
+    ${(r.ec||r.ph)?`<div class="fkv">${r.ec?`<span>EC: <b>${esc(r.ec)}</b></span>`:''}${r.ph?`<span>pH: <b>${esc(r.ph)}</b></span>`:''}</div>`:''}
+    ${its.length?`<ul class="rci">${its.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${r.note?`<div class="meta" style="margin-top:6px">${esc(r.note)}</div>`:''}
+    <div class="rca"><button class="ghost small" data-modal="rcuse" data-id="${r.id}"${done?' disabled':''}>Usei</button><button class="ghost small" data-modal="rcp" data-id="${r.id}">Editar</button><button class="ghost small" data-rcdel="${r.id}">Excluir</button></div></div>`}).join('');
+}
 function fertViewMin(){
   const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
-  if(!isS&&FT!=='info'&&FT!=='dimmy'&&FT!=='mano'&&FT!=='easy')FT='info';
+  if(!isS&&FT!=='rec'&&FT!=='info'&&FT!=='dimmy'&&FT!=='mano'&&FT!=='easy')FT='info';
   if(isS)FS=FT;
-  const tabs=[['info','Informativo'],['dimmy','Dimmy'],['mano','Mano Grow'],['easy','Easy Coco'],['sais','Sais']];
+  const tabs=[['rec','Minhas receitas'],['info','Informativo'],['dimmy','Dimmy'],['mano','Mano Grow'],['easy','Easy Coco'],['sais','Sais']];
   let body;
-  if(FT==='dimmy')body=dimmyBody();
+  if(FT==='rec')body=recView();
+  else if(FT==='dimmy')body=dimmyBody();
   else if(FT==='mano')body=manoBody();
   else if(FT==='easy')body=easyBody();
   else if(FT==='info'){
@@ -1629,7 +1647,7 @@ function fertViewMin(){
     ${r.extra?`<div class="fbox"><h3>${r.extra.t}</h3>${r.extra.rows.map(([n,g])=>`<div class="spec"><span>${n}</span><span>${n2(g,1)} g/L</span></div>`).join('')}</div>`:''}
     ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`;
   }
-  return `<header class="top"><h1>Fertilizantes</h1><span class="modetag">Mineral</span></header><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
+  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar receita</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
 }
 
 /* ===== Biblioteca (base de conhecimento) ===== */
@@ -1757,6 +1775,14 @@ function modalView(){
     <label for="f-stage">Estágio atual</label><select id="f-stage">${opts(oriStages('semente'))}</select>
     <div id="g-ssd" style="display:none"><label for="f-sdate">Início do estágio atual</label><input id="f-sdate" type="date" value="${today()}" disabled><div class="meta" id="ssd-hint" style="margin-top:4px"></div></div>${fwField(9)}`;
   if(m.k==='pmvenv'){const p=plant(m.id);b=`<h2 style="margin-top:0">Alterar o ambiente</h2><div class="meta">${esc(p.name)}</div><label>Novo ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===p.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><label>Data</label><input id="f-date" type="date" value="${today()}">`;}
+  if(m.k==='rcp'){const x=m.id?(S.recipes||[]).find(q=>q.id===m.id)||{}:{};b=`<h2 style="margin-top:0">${m.id?'Editar receita':'Cadastrar receita'}</h2><div class="meta">Para quando você prepara vários litros de uma vez e usa durante a semana.</div>
+    <label for="f-rname">Nome da receita</label><input id="f-rname" maxlength="60" placeholder="Ex.: Floração semana 3" value="${esc(x.name||'')}">
+    <div class="two"><div><label for="f-rvol">Litros preparados</label><input id="f-rvol" type="number" step="any" min="0" inputmode="decimal" value="${x.vol||''}" placeholder="Ex.: 20"></div><div><label for="f-rdays">Válida por (dias)</label><input id="f-rdays" type="number" min="1" max="60" inputmode="numeric" value="${x.days||7}"></div></div>
+    <label for="f-rdate">Data do preparo</label><input id="f-rdate" type="date" value="${x.date||today()}">
+    <div class="two"><div><label for="f-rec">EC</label><input id="f-rec" maxlength="10" inputmode="decimal" placeholder="Opcional" value="${esc(x.ec||'')}"></div><div><label for="f-rph">pH</label><input id="f-rph" maxlength="10" inputmode="decimal" placeholder="Opcional" value="${esc(x.ph||'')}"></div></div>
+    <label for="f-ritems">Ingredientes (um por linha)</label><textarea id="f-ritems" rows="5" maxlength="1200" placeholder="Ex.:&#10;Grow 40 ml&#10;Micro 40 ml&#10;Bloom 80 ml">${esc(x.items||'')}</textarea>
+    <label for="f-rnote">Observações</label><input id="f-rnote" maxlength="160" placeholder="Opcional" value="${esc(x.note||'')}">`;}
+  if(m.k==='rcuse'){const x=(S.recipes||[]).find(q=>q.id===m.id)||{};b=`<h2 style="margin-top:0">Registrar uso</h2><div class="meta">${esc(x.name||'')} · restam ${n2(Math.max(0,+x.left||0),1)} L</div><label for="f-ruse">Quantos litros você usou?</label><input id="f-ruse" type="number" step="any" min="0" inputmode="decimal" placeholder="Ex.: 3">`;}
   if(m.k==='nstage'){const p=plant(m.id),i=Math.max(0,six(p.stage)),nx=nextStg(p.stage)||p.stage,j=six(nx);b=`<h2 style="margin-top:0">Mudar estágio</h2><div class="meta">${esc(p.name)}</div><div class="trans"><div><span class="ci" style="background:var(--surface);background:color-mix(in srgb,${C[i]} 18%,var(--surface))">${ico(i,'')}</span>${esc(p.stage)}</div><span class="arr">→</span><div><span class="ci" style="background:var(--surface);background:color-mix(in srgb,${C[j]} 25%,var(--surface))">${ico(j,'')}</span>${nx}</div></div><div class="fsec"><div class="fst">Data da mudança</div><input id="f-sdate" type="date" value="${today()}"><div class="meta" style="margin-top:4px">Já vem com a data de hoje. Toque para escolher outra.</div><div class="fst" style="margin-top:14px">Estágio</div>${stPicker('f-nst',nx)}${fwField(p.fw)}</div>`;}
   if(m.k==='peditOld'){const p=plant(m.id);b=`<h2 style="margin-top:0">Editar planta</h2><label>Nome</label><input id="f-name" value="${esc(p.name)}"><label>Variedade</label><input id="f-strain" value="${esc(p.strain||'')}"><label>Ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===p.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><label>Data de início</label><input id="f-start" type="date" value="${esc(p.start)}"><div class="two"><div><label>Estágio</label><select id="f-pstage">${opts(STG_ALL,p.stage)}</select></div><div><label>Data do estágio</label><input id="f-sdate" type="date" value="${esc(p.stageDate||p.start)}"></div></div>`;}
   if(m.k==='pedit'){const p=plant(m.id),ep=[['','Sem ambiente'],...S.envs.map(e=>[e.id,e.name])];b=`<h2 style="margin-top:0">Editar planta</h2>
@@ -2014,7 +2040,7 @@ const TSTEPS=()=>[
  {sel:'#tabs [data-go="home"]',v:'home',t:'Início',d:'Calendário, fase da lua, clima e as tarefas do dia. Use o botão Nova tarefa para programar regas, adubações e lembretes.'},
  {sel:'.cult',v:'home',t:'Tipo de cultivo',d:'Escolha entre Mineral e Orgânico. Cada tipo tem as suas próprias plantas, ambientes e fertilizantes, e você pode trocar quando quiser.'},
  {sel:'#tabs [data-go="list"]',v:'list',t:'Jardim',d:'Cadastre seus ambientes (tenda, estufa, outdoor) e as plantas. Acompanhe o estágio e registre rega, fotos e anotações.'},
- ...(ORG()?[{sel:'.gtabs',v:'solo',t:'Solo orgânico',d:'Em Jardim, na aba Solo, ficam os seus solos e as receitas: Matinho Cheiroso, revitalização e preparos orgânicos.'}]:[{sel:'#tabs [data-go="fert"]',v:'fert',t:'Fertilizantes',d:'Tabelas de fertilizantes por fase (Dimmy, Mano Grow, Easy Coco e Sais) e calculadoras.'}]),
+ ...(ORG()?[{sel:'.gtabs',v:'solo',t:'Solo orgânico',d:'Em Jardim, na aba Solo, ficam os seus solos e as receitas: Matinho Cheiroso, revitalização e preparos orgânicos.'}]:[{sel:'.gtabs',v:'fert',t:'Fertilizantes',d:'Em Jardim, na aba Fertilizantes, ficam as tabelas por fase (Dimmy, Mano Grow, Easy Coco e Sais), as calculadoras e as suas receitas preparadas.'}]),
  {sel:'#tabs [data-go="gal"]',v:'gal',t:'Galeria',d:'Todas as fotos das suas plantas em um só lugar, para ver a evolução.'},
  {sel:'#tabs [data-go="biblioteca"]',v:'biblioteca',t:'Biblioteca',d:'Vídeos, PDFs, imagens e links reunidos por categoria, sempre com o crédito de quem criou. Toque em um item para abrir.'},
  {sel:'.hbell',v:'home',t:'Notificações',d:'Avisos de tarefas, de solo pronto e novidades do app.'},
@@ -2135,7 +2161,7 @@ async function delAccount(){
   catch(e){m.busy=false;m.err=e.msg||'Não foi possível excluir agora. Tente de novo.';render();return}
   try{const reg=await nReg();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
   Object.keys(localStorage).filter(k=>k.startsWith('diario-')).forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
-  Object.assign(S,{envs:[],plants:[],reminders:[],tasks:[],diary:[],soils:[],notifs:[],mode:'',byMode:{}});P=[];SESSION=null;modal=null;view='home';
+  Object.assign(S,{envs:[],plants:[],reminders:[],tasks:[],diary:[],soils:[],notifs:[],recipes:[],mode:'',byMode:{}});P=[];SESSION=null;modal=null;view='home';
   AU={tab:'up',msg:'Sua conta foi excluída e os seus dados foram apagados.',kind:'ok',busy:false};render();
 }
 async function signOut(){
@@ -2324,8 +2350,8 @@ function render(){
   document.getElementById('tabs').style.display='';app.className='';
   if(!S.mode&&!modal){document.getElementById('tabs').style.display='none';app.className='am';app.innerHTML=modeView();return}
   if(view==='fert'&&ORG())view='solo';
-  applyTheme();autoSoils();if(SESSION&&ADMST.id!==SESSION.user.id){ADMST={id:SESSION.user.id,ok:false,done:false};setTimeout(admCheck,0)}if(!SESSION&&ADMST.id){ADMST={id:null,ok:false,done:true}}if(view==='admin'&&ADMST.done&&!isAdm())view='home';if(view==='rem')view='notif';if(!ORG()&&(view==='solo'||view.startsWith('s:')))view='list';const root=['home','gal','notif','fert','biblioteca'].includes(view)?view:'list',unread=unreadN();
-  document.getElementById('tabs').innerHTML=[['home','Início','home'],['list','Jardim','leaf'],...(ORG()?[]:[['fert','Fertilizantes','flask']]),['gal','Galeria','gallery'],['biblioteca','Biblioteca','book']].map(([k,n,ic])=>`<button data-go="${k}"${k===root?' aria-current="page"':''}>${ui(ic,'')}<span>${n}</span></button>`).join('')+`${isAdm()?`<button class="themebtn" data-openadm="1"${view==='admin'?' aria-current="page"':''} aria-label="Painel do administrador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></button>`:''}<button class="themebtn" data-modal="conta" aria-label="Conta"><span class="nacc">${SESSION?esc(SESSION.user.email[0].toUpperCase()):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}</span></button>`;
+  applyTheme();autoSoils();if(SESSION&&ADMST.id!==SESSION.user.id){ADMST={id:SESSION.user.id,ok:false,done:false};setTimeout(admCheck,0)}if(!SESSION&&ADMST.id){ADMST={id:null,ok:false,done:true}}if(view==='admin'&&ADMST.done&&!isAdm())view='home';if(view==='rem')view='notif';if(!ORG()&&(view==='solo'||view.startsWith('s:')))view='list';const root=['home','gal','notif','biblioteca'].includes(view)?view:'list',unread=unreadN();
+  document.getElementById('tabs').innerHTML=[['home','Início','home'],['list','Jardim','leaf'],['gal','Galeria','gallery'],['biblioteca','Biblioteca','book']].map(([k,n,ic])=>`<button data-go="${k}"${k===root?' aria-current="page"':''}>${ui(ic,'')}<span>${n}</span></button>`).join('')+`${isAdm()?`<button class="themebtn" data-openadm="1"${view==='admin'?' aria-current="page"':''} aria-label="Painel do administrador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:24px;height:24px"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></button>`:''}<button class="themebtn" data-modal="conta" aria-label="Conta"><span class="nacc">${SESSION?esc(SESSION.user.email[0].toUpperCase()):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}</span></button>`;
   app.innerHTML=(view==='admin'&&isAdm()?adminView():view==='home'?homeView():view==='env'?envList():view.startsWith('e:')?envDetail(env(view.slice(2))):view==='list'?listView():view==='solo'?soloList():view.startsWith('s:')?soloDetail(soil(view.slice(2))):view==='fert'?fertView():view==='notif'?notifView():view==='biblioteca'?bibView():view==='gal'?galView():plantView(plant(view)))+'<div class="cpr'+(view==='home'?' hm':'')+'">© 2026 Brotar. Todos os direitos reservados.</div>';
   {const fb=app.querySelector(':scope > .fab');if(fb&&view!=='home'&&!app.querySelector(':scope > .fabsp'))app.insertAdjacentHTML('beforeend','<div class="fabsp" style="height:96px"></div>')}
   const o=document.getElementById('modal');if(o)o.remove();
@@ -2367,6 +2393,10 @@ function commit(){
   }
   if(m.k==='log'){const p=plant(m.id);p.logs.push({id:uid(),type:val('f-type'),date:val('f-date')||today(),vol:val('f-vol'),ph:val('f-ph'),note:val('f-note').trim()});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
   if(m.k==='stage'){const p=plant(m.id),dt=val('f-sdate')||today();p.stage=val('f-stage');if(p.stage==='Floração')p.fw=+val('f-fw')||p.fw||9;p.stageDate=dt;p.ssince=anch(dt);p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+p.stage});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
+  if(m.k==='rcp'){const name=val('f-rname').trim(),vol=parseFloat(String(val('f-rvol')).replace(',','.'));if(!name){document.getElementById('f-rname').focus();return}if(!(vol>0)){document.getElementById('f-rvol').focus();return}
+    S.recipes=S.recipes||[];const o={name,vol,days:Math.max(1,Math.min(60,parseInt(val('f-rdays'))||7)),date:val('f-rdate')||today(),ec:val('f-rec').trim(),ph:val('f-rph').trim(),items:val('f-ritems').trim(),note:val('f-rnote').trim()};
+    if(m.id){const x=S.recipes.find(q=>q.id===m.id);if(x){const used=Math.max(0,(+x.vol||0)-(+x.left||0));Object.assign(x,o,{left:Math.max(0,vol-used)})}}else S.recipes.unshift({id:uid(),...o,left:vol});FT='rec';try{localStorage.setItem('diario-ft','rec')}catch(_){}}
+  if(m.k==='rcuse'){const x=(S.recipes||[]).find(q=>q.id===m.id),u=parseFloat(String(val('f-ruse')).replace(',','.'));if(!x||!(u>0)){document.getElementById('f-ruse').focus();return}x.left=Math.max(0,+x.left-u);toast(x.left>0?'Restam '+n2(x.left,1)+' L.':'Receita usada por completo.')}
   if(m.k==='fw'){const p=plant(m.id);p.fw=+val('f-fw')||9;toast('Floração de '+p.fw+' semanas.')}
   if(m.k==='task'){addTask();H.sel=val('f-tdate')||today()}
   if(m.k==='taskOld'){const dsc=val('f-tdesc').trim(),title=val('f-ttype')+(dsc?' · '+dsc:''),date=val('f-tdate')||today(),ev=parseInt(val('f-trep'))||0,pid=val('f-plant');if(ev>0)S.reminders.push({id:uid(),plantId:pid,task:title,every:ev,last:addDays(date,-ev)});else S.tasks.push({id:uid(),title,date,plantId:pid,done:false});H.sel=date}
@@ -2551,7 +2581,9 @@ document.addEventListener('click',e=>{
     if(m.act==='env'){S.envs=S.envs.filter(x=>x.id!==m.id);S.plants.forEach(p=>{if(p.env===m.id)p.env=''});[...S.reminders,...S.tasks].forEach(x=>{if(x.envIds)x.envIds=x.envIds.filter(i=>i!==m.id)});S.diary.forEach(n=>{if(n.envId===m.id)n.envId=''});view='env';save()}
     if(m.act==='dlog'){const pp=plant(view);if(pp)pp.logs=pp.logs.filter(l=>l.id!==m.id);save()}
     if(m.act==='dnote'){S.diary=S.diary.filter(q=>q.id!==m.id);save()}
+    if(m.act==='rcp'){S.recipes=(S.recipes||[]).filter(x=>x.id!==m.id);save()}
     if(m.act==='soil'){S.soils=S.soils.filter(x=>x.id!==m.id);view='solo';save()}}
+  else if(d.rcdel){const x=(S.recipes||[]).find(q=>q.id===d.rcdel);modal={k:'confirm',act:'rcp',id:d.rcdel,title:'Excluir receita',msg:'A receita '+(x?x.name:'')+' será removida.'}}
   else if(d.delenv){modal={k:'confirm',act:'env',id:d.delenv,title:'Excluir ambiente',msg:'As plantas deste ambiente continuam no app, mas ficam sem ambiente.'}}
   else if(d.delphoto){P=P.filter(x=>x.id!==d.delphoto);saveP();modal=null}
   else if(d.done){const r=S.reminders.find(x=>x.id===d.done);r.last=today();doneLog(r,r.task.split(' · ')[0],'Feito pelo lembrete');save()}
