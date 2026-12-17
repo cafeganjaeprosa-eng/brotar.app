@@ -1626,14 +1626,12 @@ function recView(){
 }
 function fertViewMin(){
   const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
-  if(!isS&&FT!=='rec'&&FT!=='info'&&FT!=='dimmy'&&FT!=='mano'&&FT!=='easy')FT='info';
+  if(!isS&&FT!=='rec'&&FT!=='info'&&FT!=='dimmy')FT='info';
   if(isS)FS=FT;
-  const tabs=[['rec','Minhas receitas'],['info','Informativo'],['dimmy','Dimmy'],['mano','Mano Grow'],['easy','Easy Coco'],['sais','Sais']];
+  const tabs=[['rec','Minhas receitas'],['info','Informativo'],['dimmy','Dimmy'],['sais','Sais']];
   let body;
   if(FT==='rec')body=recView();
   else if(FT==='dimmy')body=dimmyBody();
-  else if(FT==='mano')body=manoBody();
-  else if(FT==='easy')body=easyBody();
   else if(FT==='info'){
     body=`<div class="fbox"><h3>Informações de plantio</h3><div class="meta">Parâmetros recomendados para cada fase.</div><div class="icards">${INFO.map(r=>`<div class="icard"><b class="ih">${r[0]}</b><div class="ig"><div class="c3"><small>EC</small><b>${r[1]}</b></div><div class="c3"><small>pH</small><b>5,5–6,2</b></div><div class="c3"><small>Temp. (°C)</small><b>${r[5]}</b></div><div class="c3"><small>UR (%)</small><b>${r[6]}</b></div><div class="c4"><small>PPFD</small><b>${r[2]}</b></div><div class="c4"><small>Dist. do LED</small><b>${r[3]}</b></div><div class="c4"><small>Fotoperíodo</small><b>${r[4]}</b></div></div></div>`).join('')}</div></div>
     <div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px"><li>Iniciar a rega após o quinto dia de vida da planta.</li><li>Iniciar a fertilização após o nascimento do 2º par de folhas, com EC 0,5.</li><li>Subir o EC quando a planta apresentar um verde mais claro.</li></ul></div>`;
@@ -2040,7 +2038,7 @@ const TSTEPS=()=>[
  {sel:'#tabs [data-go="home"]',v:'home',t:'Início',d:'Calendário, fase da lua, clima e as tarefas do dia. Use o botão Nova tarefa para programar regas, adubações e lembretes.'},
  {sel:'.cult',v:'home',t:'Tipo de cultivo',d:'Escolha entre Mineral e Orgânico. Cada tipo tem as suas próprias plantas, ambientes e fertilizantes, e você pode trocar quando quiser.'},
  {sel:'#tabs [data-go="list"]',v:'list',t:'Jardim',d:'Cadastre seus ambientes (tenda, estufa, outdoor) e as plantas. Acompanhe o estágio e registre rega, fotos e anotações.'},
- ...(ORG()?[{sel:'.gtabs',v:'solo',t:'Solo orgânico',d:'Em Jardim, na aba Solo, ficam os seus solos e as receitas: Matinho Cheiroso, revitalização e preparos orgânicos.'}]:[{sel:'.gtabs',v:'fert',t:'Fertilizantes',d:'Em Jardim, na aba Fertilizantes, ficam as tabelas por fase (Dimmy, Mano Grow, Easy Coco e Sais), as calculadoras e as suas receitas preparadas.'}]),
+ ...(ORG()?[{sel:'.gtabs',v:'solo',t:'Solo orgânico',d:'Em Jardim, na aba Solo, ficam os seus solos e as receitas: Matinho Cheiroso, revitalização e preparos orgânicos.'}]:[{sel:'.gtabs',v:'fert',t:'Fertilizantes',d:'Em Jardim, na aba Fertilizantes, ficam as tabelas por fase (Dimmy e Sais), as calculadoras e as suas receitas preparadas.'}]),
  {sel:'#tabs [data-go="gal"]',v:'gal',t:'Galeria',d:'Todas as fotos das suas plantas em um só lugar, para ver a evolução.'},
  {sel:'#tabs [data-go="biblioteca"]',v:'biblioteca',t:'Biblioteca',d:'Vídeos, PDFs, imagens e links reunidos por categoria, sempre com o crédito de quem criou. Toque em um item para abrir.'},
  {sel:'.hbell',v:'home',t:'Notificações',d:'Avisos de tarefas, de solo pronto e novidades do app.'},
