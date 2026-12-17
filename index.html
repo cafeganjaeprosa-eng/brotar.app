@@ -2405,17 +2405,16 @@ function contaModal(){
   <div class="csync"><div class="meta" style="margin-bottom:6px">${st}</div><div class="meta">Plantas, ambientes, solos, tarefas e registros ficam salvos na nuvem. As fotos continuam só neste aparelho.</div></div>
   <div class="cbtns"><button data-syncnow="1">Sincronizar agora</button><button class="danger" data-sair="1">Sair da conta</button></div></div>`;
   const un=nick()?'@'+nick():'Seu perfil';
-  return `<div class="cph"><button class="cbk" data-close="1" aria-label="Voltar">←</button><h2 class="pcen">${esc(un)}</h2><button class="pgear${PTAB==='conta'?' on':''}" data-ctab="${PTAB==='conta'?'cult':'conta'}" aria-label="Configurações da conta">${gear}</button></div>
+  return `<div class="cph"><button class="cbk" data-close="1" aria-label="Voltar">←</button><h2 class="pcen">${esc(un)}</h2><span class="pgear" aria-hidden="true"></span></div>
   <div class="phd"><span class="pav" aria-hidden="true">${pib}</span><h3 class="pnm">${esc(un)}</h3>${S.bio?`<p class="pbio">${esc(S.bio)}</p>`:`<p class="pbio mut">Conte um pouco sobre o seu cultivo.</p>`}${S.loc?`<div class="ploc">${pin}<span>${esc(S.loc)}</span></div>`:''}</div>
   <div class="pst"><div><b>${pl.length}</b><span>Plantas</span></div><div><b>${(S.envs||[]).length}</b><span>Ambientes</span></div><div><b>${(S.diary||[]).length}</b><span>Registros</span></div></div>
   <div class="pbt"><button data-uedit="1">${edI}<span>Editar perfil</span></button><button data-pshare="1">${shI}<span>Compartilhar perfil</span></button></div>
-  <div class="ptabs"><button class="${PTAB==='cult'?'on':''}" data-ctab="cult">Cultivos</button><button class="${PTAB==='conta'?'on':''}" data-ctab="conta">Conta</button></div>
-  ${PTAB==='cult'?tabCult:`${acc}<div class="ccard" style="padding:4px 16px">${nt}<button class="crow" data-tour="1">${ic.tour}<span>Tour pelo app</span>${ch}</button>${canInstall()?`<button class="crow" data-install="1">${ic.phone}<span>Instalar o app no celular</span>${ch}</button>`:''}</div>
+  ${acc}<div class="ccard" style="padding:4px 16px">${nt}<button class="crow" data-tour="1">${ic.tour}<span>Tour pelo app</span>${ch}</button>${canInstall()?`<button class="crow" data-install="1">${ic.phone}<span>Instalar o app no celular</span>${ch}</button>`:''}</div>
   <button class="cdoe" data-modal="doar"><span style="font-size:22px">💚</span><span>Doe e ajude o projeto</span><span class="ch">›</span></button>
   <div class="ccard" style="padding:4px 16px"><button class="crow" data-modal="legalT">${ic.doc}<span>Termos de Uso</span>${ch}</button><button class="crow" data-modal="legalP">${ic.shield}<span>Política de Privacidade</span>${ch}</button></div>
   <div class="cpr" style="margin:18px 0 14px;text-align:center">© 2026 Brotar. Todos os direitos reservados.</div>
   ${isAdm()?`<div class="row" style="margin-top:4px"><button data-openadm="1" style="display:flex;gap:8px;align-items:center">${ic.shield.replace('<svg','<svg style="width:22px;height:22px"')}<span>Painel do administrador</span></button></div>`:''}
-  <div class="row" style="margin-top:10px"><button class="ghost" style="color:var(--warn);border:1px solid var(--line);display:flex;gap:8px;align-items:center" data-delacc="1">${ic.trash.replace('<svg','<svg style="width:22px;height:22px"')}<span>Excluir minha conta</span></button></div>`}`;
+  <div class="row" style="margin-top:10px"><button class="ghost" style="color:var(--warn);border:1px solid var(--line);display:flex;gap:8px;align-items:center" data-delacc="1">${ic.trash.replace('<svg','<svg style="width:22px;height:22px"')}<span>Excluir minha conta</span></button></div>`;
 }
 function render(){
   if(reconcile())save();
