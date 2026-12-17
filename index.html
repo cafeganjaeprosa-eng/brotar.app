@@ -1726,7 +1726,7 @@ function fertViewMin(){
     <div class="fbox"><h3>Quanto pesar</h3><div id="fout">${fertOut(r.k)}</div></div>
     ${r.notes.length?`<div class="fbox"><h3>Observações</h3><ul style="margin:6px 0 0;padding-left:20px">${r.notes.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}`}
   }
-  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}<button class="fab" data-modal="rcp">+ Cadastrar preparo</button><div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${FT===k?eIc('sprout','currentColor'):''}${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
+  return `<header class="top" style="align-items:center"><h1>Jardim</h1></header>${gsub('fert')}${FT==='rec'?'<button class="fab" data-modal="rcp">+ Cadastrar preparo</button>':''}<div class="ftabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" class="${(k==='sais'?isS:FT===k)?'on':''}" data-ftab="${k}">${n}</button>`).join('')}</div>${isS?`<div class="ftabs fsub" role="tablist">${subs.map(([k,n])=>`<button role="tab" class="${FT===k?'on':''}" data-ftab="${k}">${FT===k?eIc('sprout','currentColor'):''}${n}</button>`).join('')}</div>`:''}${body}<div style="height:20px"></div>`;
 }
 
 /* ===== Biblioteca (base de conhecimento) ===== */
