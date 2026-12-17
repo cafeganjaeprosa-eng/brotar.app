@@ -1699,7 +1699,7 @@ function fertViewMin(){
   const subs=FERT.map(r=>[r.k,r.n.replace('Floração · semanas ','Floração ').replace(' a ','–').replace('Finalização da floração','Finalização')]),isS=subs.some(x=>x[0]===FT);
   if(!isS&&FT!=='rec'&&FT!=='info')FT='info';
   if(isS)FS=FT;
-  const tabs=[['rec','Meus preparos'],['info','Informativo'],['sais','Sais']];
+  const tabs=[['rec','Meus preparos'],['info','Informativo'],['sais','Receita com Sais']];
   let body;
   if(FT==='rec')body=recView();
   else if(FT==='info'){
