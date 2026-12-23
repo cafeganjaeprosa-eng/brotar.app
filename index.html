@@ -6,11 +6,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brotar</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0A1D15">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -923,12 +918,14 @@ const stamp=p=>{p.since=anch(p.start);p.ssince=anch(p.stageDate||p.start)};
 const fmt=s=>{const[,m,d]=s.split('-');return d+'/'+m};
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const plant=id=>S.plants.find(p=>p.id===id)||foreignPl().find(p=>p.id===id);
-const envVis=e=>!e.modes||e.modes==='ambos'||e.modes===(S.mode==='organico'?'organico':'mineral');
-const envsV=()=>S.envs.filter(envVis);
-const foreignPl=()=>{const o=(S.byMode||{})[S.mode==='organico'?'mineral':'organico'];if(!o||!Array.isArray(o.plants))return[];const ids=new Set(S.envs.filter(e=>e.modes==='ambos').map(e=>e.id));return o.plants.filter(p=>p&&p.env&&ids.has(p.env))};
+const OTHM=()=>S.mode==='organico'?'mineral':'organico';
+const foreignPl=()=>{const o=(S.byMode||{})[OTHM()];if(!o||!Array.isArray(o.plants))return[];return o.plants.filter(p=>p&&p.pm==='ambos')};
 const allPl=()=>S.plants.concat(foreignPl());
 const isFor=p=>!S.plants.includes(p);
-const forTxt=p=>isFor(p)?'Cultivo '+(S.mode==='organico'?'mineral':'orgânico'):'';
+const forTxt=p=>isFor(p)?'Cultivo '+(OTHM()==='organico'?'orgânico':'mineral'):'';
+const PMS=[['mineral','Mineral'],['organico','Orgânico'],['ambos','Organomineral']];
+const pmBtns=cur=>`<input type="hidden" id="f-pm" value="${cur}"><div class="seg" style="grid-template-columns:1fr 1fr 1.5fr;font-size:13px">${PMS.map(([k,n])=>`<button type="button" class="${cur===k?'on':''}" data-pm="${k}" style="padding:10px 4px;font-size:13px">${n}</button>`).join('')}</div><div class="meta" style="margin:2px 0 8px">Mineral aparece só no cultivo mineral, Orgânico só no orgânico e Organomineral nos dois.</div>`;
+function setPm(p,pm){const fr=isFor(p),loc=fr?OTHM():S.mode,tg=pm==='ambos'?loc:pm;p.pm=pm;if(tg===loc)return;const src=fr?S.byMode[loc].plants:S.plants;const i=src.indexOf(p);if(i<0)return;src.splice(i,1);S.byMode=S.byMode||{};const o=S.byMode[tg]=S.byMode[tg]||{};MSETS.forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(tg===S.mode)S.plants.unshift(p);else o.plants.unshift(p)}
 const env=id=>S.envs.find(e=>e.id===id);
 function ssdSync(){const o=document.getElementById('f-origin'),st=document.getElementById('f-stage'),sd=document.getElementById('f-sdate'),s0=document.getElementById('f-start'),h=document.getElementById('ssd-hint'),g=document.getElementById('g-ssd');if(!o||!st||!sd||!s0)return;
   const first=o.value==='clone'?'Clone':'Germinação',isF=!st.value||st.value===first,t=today(),a=s0.value||t;
@@ -1008,7 +1005,7 @@ function taskForm(){
   const grp=(arr,cls,empty)=>arr.length?arr.map(x=>`<div class="check"><input class="${cls}" id="${cls}-${x.id}" type="checkbox" value="${x.id}"><label for="${cls}-${x.id}" style="margin:0">${esc(x.name)}</label></div>`).join(''):`<div class="meta">${empty}</div>`;
   return `<h2 style="margin-top:0">Nova tarefa</h2><label>Tarefa</label><input type="hidden" id="f-ttype" value="Água"><button class="pickbtn" id="tbtn" data-tpick="1">${tbtn('Água')}</button><div class="picklist" id="tlist" hidden>${TK.map(k=>`<button class="pickitem" data-tsel="${k}">${tico(k,'sico')}<span>${k}</span></button>`).join('')}</div>
   <label>Aplicar em</label><input type="hidden" id="f-mode" value="p"><div class="seg"><button class="on" id="mp" data-tmode="p">Plantas</button><button id="me" data-tmode="e">Ambientes</button></div>
-  <div id="gp">${grp(S.plants,'tp','Nenhuma planta cadastrada. A tarefa fica sem planta.')}</div><div id="ge" hidden>${grp(envsV(),'te','Nenhum ambiente cadastrado.')}</div>
+  <div id="gp">${grp(S.plants,'tp','Nenhuma planta cadastrada. A tarefa fica sem planta.')}</div><div id="ge" hidden>${grp(S.envs,'te','Nenhum ambiente cadastrado.')}</div>
   <div class="two"><div><label>Data</label><input id="f-tdate" type="date" value="${H.sel}"></div><div><label>Repetir a cada (dias)</label><input id="f-trep" type="number" min="0" value="0" inputmode="numeric"></div></div><div class="meta">Use 0 para uma tarefa única.</div><label>Descrição</label><input id="f-tdesc" placeholder="Opcional">`;
 }
 function addTask(){
@@ -1175,7 +1172,7 @@ function strip(p){
 }
 
 function envList(){
-  const items=envsV().map(e=>{const n=allPl().filter(p=>p.env===e.id&&!p.status).length,out=e.type==='out';
+  const items=S.envs.map(e=>{const n=allPl().filter(p=>p.env===e.id&&!p.status).length,out=e.type==='out';
     const tags=out?[e.hours?e.hours+' h de luz':'',e.sun?e.sun+' h de sol direto':'',e.supp?'Luz complementar':''].filter(Boolean):[lightChip(e),e.vent&&e.vent!=='Nenhuma'?(e.ventQty||1)+'× '+esc(e.vent):'',e.exh&&e.exh!=='Nenhuma'?esc(e.exh)+(e.flow?' · '+esc(e.flow)+' m³/h':''):''].filter(Boolean);
     return `<button class="ecard" data-open="e:${e.id}"><div style="display:flex;gap:12px;align-items:center"><span class="tic" style="flex-basis:46px;width:46px;height:46px">${eico(out,'')}</span><div style="flex:1;min-width:0"><h3>${esc(e.name)}</h3><div class="meta">${out?'Outdoor':'Indoor · '+esc(e.size)+' cm'}</div></div><div style="text-align:center"><b style="font:700 22px 'Bricolage Grotesque',sans-serif">${n}</b><div class="meta" style="font-size:12px">planta${n===1?'':'s'}</div></div></div>${tags.length?`<div class="etags">${tags.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</button>`}).join('');
   return `<header class="top" style="align-items:center"><h1>Jardim</h1><button class="hadd" data-modal="env">+ Novo ambiente</button></header>${gsub('env')}
@@ -1253,8 +1250,8 @@ const stPicker=(id,cur)=>`<input type="hidden" id="${id}" value="${esc(cur)}"><d
 function listView(){
   const nst=S.plants.filter(p=>p.status).length;if(!nst)F.arch=false;
   const ps=allPl().filter(p=>(F.arch?!!p.status:!p.status)&&(!F.stage||p.stage===F.stage)&&(!F.env||(F.env==='none'?!p.env:p.env===F.env)));
-  const sec=ps.filter(isFin),gs=[...envsV().map(e=>[e.id,e.name]),['','Sem ambiente']].map(([id,n])=>[id,n,ps.filter(p=>!isFin(p)&&(p.env||'')===id)]).filter(g=>g[2].length).concat(sec.length?[['__sec','Secagem',sec]]:[]);
-  const filt=`<div class="jfilters"><label class="jchip sel">${J_LAY}<select data-f="stage" aria-label="Filtrar por estágio"><option value="">Todos os estágios</option>${STG_ALL.map(s=>`<option${s===F.stage?' selected':''}>${s}</option>`).join('')}</select></label><label class="jchip sel">${J_HOME}<select data-f="env" aria-label="Filtrar por ambiente"><option value="">Todos os ambientes</option><option value="none"${F.env==='none'?' selected':''}>Sem ambiente</option>${envsV().map(e=>`<option value="${e.id}"${e.id===F.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select></label><span class="jchip cnt">${J_SLD}${ps.length} planta${ps.length===1?'':'s'}</span></div>`;
+  const sec=ps.filter(isFin),gs=[...S.envs.map(e=>[e.id,e.name]),['','Sem ambiente']].map(([id,n])=>[id,n,ps.filter(p=>!isFin(p)&&(p.env||'')===id)]).filter(g=>g[2].length).concat(sec.length?[['__sec','Secagem',sec]]:[]);
+  const filt=`<div class="jfilters"><label class="jchip sel">${J_LAY}<select data-f="stage" aria-label="Filtrar por estágio"><option value="">Todos os estágios</option>${STG_ALL.map(s=>`<option${s===F.stage?' selected':''}>${s}</option>`).join('')}</select></label><label class="jchip sel">${J_HOME}<select data-f="env" aria-label="Filtrar por ambiente"><option value="">Todos os ambientes</option><option value="none"${F.env==='none'?' selected':''}>Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}"${e.id===F.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select></label><span class="jchip cnt">${J_SLD}${ps.length} planta${ps.length===1?'':'s'}</span></div>`;
   const body=gs.map(([id,n,a])=>{const k=id||'none',fl=a.filter(p=>p.stage==='Floração'),rs=a.filter(p=>p.stage!=='Floração');return `<button class="grp" data-col="${k}" aria-expanded="${!COL[k]}">${esc(n)}<span class="n">${a.length}</span>${CHEV}</button>${COL[k]?'':fl.map(floraCard).join('')+(rs.length?`<div class="jhs${rs.length===1?' one':''}">${rs.map(plantRow).join('')}</div>`:'')}`}).join('');
   const sy=SESSION?`<button class="jsync" data-syncnow="1" aria-label="Sincronizar agora">${jI('<path d="M20 11a8 8 0 0 0-14.5-4M4 13a8 8 0 0 0 14.5 4"/><path d="M5.5 3v4h4M18.5 21v-4h-4"/>')}<i></i></button>`:'';
   return `<header class="top" style="align-items:center"><div style="display:flex;align-items:center;gap:12px"><h1>Jardim</h1>${sy}</div><button class="hadd" data-modal="plant">+ Nova planta</button></header>${gsub('list')}${S.plants.length?filt+`<div class="meta">${ps.length} planta(s)</div>`+(ps.length?body:'<div class="empty">Nenhuma planta com esses filtros.</div>'):'<div class="empty">Nenhuma planta ainda. Toque em Nova planta para começar o diário.</div>'}${nst?`<div class="row" style="margin-top:16px"><button class="ghost small" data-farch="1">${F.arch?'Voltar para as plantas ativas':'Ver arquivadas e mortas ('+nst+')'}</button></div>`:''}`;
@@ -1853,7 +1850,7 @@ function modalView(){
   const plantOpts=(cur)=>`<option value="">Sem planta</option>`+S.plants.map(p=>`<option value="${p.id}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join('');
   if(m.k==='env'){const custom=v.custom,out=v.type==='out';
     b=`<h2 style="margin-top:0">${m.id?'Editar ambiente':'Novo ambiente'}</h2>
-    <label>Nome</label><input id="f-name" value="${esc(v.name||'')}" placeholder="Ex.: Tenda principal"><label>Tipo de ambiente</label><input type="hidden" id="f-etype" value="${out?'out':'in'}"><div class="seg"><button class="${out?'':'on'}" data-etype="in">${eico(false,'')}Indoor</button><button class="${out?'on':''}" data-etype="out">${eico(true,'')}Outdoor</button></div><label>Aparecer em</label><input type="hidden" id="f-emodes" value="${esc(v.modes||'ambos')}"><div class="seg" style="grid-template-columns:repeat(3,1fr)">${[['mineral','Mineral'],['organico','Orgânico'],['ambos','Ambos']].map(([k,n])=>`<button type="button" class="${(v.modes||'ambos')===k?'on':''}" data-emodes="${k}">${n}</button>`).join('')}</div><div class="meta" style="margin-bottom:6px">Escolha em qual cultivo este ambiente e as plantas dele aparecem. Em Ambos, as plantas do cultivo mineral e do orgânico aparecem juntas.</div><div id="eout"${out?'':' hidden'}><label>Horas de luz por dia</label><input id="f-hours" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(v.hours||'')}" placeholder="Ex.: 14"><label>Sol direto na planta (horas por dia)</label><input id="f-sun" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(v.sun||'')}" placeholder="Ex.: 6"><div class="check"><input id="f-supp" type="checkbox"${v.supp?' checked':''}><label for="f-supp" style="margin:0">Tem luz complementar</label></div></div><div id="ein"${out?' hidden':''}>
+    <label>Nome</label><input id="f-name" value="${esc(v.name||'')}" placeholder="Ex.: Tenda principal"><label>Tipo de ambiente</label><input type="hidden" id="f-etype" value="${out?'out':'in'}"><div class="seg"><button class="${out?'':'on'}" data-etype="in">${eico(false,'')}Indoor</button><button class="${out?'on':''}" data-etype="out">${eico(true,'')}Outdoor</button></div><div id="eout"${out?'':' hidden'}><label>Horas de luz por dia</label><input id="f-hours" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(v.hours||'')}" placeholder="Ex.: 14"><label>Sol direto na planta (horas por dia)</label><input id="f-sun" type="number" min="0" max="24" step="0.5" inputmode="decimal" value="${esc(v.sun||'')}" placeholder="Ex.: 6"><div class="check"><input id="f-supp" type="checkbox"${v.supp?' checked':''}><label for="f-supp" style="margin:0">Tem luz complementar</label></div></div><div id="ein"${out?' hidden':''}>
     <label>Tamanho do espaço (cm)</label><select id="f-size">${opts(SIZES,custom?'':v.size)}<option value="custom"${custom?' selected':''}>Personalizado</option></select>
     <div class="three" id="custom" style="display:${custom?'grid':'none'}"><div><label>Largura</label><input id="f-w" type="number" min="1" inputmode="numeric" value="${custom?esc(v.size.split('×')[0]):''}"></div><div><label>Profund.</label><input id="f-d" type="number" min="1" inputmode="numeric" value="${custom?esc(v.size.split('×')[1]):''}"></div><div><label>Altura</label><input id="f-h" type="number" min="1" inputmode="numeric" value="${custom?esc(v.size.split('×')[2]):''}"></div></div>
     <div id="erec">${envRec(custom?v.size:(v.size||SIZES[0]),true)}</div>
@@ -1864,7 +1861,8 @@ function modalView(){
   if(m.k==='plant')b=`<h2 style="margin-top:0">Nova planta</h2>
     <label>Nome</label><input id="f-name" placeholder="Ex.: Tomate da varanda">
     <label>Variedade</label><input id="f-strain" placeholder="Opcional">
-    <label>Ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${envsV().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
+    <label>Ambiente</label><select id="f-env"><option value="">Sem ambiente</option>${S.envs.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
+    <label>Tipo de cultivo</label>${pmBtns(ORG()?'organico':'mineral')}
     <label>Como a planta começou?</label><input type="hidden" id="f-origin" value="semente"><div class="seg" id="pori"><button type="button" class="on" data-pori="semente">🌱 Germinação</button><button type="button" data-pori="clone">🌿 Clone</button></div>
     <label id="lb-start" for="f-start">Data da germinação</label><input id="f-start" type="date" value="${today()}">
     <label for="f-stage">Estágio atual</label><select id="f-stage">${opts(oriStages('semente'))}</select>
@@ -1880,10 +1878,11 @@ function modalView(){
   if(m.k==='pedit'){const p=plant(m.id),ep=[['','Sem ambiente'],...S.envs.map(e=>[e.id,e.name])];b=`<h2 style="margin-top:0">Editar planta</h2>
     <div class="fsec"><div class="fst">Informações</div><label>Nome</label><input id="f-name" value="${esc(p.name)}"><label>Variedade</label><input id="f-strain" value="${esc(p.strain||'')}" placeholder="Opcional"><label>Data de início</label><input id="f-start" type="date" value="${esc(p.start)}"></div>
     <div class="fsec"><div class="fst">Ambiente</div><input type="hidden" id="f-env" value="${esc(p.env||'')}"><div class="ecp">${ep.map(([id,n])=>`<button type="button" class="${(p.env||'')===id?'on':''}" data-pk="f-env|${id}">${esc(n)}</button>`).join('')}</div></div>
+    <div class="fsec"><div class="fst">Tipo de cultivo</div>${pmBtns(p.pm||(isFor(p)?OTHM():S.mode))}</div>
     <div class="fsec"><div class="fst">Estágio</div>${stPicker('f-pstage',p.stage)}<label>Data do estágio</label><input id="f-sdate" type="date" value="${esc(p.stageDate||p.start)}"></div>`;}
   if(m.k==='envp')b=`<h2 style="margin-top:0">Plantas do ambiente</h2><div class="meta">Marque as plantas que estão em ${esc(env(m.id).name)}.</div>${S.plants.length?S.plants.map(p=>{const o=env(p.env);return `<div class="check"><input class="pchk" id="c-${p.id}" type="checkbox" value="${p.id}"${p.env===m.id?' checked':''}><label for="c-${p.id}" style="margin:0">${esc(p.name)}${o&&o.id!==m.id?' <span class="meta">· em '+esc(o.name)+'</span>':''}</label></div>`}).join(''):'<div class="empty">Nenhuma planta cadastrada ainda.</div>'}`;
   if(m.k==='task')b=taskForm();if(false)b=`<h2 style="margin-top:0">Nova tarefa</h2><div class="two"><div><label>Tarefa</label><select id="f-ttype">${opts(TYPES.slice(0,4).concat('Outra'))}</select></div><div><label>Data</label><input id="f-tdate" type="date" value="${H.sel}"></div></div><label>Descrição</label><input id="f-tdesc" placeholder="Opcional"><label>Planta</label><select id="f-plant">${plantOpts('')}</select><label>Repetir a cada (dias)</label><input id="f-trep" type="number" min="0" value="0" inputmode="numeric"><div class="meta">Use 0 para uma tarefa única.</div>`;
-  if(m.k==='note')b=`<h2 style="margin-top:0">Escrever no diário</h2><label>Data</label><input id="f-ndate" type="date" value="${H.sel}"><div class="two"><div><label>Planta</label><select id="f-plant">${plantOpts(m.id)}</select></div><div><label>Ambiente</label><select id="f-nenv"><option value="">Nenhum</option>${envsV().map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div></div><label>Anotação</label><textarea id="f-ntext" rows="5"></textarea>`;
+  if(m.k==='note')b=`<h2 style="margin-top:0">Escrever no diário</h2><label>Data</label><input id="f-ndate" type="date" value="${H.sel}"><div class="two"><div><label>Planta</label><select id="f-plant">${plantOpts(m.id)}</select></div><div><label>Ambiente</label><select id="f-nenv"><option value="">Nenhum</option>${S.envs.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div></div><label>Anotação</label><textarea id="f-ntext" rows="5"></textarea>`;
   if(m.k==='log')b=`<h2 style="margin-top:0">Novo registro</h2>
     <div class="two"><div><label>Tipo</label><select id="f-type">${opts(TYPES)}</select></div><div><label>Data</label><input id="f-date" type="date" value="${today()}"></div></div>
     <div class="two"><div><label>Volume (ml)</label><input id="f-vol" type="number" min="0" inputmode="decimal"></div><div><label>pH</label><input id="f-ph" type="number" step="0.1" min="0" max="14" inputmode="decimal"></div></div>
@@ -1948,7 +1947,7 @@ function modalView(){
 const SB='https://qiinpgccmmwyxwbvqswe.supabase.co',SBK='sb_publishable_a234iKYbcKPh3z519fY4vg_0IQTsq7n';
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let SESSION=null;try{SESSION=JSON.parse(LS.get('diario-sessao')||'null')}catch(e){}
-const SITE='https://cafeganjaeprosa-eng.github.io/brotar.app/';let RECTK=null;
+const SITE='https://leandrotpj.github.io/brotar/';let RECTK=null;
 let INST=null;
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const inFr=()=>{try{return window.self!==window.top}catch(e){return true}};
@@ -2483,7 +2482,6 @@ function commit(){
     const custom=val('f-size')==='custom';
     const size=custom?[val('f-w'),val('f-d'),val('f-h')].map(x=>x||'?').join('×'):val('f-size');
     const out=val('f-etype')==='out',d=out?{name,type:'out',hours:val('f-hours'),sun:val('f-sun'),supp:document.getElementById('f-supp').checked}:{name,type:'in',size,custom,lights:readLights(),vent:val('f-vent'),ventQty:parseInt(val('f-vq'))||1,exh:val('f-exh'),flow:val('f-flow'),carbon:document.getElementById('f-carbon').checked};
-    d.modes=val('f-emodes')||'ambos';
     if(m.id){const ev0=env(m.id),on=ev0.name;Object.assign(ev0,d);if(on!==d.name)S.plants.forEach(pp=>(pp.logs||[]).forEach(l=>{if(l.type==='Alterar ambiente'&&(l.eid===ev0.id||l.note==='Movida para '+on)){l.note='Movida para '+d.name;l.eid=ev0.id}}))}else{const ne={id:uid(),...d};S.envs.push(ne);save();modal=S.plants.length?{k:'envp',id:ne.id}:null;render();return}
   }
   if(m.k==='plant'){
@@ -2491,7 +2489,7 @@ function commit(){
     const start=val('f-start')||today();
     const ori=val('f-origin')==='clone'?'clone':'semente',first=ori==='clone'?'Clone':'Germinação',stg=val('f-stage')||first;let sd=start;if(stg!==first){sd=val('f-sdate')||today();if(sd<start)sd=start;if(sd>today())sd=start>today()?start:today()}
     const lg=[{id:uid(),type:'Estágio',date:start,vol:'',ph:'',note:'Mudou para '+first}];if(stg!==first)lg.push({id:uid(),type:'Estágio',date:sd,vol:'',ph:'',note:'Mudou para '+stg});lg.sort((a,b)=>b.date.localeCompare(a.date));
-    S.plants.unshift({id:uid(),name,strain:val('f-strain').trim(),origin:ori,env:val('f-env'),start,stage:stg,stageDate:sd,logs:lg});if(stg==='Floração')S.plants[0].fw=+val('f-fw')||9;if(stg==='Secagem'){DRYQ=S.plants[0].id;leaveEnv(S.plants[0])}stamp(S.plants[0]);
+    S.plants.unshift({id:uid(),name,strain:val('f-strain').trim(),origin:ori,env:val('f-env'),start,stage:stg,stageDate:sd,logs:lg});if(stg==='Floração')S.plants[0].fw=+val('f-fw')||9;if(stg==='Secagem'){DRYQ=S.plants[0].id;leaveEnv(S.plants[0])}stamp(S.plants[0]);setPm(S.plants[0],val('f-pm')||(ORG()?'organico':'mineral'));
   }
   if(m.k==='log'){const p=plant(m.id);p.logs.push({id:uid(),type:val('f-type'),date:val('f-date')||today(),vol:val('f-vol'),ph:val('f-ph'),note:val('f-note').trim()});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
   if(m.k==='stage'){const p=plant(m.id),dt=val('f-sdate')||today();p.stage=val('f-stage');if(p.stage==='Floração')p.fw=+val('f-fw')||p.fw||9;if(p.stage==='Secagem'){DRYQ=p.id;leaveEnv(p)}p.stageDate=dt;p.ssince=anch(dt);p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+p.stage});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}
@@ -2503,7 +2501,7 @@ function commit(){
   if(m.k==='task'){addTask();H.sel=val('f-tdate')||today()}
   if(m.k==='taskOld'){const dsc=val('f-tdesc').trim(),title=val('f-ttype')+(dsc?' · '+dsc:''),date=val('f-tdate')||today(),ev=parseInt(val('f-trep'))||0,pid=val('f-plant');if(ev>0)S.reminders.push({id:uid(),plantId:pid,task:title,every:ev,last:addDays(date,-ev)});else S.tasks.push({id:uid(),title,date,plantId:pid,done:false});H.sel=date}
   if(m.k==='note'){const text=val('f-ntext').trim();if(!text){document.getElementById('f-ntext').focus();return}const date=val('f-ndate')||today();S.diary.push({id:uid(),date,text,plantId:val('f-plant'),envId:val('f-nenv')});H.sel=date}
-  if(m.k==='pedit'){const p=plant(m.id),name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}p.name=name;p.strain=val('f-strain').trim();p.origin=val('f-origin')||'semente';const ne0=val('f-env');if(ne0!==p.env){p.env=ne0;p.logs.push({id:uid(),type:'Alterar ambiente',date:today(),vol:'',ph:'',note:'Movida para '+((env(ne0)||{}).name||'sem ambiente'),eid:ne0||''})}const oldStart=p.start,oldSd=p.stageDate||oldStart,wasFirst=(stInfo(p)||{}).first;p.start=val('f-start')||p.start;const ns=val('f-pstage');let nd=val('f-sdate')||today();if(wasFirst&&ns===p.stage){if(p.start!==oldStart)nd=p.start;else if(nd!==oldSd)p.start=nd}else if(p.start!==oldStart&&nd===oldSd&&oldSd===oldStart)nd=p.start;const sl=p.logs.filter(l=>l.type==='Estágio');if(p.start!==oldStart){const es=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];if(es&&es.date===oldStart)es.date=p.start}if(ns!==p.stage){p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+ns});p.stage=ns;if(ns==='Secagem'){DRYQ=p.id;leaveEnv(p)}}else if(nd!==oldSd){const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];if(cur)cur.date=nd;else p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+p.stage})}p.logs.sort((a,b)=>b.date.localeCompare(a.date));p.stageDate=nd;stamp(p)}
+  if(m.k==='pedit'){const p=plant(m.id),name=val('f-name').trim();if(!name){document.getElementById('f-name').focus();return}p.name=name;p.strain=val('f-strain').trim();p.origin=val('f-origin')||'semente';const ne0=val('f-env');if(ne0!==p.env){p.env=ne0;p.logs.push({id:uid(),type:'Alterar ambiente',date:today(),vol:'',ph:'',note:'Movida para '+((env(ne0)||{}).name||'sem ambiente'),eid:ne0||''})}const oldStart=p.start,oldSd=p.stageDate||oldStart,wasFirst=(stInfo(p)||{}).first;p.start=val('f-start')||p.start;const ns=val('f-pstage');let nd=val('f-sdate')||today();if(wasFirst&&ns===p.stage){if(p.start!==oldStart)nd=p.start;else if(nd!==oldSd)p.start=nd}else if(p.start!==oldStart&&nd===oldSd&&oldSd===oldStart)nd=p.start;const sl=p.logs.filter(l=>l.type==='Estágio');if(p.start!==oldStart){const es=sl.slice().sort((a,b)=>a.date.localeCompare(b.date))[0];if(es&&es.date===oldStart)es.date=p.start}if(ns!==p.stage){p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+ns});p.stage=ns;if(ns==='Secagem'){DRYQ=p.id;leaveEnv(p)}}else if(nd!==oldSd){const cur=sl.filter(l=>l.note==='Mudou para '+p.stage).sort((a,b)=>b.date.localeCompare(a.date))[0];if(cur)cur.date=nd;else p.logs.push({id:uid(),type:'Estágio',date:nd,vol:'',ph:'',note:'Mudou para '+p.stage})}p.logs.sort((a,b)=>b.date.localeCompare(a.date));p.stageDate=nd;stamp(p);setPm(p,val('f-pm')||p.pm||(isFor(p)?OTHM():S.mode))}
   if(m.k==='nstage'){const p=plant(m.id),ns=val('f-nst')||p.stage,dt=val('f-sdate')||today();if(ns!==p.stage){p.stage=ns;if(ns==='Floração')p.fw=+val('f-fw')||p.fw||9;if(ns==='Secagem'){DRYQ=p.id;leaveEnv(p)}p.stageDate=dt;p.ssince=anch(dt);p.logs.push({id:uid(),type:'Estágio',date:dt,vol:'',ph:'',note:'Mudou para '+ns});p.logs.sort((a,b)=>b.date.localeCompare(a.date));toast(p.name+' passou para '+ns+' em '+fmt(dt))}}
   if(m.k==='pmvenv'){const p=plant(m.id),e=val('f-env');if(e!==p.env){p.env=e;p.logs.push({id:uid(),type:'Alterar ambiente',date:val('f-date')||today(),vol:'',ph:'',note:'Movida para '+((env(e)||{}).name||'sem ambiente'),eid:e||''});p.logs.sort((a,b)=>b.date.localeCompare(a.date))}}
   if(m.k==='envp'){const on=[...document.querySelectorAll('.pchk:checked')].map(c=>c.value);S.plants.forEach(p=>{if(on.includes(p.id))p.env=m.id;else if(p.env===m.id)p.env=''})}
@@ -2648,7 +2646,7 @@ document.addEventListener('click',e=>{
   else if(d.sk){document.getElementById('f-sk').value=d.sk;soilVis();return}
   else if(d.delsoil){modal={k:'confirm',act:'soil',id:d.delsoil,title:'Excluir solo',msg:'Isso apaga o cadastro deste solo e o histórico de estágios.'}}
   else if(d.mnut||d.msub||d.mok){const k=d.mnut?'mnut':d.msub?'msub':'mok';document.getElementById('f-'+k).value=d[k];meioVis();return}
-  else if(d.emodes){document.getElementById('f-emodes').value=d.emodes;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
+  else if(d.pm){document.getElementById('f-pm').value=d.pm;t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
   else if(d.etype){document.getElementById('f-etype').value=d.etype;document.getElementById('ein').hidden=d.etype!=='in';document.getElementById('eout').hidden=d.etype!=='out';t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
   else if(d.tpick){const l=document.getElementById('tlist');l.hidden=!l.hidden;return}
   else if(d.tsel){document.getElementById('f-ttype').value=d.tsel;document.getElementById('tbtn').innerHTML=tbtn(d.tsel);document.getElementById('tlist').hidden=true;return}
@@ -2727,10 +2725,6 @@ async function authHash(){
 })();
 authHash().finally(()=>{render();if(window.__scrollTo){const y=window.__scrollTo;window.__scrollTo=0;setTimeout(()=>scrollTo(0,y),60)}cloudStart()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudStart();else if(LS.get('diario-dirty')==='1')cloudPush()});
-</script>
-<script>
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-(function(){const m=document.querySelector('meta[name=theme-color]');const sync=()=>{if(m)m.content=document.documentElement.getAttribute('data-theme')==='dark'?'#0A1D15':'#E9F3EE'};new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});sync()})();
 </script>
 </body>
 </html>
