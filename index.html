@@ -2727,6 +2727,21 @@ async function authHash(){
 })();
 authHash().finally(()=>{render();if(window.__scrollTo){const y=window.__scrollTo;window.__scrollTo=0;setTimeout(()=>scrollTo(0,y),60)}cloudStart()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudStart();else if(LS.get('diario-dirty')==='1')cloudPush()});
+/* Atualização automática: confere a cada 10 min se há versão nova e recarrega quando for seguro */
+(function(){
+  if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+  const INT=10*60*1000;let reg=null,last=Date.now(),pend=false,tries=0;
+  const hadCtl=!!navigator.serviceWorker.controller;
+  const check=()=>{last=Date.now();try{reg&&reg.update().catch(()=>{})}catch(e){}};
+  const safe=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;if(modal)return false;return true};
+  const go=()=>{if(!pend)return;const dirty=LS.get('diario-dirty')==='1'&&tries<8;if(!safe()||dirty){tries++;setTimeout(go,15000);return}try{toast('Atualizando o Brotar…')}catch(e){}setTimeout(()=>location.reload(),900)};
+  try{
+    navigator.serviceWorker.register('sw.js').then(r=>{reg=r}).catch(()=>{});
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||pend)return;pend=true;go()});
+    setInterval(check,INT);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>INT)check()});
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
