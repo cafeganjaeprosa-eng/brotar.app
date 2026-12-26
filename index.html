@@ -802,7 +802,7 @@ details.erec[open]>summary{margin-bottom:6px}
 .edet .card.eplant h3{display:flex;align-items:center;gap:10px;font-size:24px}
 .edet .card.eplant h3 .sico{width:26px;height:26px}
 .cpr{text-align:center;color:var(--muted);font-size:12px;opacity:.8;padding:22px 0 8px}
-.cpr.hm{text-align:left;padding-right:165px;padding-left:4px}
+.cpr.hm{text-align:left;padding-right:165px;padding-left:4px;padding-top:8px}
 
 /* ===== Dimmy ===== */
 .dpots{display:flex;gap:8px;margin:12px 0}
@@ -1319,8 +1319,7 @@ function homeView(){
   return `<header class="top" style="align-items:center"><div class="hgr">${S.nick?'Olá, '+esc(S.nick)+' 👋':'Olá 👋'}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap;flex-shrink:0;justify-content:flex-end">${SESSION?'<button class="sugbtn" data-opensug="1">💡 Sugestão</button>':''}<button class="hbell" data-go="notif" aria-label="Notificações${unreadN()?' ('+unreadN()+' novas)':''}">${ui('bell','')}${unreadN()?'<span class="nbadge">'+unreadN()+'</span>':''}</button></div></header>${dateHero()}<div class="cult" role="group" aria-label="Tipo de cultivo"><span class="cl">Tipo de cultivo</span><div class="cseg"><button type="button" class="${ORG()?'':'on'}" aria-pressed="${!ORG()}" data-swmode="mineral">🧪 Mineral</button><button type="button" class="${ORG()?'on':''}" aria-pressed="${ORG()}" data-swmode="organico">🌱 Orgânico</button></div></div>
   <button class="moonbtn" data-moon="1" aria-expanded="${HMOON}"><span>${MGI[g]}</span><b>${MG[g]}</b><small>${HMOON?'Fechar':'Ver fases da lua'}</small></button>${HMOON?moonPanel(s):''}
   <div class="wx" id="wx">${wxHtml()}</div>${(setTimeout(wxBoot,0),'')}
-  ${seaHome()}
-  <div style="height:90px"></div>`;
+  ${seaHome()}`;
 }
 function strip(p){
   const i=pidx(p.stage);
