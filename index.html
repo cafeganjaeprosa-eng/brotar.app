@@ -2364,8 +2364,9 @@ function admUserCard(x){
   <div class="chips" style="margin-top:6px"><span class="chip ${x.opens_total>0?'okc':''}">${x.opens_total>0?'✅ Já abriu o app':'Nunca abriu o app'}</span>${x.mode?`<span class="chip">${x.mode==='organico'?'Orgânico':'Mineral'}</span>`:''}</div>
   <div class="chips" style="margin-top:6px"><span class="chip">Aberturas hoje: ${x.opens_today||0}</span><span class="chip">7 dias: ${x.opens_7d||0}</span><span class="chip">30 dias: ${x.opens_30d||0}</span><span class="chip">Total: ${x.opens_total||0}</span><span class="chip">${x.days_30d||0} ${(x.days_30d||0)===1?'dia ativo':'dias ativos'} em 30</span><span class="chip">${x.logins_total||0} ${(x.logins_total||0)===1?'login':'logins'}</span></div>
   <div class="chips" style="margin-top:6px"><span class="chip ${x.installed?'okc':''}">${x.installed?'📲 Instalado':'Não instalou'}</span>${x.platform?`<span class="chip">${ADM_PL[x.platform]||esc(x.platform)}</span>`:''}<span class="chip">${x.confirmed?'E-mail confirmado':'E-mail pendente'}</span>${x.terms?`<span class="chip">Termos ${esc(x.terms)}</span>`:''}</div>
-  <div class="meta" style="margin-top:6px">Dados sincronizados: ${x.data_updated_at?fmtDT(x.data_updated_at):'nunca'}</div></div>`;
+  <div class="meta" style="margin-top:6px">Dados sincronizados: ${x.data_updated_at?fmtDT(x.data_updated_at):'nunca'}</div>${x.confirmed?'':`<button class="gbtn" style="margin-top:8px;width:100%" data-admconf="${esc(x.id)}">✉️ Confirmar e-mail manualmente</button>`}</div>`;
 }
+async function admConf(id){try{await ensureFresh();const ok=await sbReq('/rest/v1/rpc/admin_confirm_email',{method:'POST',auth:1,body:{uid:id}});toast(ok?'E-mail confirmado. A pessoa já pode entrar.':'Esse e-mail já estava confirmado.');admLoad()}catch(e){toast(e.msg||'Não foi possível confirmar')}}
 function admUsersHtml(){const r=admList();return `<div class="meta" style="margin:4px 0 8px">${r.length} de ${((ADM.d&&ADM.d.users)||[]).length} usuários</div>`+(r.map(admUserCard).join('')||'<div class="meta">Nenhum usuário encontrado.</div>')}
 function admCsv(){
   const H=['email','cadastro','confirmado','ultimo_login','ultimo_acesso','modo','aberturas_hoje','aberturas_7d','aberturas_30d','aberturas_total','dias_ativos_30d','logins','instalado','plataforma','termos','dados_sincronizados'];
@@ -2620,6 +2621,7 @@ document.addEventListener('click',e=>{
   if(d.admf){ADM.f=d.admf;render();return}
   if(d.admo){ADM.o=d.admo;render();return}
   if(d.admcsv){admCsv();return}
+  if(d.admconf){admConf(d.admconf);return}
   if(d.admsug){const [id,st]=d.admsug.split(':');admSug(id,st);return}
   if(d.entrar){LS.set('diario-semconta',null);modal=null;AU={tab:'in',msg:'',busy:false};render();return}
   if(d.sair){signOut();return}
