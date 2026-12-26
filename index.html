@@ -1197,7 +1197,7 @@ function seaHtml(T,supp,open){
   const need=supp?`Hoje o dia natural tem ${fmtH(dn)}. Para chegar a ${tg} h faltam cerca de ${fmtH(Math.max(0,tg-dn))} de luz complementar.`:`Hoje o dia natural tem ${fmtH(dn)}. Sem luz complementar, a planta segue o dia natural.`;
   return `<details class="sea"${open?' open':''}><summary><span class="se">${cur.e}</span><span><b>${cur.n} · faltam ${seaInfo().left}% (${dl} dias) para ${nx.n}</b><small>${nx.n} começa em ${fmtDM(nx.d)}${fx?' · '+esc(fx.city):''}</small></span></summary><div class="sb"><div class="sg">${row}</div><div class="meta">Luz do dia ao longo do ano${fx?'':' (usando a latitude de São Paulo; escolha sua cidade no Início)'}</div><div class="bars">${bars}</div><div class="ml">${mon.map(m=>'<span>'+m+'</span>').join('')}</div><div class="lg"><span><i style="background:#f2c14e"></i>Luz natural</span>${supp?`<span><i style="background:color-mix(in srgb,var(--accent) 55%,transparent)"></i>Complemento até ${tg} h</span>`:''}</div><p><b>${need}</b></p>${short?`<p>${short}${supp?long:''}</p>`:''}<div class="meta" style="margin-top:8px">Datas das estações e horas de sol aproximadas. Complemento só no vegetativo: na floração, evite luz à noite.</div></div></details>`;
 }
-function seaHome(){const outs=S.envs.filter(e=>e.type==='out'&&allPl().some(p=>p.env===e.id&&!p.status));if(!outs.length)return '';const e=outs.find(x=>x.supp)||outs[0];return seaHtml(e.hours,!!e.supp,false)}
+function seaHome(){if(!ORG())return '';const outs=S.envs.filter(e=>e.type==='out'&&allPl().some(p=>p.env===e.id&&!p.status));if(!outs.length)return '';const e=outs.find(x=>x.supp)||outs[0];return seaHtml(e.hours,!!e.supp,false)}
 function homeView(){
   const t=today(),s=H.sel,d=new Date(s+'T00:00'),st=addDays(s,-d.getDay()),g=mgrp(s);
   const month=(m=>m[0].toUpperCase()+m.slice(1))(d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
@@ -1219,7 +1219,7 @@ function strip(p){
 function envList(){
   const items=S.envs.map(e=>{const n=allPl().filter(p=>p.env===e.id&&!p.status).length,out=e.type==='out';
     const tags=out?[e.hours?e.hours+' h de luz':'',e.sun?e.sun+' h de sol direto':'',e.supp?'Luz complementar':''].filter(Boolean):[lightChip(e),e.vent&&e.vent!=='Nenhuma'?(e.ventQty||1)+'× '+esc(e.vent):'',e.exh&&e.exh!=='Nenhuma'?esc(e.exh)+(e.flow?' · '+esc(e.flow)+' m³/h':''):''].filter(Boolean);
-    return `<button class="ecard" data-open="e:${e.id}"><div style="display:flex;gap:12px;align-items:center"><span class="tic" style="flex-basis:46px;width:46px;height:46px">${eico(out,'')}</span><div style="flex:1;min-width:0"><h3>${esc(e.name)}</h3><div class="meta">${out?'Outdoor':'Indoor · '+esc(e.size)+' cm'}</div></div>${out?seaMini():''}<div style="text-align:center"><b style="font:700 22px 'Bricolage Grotesque',sans-serif">${n}</b><div class="meta" style="font-size:12px">planta${n===1?'':'s'}</div></div></div>${tags.length?`<div class="etags">${tags.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</button>`}).join('');
+    return `<button class="ecard" data-open="e:${e.id}"><div style="display:flex;gap:12px;align-items:center"><span class="tic" style="flex-basis:46px;width:46px;height:46px">${eico(out,'')}</span><div style="flex:1;min-width:0"><h3>${esc(e.name)}</h3><div class="meta">${out?'Outdoor':'Indoor · '+esc(e.size)+' cm'}</div></div>${out&&ORG()?seaMini():''}<div style="text-align:center"><b style="font:700 22px 'Bricolage Grotesque',sans-serif">${n}</b><div class="meta" style="font-size:12px">planta${n===1?'':'s'}</div></div></div>${tags.length?`<div class="etags">${tags.map(x=>`<span>${x}</span>`).join('')}</div>`:''}</button>`}).join('');
   return `<header class="top" style="align-items:center"><h1>Jardim</h1><button class="hadd" data-modal="env">+ Novo ambiente</button></header>${gsub('env')}
   ${items||'<div class="empty">Comece cadastrando o espaço de cultivo: tamanho, iluminação, ventilação e exaustão.</div>'}`;
 }
@@ -1268,7 +1268,7 @@ function envDetail(e){
   <div class="espec">${specRows(e).map(([k,a,b,c])=>`<div class="er">${eIc(k,c)}<span class="el">${a}</span><span class="ev">${b}</span></div>`).join('')}</div>
   <div class="eact"><button class="ghost" data-modal="envp" data-id="${e.id}">${eIc('sprout')}<span>Escolher plantas</span></button><button class="ghost" data-modal="env" data-id="${e.id}">${eIc('pen')}<span>Editar</span></button><button class="danger" data-delenv="${e.id}">${eIc('trash','#ff8a5c')}<span>Excluir</span></button></div>
   ${out?outRec(e):envRec(e.size)}
-  ${out?seaHtml(e.hours,!!e.supp,true):''}
+  ${out&&ORG()?seaHtml(e.hours,!!e.supp,true):''}
   <h2>Plantas neste ambiente ${eIc('leaf')}</h2>${ps||'<div class="empty">Nenhuma planta aqui ainda.</div>'}</div>`;
 }
 
