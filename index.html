@@ -907,6 +907,13 @@ details.erec[open]>summary{margin-bottom:6px}
 .dtx{flex:1;min-width:0}.dtx h1{margin:0;font-size:24px;line-height:1.15}.dtx .dm{color:var(--muted);font-size:14px;margin-top:2px}
 .dse{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--ink)}.dse small{color:var(--muted);font-size:13px}
 .hsec{margin:0 0 12px}.hgr{font:600 15px 'Bricolage Grotesque',sans-serif;color:var(--muted);margin:2px 2px 10px}
+.sban{display:flex;gap:14px;align-items:center;border-radius:22px;padding:16px 18px;margin:0 0 14px;color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.sban .se2{font-size:50px;line-height:1;flex:0 0 auto}.sban .sx{flex:1;min-width:0}
+.sban .sl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+.sban h2{margin:2px 0 0;font:800 28px/1.1 'Bricolage Grotesque',sans-serif;color:#fff}
+.sban .sd{font-size:14px;margin-top:4px;opacity:.95}.sban .sd b{font-size:15px}
+.sban .sp{height:8px;border-radius:6px;background:rgba(0,0,0,.28);margin-top:10px;overflow:hidden}.sban .sp i{display:block;height:100%;background:#fff;border-radius:6px}
+.sban.s-v{background:linear-gradient(135deg,#f59e0b,#ea580c)}.sban.s-o{background:linear-gradient(135deg,#c2410c,#78350f)}.sban.s-i{background:linear-gradient(135deg,#2563eb,#1e3a8a)}.sban.s-p{background:linear-gradient(135deg,#ec4899,#16a34a)}
 </style>
 </head>
 <body>
@@ -1240,7 +1247,7 @@ function tasksView(){
   const lab=s===t?'Hoje':WD[d.getDay()]+', '+s.slice(8)+'/'+s.slice(5,7);
   return `<header class="top" style="align-items:center"><h1>Tarefas</h1><button class="hadd" data-modal="task">+ Nova tarefa</button></header>${cal}${tg}<h2>${lab}</h2>${dl}<h2>${TV.m?'Neste mês':'Nesta semana'}</h2>${rows.join('')||'<div class="empty">Nenhuma tarefa programada neste período.</div>'}<div style="height:90px"></div>`}
 function dateHero(){const d=new Date(today()+'T00:00'),cap=x=>x[0].toUpperCase()+x.slice(1),wd=cap(d.toLocaleDateString('pt-BR',{weekday:'long'})),mo=cap(d.toLocaleDateString('pt-BR',{month:'long'})),i=seaInfo();
-  return `<section class="dhero" aria-label="Hoje"><div class="dnum" aria-hidden="true"><b>${d.getDate()}</b><span>${mo.slice(0,3)}</span></div><div class="dtx"><h1>${wd}</h1><div class="dm">${d.getDate()} de ${mo.toLowerCase()} de ${d.getFullYear()}</div><div class="dse"><span aria-hidden="true">${i.cur.e}</span><b>${i.cur.n}</b><small>· faltam ${i.dl} dia${i.dl===1?'':'s'} para ${i.nx.n}</small></div></div></section>`}
+  return `<section class="dhero" aria-label="Hoje"><div class="dnum" aria-hidden="true"><b>${d.getDate()}</b><span>${mo.slice(0,3)}</span></div><div class="dtx"><h1>${wd}</h1><div class="dm">${d.getDate()} de ${mo.toLowerCase()} de ${d.getFullYear()}</div></div></section><section class="sban s-${({'Verão':'v','Outono':'o','Inverno':'i','Primavera':'p'})[i.cur.n]||'v'}" aria-label="Estação do ano"><span class="se2" aria-hidden="true">${i.cur.e}</span><div class="sx"><div class="sl">Estação do ano</div><h2>${i.cur.n}</h2><div class="sd">Faltam <b>${i.dl} dia${i.dl===1?'':'s'}</b> para ${i.nx.e} ${i.nx.n}</div><div class="sp" role="progressbar" aria-valuenow="${i.done}" aria-valuemin="0" aria-valuemax="100" aria-label="${i.cur.n} ${i.done}% concluído"><i style="width:${i.done}%"></i></div></div></section>`}
 let LASTDAY=today();setInterval(()=>{const t=today();if(t!==LASTDAY){LASTDAY=t;H.sel=t;if(!modal&&!['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName))render()}},30000);
 function homeView(){
   const t=today(),s=t,d=new Date(s+'T00:00'),st=addDays(s,-d.getDay()),g=mgrp(s);
