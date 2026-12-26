@@ -57,6 +57,7 @@ input[type=search]{min-width:240px;flex:1}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .tk{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-bottom:10px}.tk.done{opacity:.55}
 .tk .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tk .m{white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.tk.hid{border-color:var(--warn)}.tk .cn{display:flex;gap:12px;align-items:flex-start}.tk .cn>div{flex:1;min-width:0}.thumb{flex:0 0 96px;width:96px;height:96px;border-radius:12px;object-fit:cover;background:var(--sf2);border:1px solid var(--ln)}.thumb.no{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mut);font-size:12px}
 .empty{color:var(--mut);padding:24px;text-align:center}
 .gate{max-width:480px;margin:12vh auto;text-align:center;padding:24px}.gate h1{font:800 26px "Bricolage Grotesque",system-ui}
 .err{background:#3a1c1c;border:1px solid var(--err);border-radius:12px;padding:10px 14px;margin-bottom:14px}
@@ -70,11 +71,12 @@ input[type=search]{min-width:240px;flex:1}
  .nav{flex-direction:row;flex-wrap:wrap;margin:0}.nav button{padding:8px 10px;font-size:14px}
  .back{margin:0;margin-left:auto;padding:9px 12px;font-size:14px}
  .main{padding:16px 14px 50px}.cols2{grid-template-columns:1fr}
+ .thumb{flex-basis:72px;width:72px;height:72px}
  table{display:block;overflow-x:auto}
 }
 @media print{
  body{background:#fff;color:#111}.side,.top .btn,.bar,.no-print{display:none!important}.app{display:block}
- .main{padding:0;max-width:none}.card,.kpi,.tk{background:#fff;border-color:#ccc;color:#111}.kpi span,.mut,.sub,svg text,.leg{color:#444;fill:#444}
+ .main{padding:0;max-width:none}.card,.kpi,.tk{break-inside:avoid;background:#fff;border-color:#ccc;color:#111}.kpi span,.mut,.sub,svg text,.leg{color:#444;fill:#444}
  .cols2{grid-template-columns:1fr 1fr}
 }
 </style>
@@ -92,7 +94,7 @@ const fmtD=i=>i?new Date(i).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-d
 const ago=x=>{if(!x)return 'nunca';const m=(Date.now()-new Date(x).getTime())/6e4;if(m<2)return 'agora';if(m<60)return 'há '+Math.round(m)+' min';if(m<1440)return 'há '+Math.round(m/60)+' h';const d=Math.floor(m/1440);return 'há '+d+(d===1?' dia':' dias')};
 let SESSION=null;try{SESSION=JSON.parse(LS.get('diario-sessao')||'null')}catch(e){}
 const root=document.getElementById('root');
-let ST={tab:'geral',busy:true,err:'',ok:false,d:null,r:null,sg:[],sp:[],rc:[],dl:null,q:'',f:'all',o:'last'};
+let ST={tab:'geral',busy:true,err:'',ok:false,d:null,r:null,sg:[],sp:[],rc:[],dl:null,so:null,sr:[],soErr:'',sf:'open',th:{},q:'',f:'all',o:'last'};
 
 async function api(path,{method='GET',body,auth=1}={}){
   const h={apikey:SBK,'Content-Type':'application/json'};if(auth&&SESSION)h.Authorization='Bearer '+SESSION.access_token;
@@ -155,8 +157,8 @@ const dm=x=>{const d=new Date(x.length>10?x:x+'T12:00');return String(d.getDate(
 /* ---------- telas ---------- */
 function geral(){
   const d=ST.d,t=d.totals||{},days=d.daily||[],r=ST.r||{};
-  const open=(ST.sp||[]).filter(x=>x.status!=='resolvido').length,pend=(d.users||[]).filter(u=>!u.confirmed).length,newsg=(ST.sg||[]).filter(s=>s.status==='nova').length;
-  const al=[];if(open)al.push(kpi(open,'Mensagens de suporte abertas',1));if(pend)al.push(kpi(pend,'E-mails sem confirmar',1));if(newsg)al.push(kpi(newsg,'Sugestões novas',1));
+  const open=(ST.sp||[]).filter(x=>x.status!=='resolvido').length,pend=(d.users||[]).filter(u=>!u.confirmed).length,newsg=(ST.sg||[]).filter(s=>s.status==='nova').length,newso=nsoc();
+  const al=[];if(open)al.push(kpi(open,'Mensagens de suporte abertas',1));if(pend)al.push(kpi(pend,'E-mails sem confirmar',1));if(newsg)al.push(kpi(newsg,'Sugestões novas',1));if(newso)al.push(kpi(newso,'Denúncias da Comunidade',1));
   const lb=days.map(x=>dm(x.day));
   return `<div class="grid kpis">${al.join('')}${kpi(t.registered,'Cadastrados')}${kpi(t.confirmed,'E-mail confirmado')}${kpi(t.active_today,'Ativos hoje')}${kpi(t.active_7d,'Ativos em 7 dias')}${kpi(t.active_30d,'Ativos em 30 dias')}${kpi(t.returning,'Voltam (2+ dias/mês)')}${kpi(t.new_7d,'Novos em 7 dias')}${kpi(t.new_30d,'Novos em 30 dias')}${kpi(t.installed,'Instalaram o app')}${kpi(t.inactive_14d,'Parados 14+ dias')}${kpi(t.no_plants,'Sem nenhuma planta')}${kpi(t.opens_30d,'Aberturas (30 dias)')}</div>
   <div class="grid cols2">
@@ -220,34 +222,58 @@ function receitas(){
     const meta=[r.origem==='planta'?'Meio da planta':'Solo',r.litros?esc(r.litros)+' L':'',r.maturacao?esc(r.maturacao)+' dias de maturação':'',fmtD(r.updated_at)].filter(Boolean).join(' · ');
     return card(esc(r.nome||'Sem nome'),body+(r.obs?`<div class="mut" style="margin-top:8px">Obs.: ${esc(r.obs)}</div>`:''),esc(r.email||'')+' · '+meta)}).join('')+`</div>`;
 }
+const nsoc=()=>(ST.sr||[]).filter(x=>x.status==='novo').length;
+const SOT={photo:'Foto',comment:'Comentário',profile:'Perfil'};
+function comunidade(){
+  const o=ST.so;
+  if(ST.soErr&&!o&&!(ST.sr||[]).length)return `<div class="err">Não foi possível carregar a Comunidade: ${esc(ST.soErr)}</div>`;
+  const L=(ST.sr||[]).filter(x=>ST.sf==='all'||x.status!=='resolvido');
+  const k=o?`<div class="grid kpis">${kpi(o.profiles,'Pessoas na Comunidade')}${kpi(o.suspended,'Perfis suspensos')}${kpi(o.follows,'Conexões de seguir')}${kpi(o.likes,'Curtidas')}${kpi(o.comments,'Comentários')}${kpi(o.shared,'Fotos compartilhadas')}${kpi(o.public,'Fotos públicas')}${kpi(o.reports_new,'Denúncias novas',o.reports_new>0)}</div>`:'';
+  const bar=`<div class="bar no-print"><select id="sf">${[['open','Abertas'],['all','Todas']].map(([a,n])=>`<option value="${a}"${ST.sf===a?' selected':''}>${n}</option>`).join('')}</select><span class="mut">${L.length} denúncia${L.length===1?'':'s'}</span></div>`;
+  const cards=L.map(x=>{
+    const done=x.status==='resolvido',prof=x.type==='profile',th=x.type==='photo'?(ST.th[x.thumb]?`<img class="thumb" loading="lazy" alt="Prévia da foto" src="${esc(ST.th[x.thumb])}">`:'<div class="thumb no">sem prévia</div>'):'';
+    const b=(a,t,c)=>`<button class="btn sm${c?' '+c:''}" data-so="${x.id}:${a}">${t}</button>`;
+    return `<div class="tk${done?' done':''}${x.hidden?' hid':''}"><div class="h"><span><span class="tag y">${esc(SOT[x.type]||x.type)}</span>${x.hidden?`<span class="tag r">${prof?'Suspenso':'Oculto'}</span>`:''}${done?'<span class="tag g">Resolvida</span>':'<span class="tag y">Nova</span>'} <b>${esc(x.handle||'(sem @)')}</b></span><span class="mut">${fmtDT(x.at)} · ${ago(x.at)}</span></div><div class="mut">Denunciado por ${esc(x.reporter||'(anônimo)')}</div><div class="m"><b>Motivo:</b> ${esc(x.reason||'—')}</div><div class="cn">${th}<div class="m" style="margin-top:0">${x.text?esc(x.text):'<span class="mut">(sem texto)</span>'}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${done?'':b('ocultar',prof?'Suspender perfil e resolver':'Ocultar e resolver','bad')}${x.hidden?b('restaurar','Restaurar','ok'):''}${done?b('reabrir','Reabrir'):b('resolver','Só marcar como resolvida')}${b('excluir','Excluir denúncia','bad')}</div></div>`}).join('');
+  return (ST.soErr?`<div class="err">${esc(ST.soErr)}</div>`:'')+k+bar+(cards||'<div class="empty">Nenhuma denúncia.</div>');
+}
+async function signThumbs(){
+  const ps=[...new Set((ST.sr||[]).filter(x=>x.type==='photo'&&x.thumb&&!ST.th[x.thumb]).map(x=>x.thumb))];if(!ps.length)return;
+  try{await fresh();const j=await api('/storage/v1/object/sign/fotos',{method:'POST',body:{expiresIn:3600,paths:ps}});
+    (j||[]).forEach(i=>{if(i&&i.path&&i.signedURL)ST.th[i.path]=SB+'/storage/v1'+i.signedURL})}catch(e){}
+}
+async function loadSocial(){
+  ST.soErr='';
+  const [o,r]=await Promise.all([rpc('admin_social_overview').catch(e=>{ST.soErr=e.msg||'Erro';return null}),rpc('admin_social_reports').catch(e=>{ST.soErr=e.msg||'Erro';return null})]);
+  ST.so=o;ST.sr=Array.isArray(r)?r:[];await signThumbs();
+}
 function exclusoes(){
   const x=ST.dl;if(!x)return '<div class="empty">Sem dados.</div>';
   const by=Object.fromEntries(Object.entries(x.by_reason||{}));
   const rc=(x.recent||[]).map(r=>`<div class="tk"><div class="mut">${fmtD(r.created_at)} · ${esc(DELR[r.reason]||r.reason)} · ${r.days_as_user} dias de uso · ${r.plants} plantas</div>${r.detail?`<div class="m">${esc(r.detail)}</div>`:''}</div>`).join('');
   return `<div class="grid cols2">${card('Motivos ('+(x.total||0)+' contas excluídas)',hbar(by,DELR))}</div><h3 style="margin:22px 0 10px">Últimas exclusões</h3>${rc||'<div class="empty">Nenhuma exclusão até agora.</div>'}`;
 }
-const TABS=[['geral','📊','Visão geral'],['relat','📈','Relatórios'],['users','👥','Usuários'],['sup','🛟','Suporte'],['sug','💡','Sugestões'],['rec','🧪','Receitas'],['del','🚪','Exclusões']];
+const TABS=[['geral','📊','Visão geral'],['relat','📈','Relatórios'],['users','👥','Usuários'],['com','🌐','Comunidade'],['sup','🛟','Suporte'],['sug','💡','Sugestões'],['rec','🧪','Receitas'],['del','🚪','Exclusões']];
 function view(){
   if(!SESSION)return `<div class="gate"><h1>Painel do administrador</h1><p class="mut">Entre no Brotar com a sua conta de administrador e volte para esta página.</p><p><a class="btn pri" style="text-decoration:none;display:inline-block" href="${HOME}">Ir para o Brotar</a></p></div>`;
   if(ST.busy&&!ST.ok&&!ST.err)return `<div class="gate"><span class="sp"></span><p class="mut">Carregando…</p></div>`;
   if(!ST.ok)return `<div class="gate"><h1>Acesso restrito</h1><p class="mut">${esc(ST.err||'Esta página é só para o administrador do Brotar.')}</p><p><a class="btn pri" style="text-decoration:none;display:inline-block" href="${HOME}">Voltar para o Brotar</a></p></div>`;
-  const nsup=(ST.sp||[]).filter(x=>x.status!=='resolvido').length,body={geral,relat,users:usuarios,sup:suporte,sug:sugest,rec:receitas,del:exclusoes}[ST.tab]();
+  const nsup=(ST.sp||[]).filter(x=>x.status!=='resolvido').length,ncom=nsoc(),body={geral,relat,users:usuarios,sup:suporte,sug:sugest,rec:receitas,del:exclusoes,com:comunidade}[ST.tab]();
   const T=TABS.find(x=>x[0]===ST.tab);
-  return `<div class="app"><aside class="side"><div class="brand">BROTAR<small>Painel do administrador</small></div><nav class="nav">${TABS.map(([k,ic,n])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}"><span>${ic}</span>${n}${k==='sup'&&nsup?`<span class="bd">${nsup}</span>`:''}</button>`).join('')}</nav><a class="back" href="${HOME}">← Voltar para o Brotar</a></aside>
+  return `<div class="app"><aside class="side"><div class="brand">BROTAR<small>Painel do administrador</small></div><nav class="nav">${TABS.map(([k,ic,n])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}"><span>${ic}</span>${n}${k==='sup'&&nsup?`<span class="bd">${nsup}</span>`:''}${k==='com'&&ncom?`<span class="bd">${ncom}</span>`:''}</button>`).join('')}</nav><a class="back" href="${HOME}">← Voltar para o Brotar</a></aside>
   <main class="main"><div class="top"><h1>${T[2]}</h1>${ST.tab==='relat'?'<button class="btn" id="print">🖨 Imprimir / salvar PDF</button>':''}<button class="btn" id="refresh">${ST.busy?'Atualizando…':'↻ Atualizar'}</button></div>${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</main></div><div id="tt"></div>`;
 }
 function draw(){const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;root.innerHTML=view();if(id){const e=document.getElementById(id);if(e&&e.tagName==='INPUT'){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}}
 function toast(m){const t=document.getElementById('tt');if(!t)return;t.innerHTML=`<div class="toast">${esc(m)}</div>`;setTimeout(()=>{t.innerHTML=''},3000)}
 
 async function load(){
-  ST.busy=true;ST.err='';draw();
+  ST.busy=true;ST.err='';ST.soErr='';draw();
   try{
     await fresh();
     const ok=await rpc('is_admin');
     if(ok!==true){ST.ok=false;ST.busy=false;ST.err='Esta conta não é de administrador.';return draw()}
     ST.ok=true;
-    const [d,r,sg,sp,rc,dl]=await Promise.all([rpc('admin_overview'),rpc('admin_report').catch(()=>null),rpc('admin_suggestions').catch(()=>[]),rpc('admin_support_list').catch(()=>[]),rpc('admin_recipes').catch(()=>[]),rpc('admin_deletions').catch(()=>null)]);
-    ST.d=d;ST.r=r;ST.sg=sg||[];ST.sp=sp||[];ST.rc=Array.isArray(rc)?rc:[];ST.dl=dl;
+    const [d,r,sg,sp,rc,dl,so,sr]=await Promise.all([rpc('admin_overview'),rpc('admin_report').catch(()=>null),rpc('admin_suggestions').catch(()=>[]),rpc('admin_support_list').catch(()=>[]),rpc('admin_recipes').catch(()=>[]),rpc('admin_deletions').catch(()=>null),rpc('admin_social_overview').catch(e=>{ST.soErr=e.msg||'Erro';return null}),rpc('admin_social_reports').catch(e=>{ST.soErr=e.msg||'Erro';return null})]);
+    ST.d=d;ST.r=r;ST.sg=sg||[];ST.sp=sp||[];ST.rc=Array.isArray(rc)?rc:[];ST.dl=dl;ST.so=so;ST.sr=Array.isArray(sr)?sr:[];await signThumbs();
   }catch(e){ST.err=e.msg||'Não foi possível carregar.';if(e.status===401||e.status===403){SESSION=null}}
   ST.busy=false;draw();
 }
@@ -266,11 +292,12 @@ root.addEventListener('click',async e=>{
   try{
     if(d.conf){await fresh();const ok=await rpc('admin_confirm_email',{uid:d.conf});toast(ok?'E-mail confirmado. A pessoa já pode entrar.':'Esse e-mail já estava confirmado.');load();return}
     if(d.sp){const [id,st]=d.sp.split(':');await fresh();await rpc('admin_support_set',{p_id:+id,p_status:st});if(st==='excluir')ST.sp=ST.sp.filter(x=>String(x.id)!==id);else ST.sp.forEach(x=>{if(String(x.id)===id)x.status=st});draw();return}
+    if(d.so){const [id,ac]=d.so.split(':');await fresh();await rpc('admin_social_action',{p_report:+id,p_action:ac});if(ac==='excluir')ST.sr=ST.sr.filter(x=>String(x.id)!==id);await loadSocial();draw();toast({ocultar:'Conteúdo ocultado e denúncia resolvida.',restaurar:'Conteúdo restaurado.',resolver:'Denúncia marcada como resolvida.',reabrir:'Denúncia reaberta.',excluir:'Denúncia excluída.'}[ac]||'Pronto.');return}
     if(d.sg){const [id,st]=d.sg.split(':');await fresh();await rpc('admin_set_suggestion',{p_id:id,p_status:st});if(st==='excluir')ST.sg=ST.sg.filter(x=>x.id!==id);else ST.sg.forEach(x=>{if(x.id===id)x.status=st});draw();return}
   }catch(er){toast(er.msg||'Erro')}
 });
 root.addEventListener('input',e=>{if(e.target.id==='q'){ST.q=e.target.value;draw()}});
-root.addEventListener('change',e=>{if(e.target.id==='f'){ST.f=e.target.value;draw()}if(e.target.id==='o'){ST.o=e.target.value;draw()}});
+root.addEventListener('change',e=>{if(e.target.id==='sf'){ST.sf=e.target.value;draw()}if(e.target.id==='f'){ST.f=e.target.value;draw()}if(e.target.id==='o'){ST.o=e.target.value;draw()}});
 if(SESSION)load();else draw();
 })();
 </script>
