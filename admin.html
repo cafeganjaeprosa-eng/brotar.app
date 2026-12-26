@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b2418">
+<title>Painel do administrador · Brotar</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#07140e;--sf:#0f2318;--sf2:#143022;--ln:#23402f;--ink:#eaf5ee;--mut:#9db5a5;--ac:#6ee7a1;--gold:#f6b93b;--warn:#ff8a65;--err:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Instrument Sans",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+a{color:var(--ac)}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,#0b2418,#08170f);border-right:1px solid var(--ln);padding:20px 14px;display:flex;flex-direction:column;gap:6px}
+.brand{font:800 22px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:.28em;color:#f0d79a;padding:6px 10px 2px}
+.brand small{display:block;letter-spacing:.02em;font:500 12px/1.3 system-ui;color:var(--mut);margin-top:6px}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:18px}
+.nav button{display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;color:var(--mut);padding:11px 12px;border-radius:12px;font-weight:600}
+.nav button:hover{background:var(--sf)}
+.nav button.on{background:var(--sf2);color:var(--ac)}
+.nav .bd{margin-left:auto;background:var(--gold);color:#1b1400;border-radius:10px;font-size:12px;font-weight:800;padding:1px 7px}
+.back{margin-top:auto;display:block;text-align:center;text-decoration:none;background:var(--ac);color:#06210f;font-weight:800;padding:12px;border-radius:14px}
+.main{padding:26px 30px 60px;max-width:1280px;width:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.top h1{margin:0;font:800 26px/1.1 "Bricolage Grotesque",system-ui,sans-serif;flex:1}
+.btn{background:var(--sf);border:1px solid var(--ln);color:var(--ink);padding:9px 14px;border-radius:12px;font-weight:600}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac);color:#06210f;border-color:var(--ac);font-weight:800}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.btn.ok{border-color:var(--ac);color:var(--ac)}
+.btn.bad{color:var(--warn)}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:18px}
+.kpi{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font:800 30px/1.1 "Bricolage Grotesque",system-ui,sans-serif}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi.al{border-color:var(--gold)}
+.cols2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px 18px;break-inside:avoid}
+.card h3{margin:0 0 12px;font:700 16px/1.2 "Bricolage Grotesque",system-ui,sans-serif}
+.card .sub{color:var(--mut);font-size:13px;margin:-6px 0 10px}
+.mut{color:var(--mut)}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--ln)}.row:last-child{border:0}
+svg text{fill:var(--mut);font:11px system-ui}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dn{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0;background:var(--bg)}
+.tag{display:inline-block;border:1px solid var(--ln);border-radius:20px;padding:1px 9px;font-size:12px;color:var(--mut);margin:0 4px 4px 0}
+.tag.g{border-color:var(--ac);color:var(--ac)}.tag.y{border-color:var(--gold);color:var(--gold)}.tag.r{border-color:var(--warn);color:var(--warn)}
+input[type=search],select{background:var(--sf);color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:9px 12px;font:inherit}
+input[type=search]{min-width:240px;flex:1}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tk{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-bottom:10px}.tk.done{opacity:.55}
+.tk .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.tk .m{white-space:pre-wrap;word-break:break-word;margin:8px 0}
+.empty{color:var(--mut);padding:24px;text-align:center}
+.gate{max-width:480px;margin:12vh auto;text-align:center;padding:24px}.gate h1{font:800 26px "Bricolage Grotesque",system-ui}
+.err{background:#3a1c1c;border:1px solid var(--err);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sf2);border:1px solid var(--ac);padding:10px 16px;border-radius:12px;z-index:9}
+.sp{display:inline-block;width:18px;height:18px;border:2px solid var(--ln);border-top-color:var(--ac);border-radius:50%;animation:r 1s linear infinite;vertical-align:-4px}@keyframes r{to{transform:rotate(360deg)}}
+.mtop{display:none}
+@media (max-width:860px){
+ .app{grid-template-columns:1fr}
+ .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 12px}
+ .brand small{display:none}.brand{padding:0 6px;font-size:18px}
+ .nav{flex-direction:row;flex-wrap:wrap;margin:0}.nav button{padding:8px 10px;font-size:14px}
+ .back{margin:0;margin-left:auto;padding:9px 12px;font-size:14px}
+ .main{padding:16px 14px 50px}.cols2{grid-template-columns:1fr}
+ table{display:block;overflow-x:auto}
+}
+@media print{
+ body{background:#fff;color:#111}.side,.top .btn,.bar,.no-print{display:none!important}.app{display:block}
+ .main{padding:0;max-width:none}.card,.kpi,.tk{background:#fff;border-color:#ccc;color:#111}.kpi span,.mut,.sub,svg text,.leg{color:#444;fill:#444}
+ .cols2{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div id="root"><div class="gate"><span class="sp"></span></div></div>
+<script>
+(()=>{
+const SB='https://qiinpgccmmwyxwbvqswe.supabase.co',SBK='sb_publishable_a234iKYbcKPh3z519fY4vg_0IQTsq7n';
+const HOME=new URL('./',location.href).href;
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtDT=i=>i?new Date(i).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}):'—';
+const fmtD=i=>i?new Date(i).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const ago=x=>{if(!x)return 'nunca';const m=(Date.now()-new Date(x).getTime())/6e4;if(m<2)return 'agora';if(m<60)return 'há '+Math.round(m)+' min';if(m<1440)return 'há '+Math.round(m/60)+' h';const d=Math.floor(m/1440);return 'há '+d+(d===1?' dia':' dias')};
+let SESSION=null;try{SESSION=JSON.parse(LS.get('diario-sessao')||'null')}catch(e){}
+const root=document.getElementById('root');
+let ST={tab:'geral',busy:true,err:'',ok:false,d:null,r:null,sg:[],sp:[],rc:[],dl:null,q:'',f:'all',o:'last'};
+
+async function api(path,{method='GET',body,auth=1}={}){
+  const h={apikey:SBK,'Content-Type':'application/json'};if(auth&&SESSION)h.Authorization='Bearer '+SESSION.access_token;
+  let r;try{r=await fetch(SB+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw {msg:'Sem conexão com o servidor.'}}
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw {status:r.status,msg:(j&&(j.msg||j.message||j.error_description))||'Erro '+r.status};
+  return j;
+}
+async function fresh(){
+  if(!SESSION)throw {msg:'Sem sessão'};
+  if(SESSION.expires_at-90>Date.now()/1000)return;
+  const j=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:0,body:{refresh_token:SESSION.refresh_token}});
+  SESSION={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email}};
+  LS.set('diario-sessao',JSON.stringify(SESSION));
+}
+const rpc=(n,b)=>api('/rest/v1/rpc/'+n,{method:'POST',body:b||{}});
+
+/* ---------- gráficos (SVG) ---------- */
+const PAL=['#3aa86b','#f6b93b','#2a9d8f','#a05cc9','#e0662f','#4f8ef7','#d4577a','#8bc34a','#c98a3a','#7f8c8d'];
+function bars(vals,labels,{h=160,color='#3aa86b',every=1,fmt=v=>v}={}){
+  const W=Math.max(300,vals.length*26),mx=Math.max(1,...vals),pt=18,pb=22,bw=W/vals.length;
+  const b=vals.map((v,i)=>{const hh=Math.max(v?3:0,(h-pt-pb)*v/mx),x=i*bw+bw*.15;return `<rect x="${x.toFixed(1)}" y="${(h-pb-hh).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${hh.toFixed(1)}" rx="3" fill="${color}"><title>${esc(labels[i])}: ${fmt(v)}</title></rect>${v?`<text x="${(x+bw*.35).toFixed(1)}" y="${(h-pb-hh-4).toFixed(1)}" text-anchor="middle">${fmt(v)}</text>`:''}${i%every===0?`<text x="${(x+bw*.35).toFixed(1)}" y="${h-6}" text-anchor="middle">${esc(labels[i])}</text>`:''}`}).join('');
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" preserveAspectRatio="none" role="img">${b}</svg>`;
+}
+function lines(series,labels,{h=170,every=1}={}){
+  const W=Math.max(300,labels.length*28),pt=14,pb=22,pl=4,mx=Math.max(1,...series.flatMap(s=>s.v)),st=(W-pl*2)/Math.max(1,labels.length-1);
+  const y=v=>h-pb-(h-pt-pb)*v/mx;
+  const g=[0,.5,1].map(f=>`<line x1="0" x2="${W}" y1="${y(mx*f).toFixed(1)}" y2="${y(mx*f).toFixed(1)}" stroke="#23402f" stroke-width="1"/><text x="${W-2}" y="${(y(mx*f)-3).toFixed(1)}" text-anchor="end">${Math.round(mx*f)}</text>`).join('');
+  const p=series.map(s=>{const pts=s.v.map((v,i)=>`${(pl+i*st).toFixed(1)},${y(v).toFixed(1)}`).join(' ');return `<polyline fill="none" stroke="${s.c}" stroke-width="2.4" stroke-linejoin="round" points="${pts}"/>`+s.v.map((v,i)=>`<circle cx="${(pl+i*st).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="${s.c}"><title>${esc(s.n)} · ${esc(labels[i])}: ${v}</title></circle>`).join('')}).join('');
+  const lb=labels.map((l,i)=>i%every===0?`<text x="${(pl+i*st).toFixed(1)}" y="${h-6}" text-anchor="middle">${esc(l)}</text>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" preserveAspectRatio="none" role="img">${g}${p}${lb}</svg>`;
+}
+function donut(obj,lab={}){
+  const e=Object.entries(obj||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]),tot=e.reduce((a,[,n])=>a+n,0);
+  if(!tot)return '<div class="mut">Sem dados ainda.</div>';
+  let a0=-Math.PI/2;const R=62,r=40,cx=70,cy=70;
+  const arcs=e.map(([k,n],i)=>{const a1=a0+2*Math.PI*n/tot,big=a1-a0>Math.PI?1:0;let d;
+    if(e.length===1)d=`M${cx},${cy-R} A${R},${R} 0 1 1 ${cx-.01},${cy-R} L${cx-.01},${cy-r} A${r},${r} 0 1 0 ${cx},${cy-r}Z`;
+    else{const p=(rr,a)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)].map(x=>x.toFixed(2));const [x0,y0]=p(R,a0),[x1,y1]=p(R,a1),[x2,y2]=p(r,a1),[x3,y3]=p(r,a0);d=`M${x0},${y0} A${R},${R} 0 ${big} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${big} 0 ${x3},${y3}Z`}
+    a0=a1;return `<path d="${d}" fill="${PAL[i%PAL.length]}"><title>${esc(lab[k]||k)}: ${n}</title></path>`}).join('');
+  const leg=e.map(([k,n],i)=>`<span><i style="background:${PAL[i%PAL.length]}"></i>${esc(lab[k]||k)} <b style="color:var(--ink)">${n}</b> <span class="mut">(${Math.round(n/tot*100)}%)</span></span>`).join('');
+  return `<div class="dn"><svg viewBox="0 0 140 140" width="140" height="140" role="img">${arcs}<text x="70" y="68" text-anchor="middle" style="font:800 22px system-ui;fill:#eaf5ee">${tot}</text><text x="70" y="84" text-anchor="middle">total</text></svg><div class="leg" style="flex-direction:column;margin:0">${leg}</div></div>`;
+}
+function hbar(obj,lab={},order){
+  let e=Object.entries(obj||{});if(order)e.sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0]));else e.sort((a,b)=>b[1]-a[1]);
+  const mx=Math.max(1,...e.map(x=>x[1]));if(!e.length)return '<div class="mut">Sem dados ainda.</div>';
+  return e.map(([k,n],i)=>`<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><span style="flex:0 0 130px;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(lab[k]||k)}">${esc(lab[k]||k)}</span><span style="flex:1;background:var(--sf2);border-radius:6px;height:16px;overflow:hidden"><i style="display:block;height:100%;width:${Math.max(2,n/mx*100)}%;background:${PAL[i%PAL.length]};border-radius:6px"></i></span><b style="flex:0 0 36px;text-align:right">${n}</b></div>`).join('');
+}
+const kpi=(n,l,al)=>`<div class="kpi${al?' al':''}"><b>${n==null?'–':n}</b><span>${l}</span></div>`;
+const card=(t,body,sub)=>`<div class="card"><h3>${t}</h3>${sub?`<div class="sub">${sub}</div>`:''}${body}</div>`;
+const PL={android:'Android',ios:'iPhone',windows:'Windows',mac:'Mac',linux:'Linux',apk:'App Android (APK)',outro:'Outro','sem dado':'Sem dado'};
+const PM={mineral:'Mineral',organico:'Orgânico',ambos:'Organomineral','sem tipo':'Sem tipo'};
+const ORI={semente:'Semente',clone:'Clone',seed:'Semente'};
+const ENVT={in:'Indoor',out:'Outdoor'};
+const SOILK={own:'Receita própria',brand:'Solo pronto de marca'};
+const DELR={nao_uso:'Não estou mais usando o app',nao_cultivo:'Parei de cultivar',outro_app:'Encontrei outro app melhor',faltam_recursos:'Faltam recursos que eu preciso',dificil:'Achei o app difícil de usar',bugs:'Problemas, erros ou lentidão',privacidade:'Preocupação com privacidade e dados',outra_conta:'Vou criar outra conta',outro:'Outro motivo'};
+const STG=['Clone','Germinação','Plântula','Vegetativo','Floração','Secagem','Cura'];
+const dm=x=>{const d=new Date(x.length>10?x:x+'T12:00');return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+
+/* ---------- telas ---------- */
+function geral(){
+  const d=ST.d,t=d.totals||{},days=d.daily||[],r=ST.r||{};
+  const open=(ST.sp||[]).filter(x=>x.status!=='resolvido').length,pend=(d.users||[]).filter(u=>!u.confirmed).length,newsg=(ST.sg||[]).filter(s=>s.status==='nova').length;
+  const al=[];if(open)al.push(kpi(open,'Mensagens de suporte abertas',1));if(pend)al.push(kpi(pend,'E-mails sem confirmar',1));if(newsg)al.push(kpi(newsg,'Sugestões novas',1));
+  const lb=days.map(x=>dm(x.day));
+  return `<div class="grid kpis">${al.join('')}${kpi(t.registered,'Cadastrados')}${kpi(t.confirmed,'E-mail confirmado')}${kpi(t.active_today,'Ativos hoje')}${kpi(t.active_7d,'Ativos em 7 dias')}${kpi(t.active_30d,'Ativos em 30 dias')}${kpi(t.returning,'Voltam (2+ dias/mês)')}${kpi(t.new_7d,'Novos em 7 dias')}${kpi(t.new_30d,'Novos em 30 dias')}${kpi(t.installed,'Instalaram o app')}${kpi(t.inactive_14d,'Parados 14+ dias')}${kpi(t.no_plants,'Sem nenhuma planta')}${kpi(t.opens_30d,'Aberturas (30 dias)')}</div>
+  <div class="grid cols2">
+   ${card('Uso nos últimos 30 dias',lines([{n:'Aberturas',c:'#3aa86b',v:days.map(x=>x.opens)},{n:'Pessoas ativas',c:'#f6b93b',v:days.map(x=>x.users)},{n:'Cadastros',c:'#4f8ef7',v:days.map(x=>x.signups||0)}],lb,{every:3})+'<div class="leg"><span><i style="background:#3aa86b"></i>Aberturas</span><span><i style="background:#f6b93b"></i>Pessoas ativas</span><span><i style="background:#4f8ef7"></i>Cadastros</span></div>')}
+   ${card('Aberturas por semana',bars((d.weekly||[]).map(x=>x.opens),(d.weekly||[]).map(x=>dm(x.week)),{color:'#2a9d8f'}),'Últimas 8 semanas, começando na segunda-feira')}
+   ${card('Conteúdo cadastrado',`<div class="row"><span>Plantas</span><b>${t.plants||0}</b></div><div class="row"><span>Ambientes</span><b>${t.envs||0}</b></div><div class="row"><span>Tarefas</span><b>${t.tasks||0}</b></div><div class="row"><span>Registros no diário</span><b>${t.diary||0}</b></div><div class="row"><span>Receitas próprias</span><b>${r.recipes_own||0}</b></div><div class="row"><span>Fotos na galeria</span><b>${(r.photos||{}).total||0}</b></div>`)}
+   ${card('Aparelhos',donut(d.platforms,PL))}
+  </div>`;
+}
+function relat(){
+  const r=ST.r,d=ST.d;if(!r)return '<div class="empty">Carregando relatório…</div>';
+  const wk=r.signups_weekly||[];let acc=r.signups_before||0;const cum=wk.map(x=>acc+=x.n);
+  const hrs=Array.from({length:24},(_,i)=>String(i).padStart(2,'0')),wd=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const ph=r.photos||{},pd=ph.daily||[],t=d.totals||{};
+  const mode={mineral:t.mineral||0,organico:t.organico||0};
+  const tot=(o)=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+  return `<div class="grid cols2">
+   ${card('Cadastros por semana',bars(wk.map(x=>x.n),wk.map(x=>dm(x.week)),{color:'#4f8ef7'}),'Últimas 12 semanas')}
+   ${card('Total de usuários ao longo do tempo',lines([{n:'Usuários',c:'#3aa86b',v:cum}],wk.map(x=>dm(x.week)),{every:1}),'Total acumulado por semana')}
+   ${card('Aberturas por hora do dia',bars(r.opens_hour||[],hrs,{color:'#f6b93b',every:2}),'Horário de Brasília, todas as aberturas registradas')}
+   ${card('Aberturas por dia da semana',bars(r.opens_wd||[],wd,{color:'#a05cc9'}))}
+   ${card('Plantas por fase',hbar(r.plants_by_stage,{},STG.filter(s=>(r.plants_by_stage||{})[s]).concat(Object.keys(r.plants_by_stage||{}).filter(s=>!STG.includes(s)))),`${r.plants_total||0} plantas cadastradas`)}
+   ${card('Tipo de cultivo das plantas',donut(r.plants_by_pm,PM))}
+   ${card('Origem das plantas',donut(r.plants_by_origin,ORI))}
+   ${card('Modo escolhido pelos usuários',donut(mode,PM))}
+   ${card('Ambientes',donut(r.envs_by_type,ENVT),`${t.envs||0} ambientes cadastrados`)}
+   ${card('Tarefas mais usadas',hbar(r.task_types))}
+   ${card('Registros do diário por tipo',hbar(r.log_types),`${t.diary||0} registros no total`)}
+   ${card('Solos e receitas',donut(r.soil_kinds,SOILK)+`<div class="row" style="margin-top:10px"><span>Receitas próprias (solo + planta)</span><b>${r.recipes_own||0}</b></div>`)}
+   ${card('Genéticas mais cultivadas',(r.top_strains||[]).length?hbar(Object.fromEntries((r.top_strains||[]).map(x=>[x.name,x.n]))):'<div class="mut">Sem dados ainda.</div>','Top 10, sem identificar usuários')}
+   ${card('Fotos enviadas por dia',bars(pd.map(x=>x.n),pd.map(x=>dm(x.day)),{color:'#d4577a',every:3}),`${ph.total||0} fotos de ${ph.users||0} pessoas`)}
+   ${card('Sugestões por status',donut(r.suggestions,{nova:'Nova',vista:'Vista',planejada:'Planejada',feita:'Feita'}),`${tot(r.suggestions)} no total`)}
+   ${card('Suporte por status',donut(r.support,{novo:'Aberto',resolvido:'Resolvido'}),`${tot(r.support)} tickets`)}
+  </div>`;
+}
+function ulist(){
+  const u=(ST.d.users||[]).slice(),q=ST.q.trim().toLowerCase(),now=Date.now(),lastT=x=>new Date(x.last_open||x.last_login||x.last_sign_in_at||x.created_at).getTime();
+  let r=u.filter(x=>!q||(x.email||'').toLowerCase().includes(q)||(x.username||'').toLowerCase().includes(q));
+  if(ST.f==='inactive')r=r.filter(x=>now-lastT(x)>14*864e5);else if(ST.f==='installed')r=r.filter(x=>x.installed);else if(ST.f==='pending')r=r.filter(x=>!x.confirmed);
+  const ky={last:x=>-lastT(x),opens:x=>-(x.opens_30d||0),plants:x=>-(x.plants||0),signup:x=>-new Date(x.created_at).getTime()}[ST.o];r.sort((a,b)=>ky(a)-ky(b));return r;
+}
+function usuarios(){
+  const r=ulist();
+  const rows=r.map(x=>`<tr><td><b>${esc(x.email||'(sem e-mail)')}</b>${x.username?`<div class="mut">${esc(x.username)}</div>`:''}</td><td>${fmtD(x.created_at)}</td><td>${fmtDT(x.last_open||x.last_sign_in_at)}<div class="mut">${ago(x.last_open||x.last_sign_in_at)}</div></td><td>${x.opens_30d||0}<div class="mut">${x.opens_total||0} no total</div></td><td>${x.plants||0} plantas<div class="mut">${x.envs||0} amb. · ${x.tasks||0} tarefas · ${x.diary||0} reg.</div></td><td>${x.confirmed?'<span class="tag g">E-mail confirmado</span>':'<span class="tag y">E-mail pendente</span>'}${x.installed?'<span class="tag g">Instalou</span>':''}${x.mode?`<span class="tag">${x.mode==='organico'?'Orgânico':'Mineral'}</span>`:''}${x.platform?`<span class="tag">${esc(PL[x.platform]||x.platform)}</span>`:''}</td><td>${x.confirmed?'':`<button class="btn sm ok" data-conf="${x.id}">Confirmar e-mail</button>`}</td></tr>`).join('');
+  return `<div class="bar no-print"><input type="search" id="q" placeholder="Buscar por e-mail ou nome" value="${esc(ST.q)}" autocomplete="off"><select id="f">${[['all','Todos'],['inactive','Parados 14+ dias'],['installed','Instalados'],['pending','E-mail pendente']].map(([k,n])=>`<option value="${k}"${ST.f===k?' selected':''}>${n}</option>`).join('')}</select><select id="o">${[['last','Último acesso'],['opens','Aberturas 30d'],['plants','Plantas'],['signup','Cadastro']].map(([k,n])=>`<option value="${k}"${ST.o===k?' selected':''}>Ordenar: ${n}</option>`).join('')}</select><button class="btn" id="csv">⬇ Exportar CSV</button></div>
+  <div class="mut" style="margin-bottom:8px">${r.length} de ${(ST.d.users||[]).length} usuários</div>
+  <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>Usuário</th><th>Cadastro</th><th>Último acesso</th><th>Aberturas 30d</th><th>Conteúdo</th><th>Situação</th><th></th></tr></thead><tbody>${rows||'<tr><td colspan="7" class="empty">Nenhum usuário encontrado.</td></tr>'}</tbody></table></div>`;
+}
+function suporte(){
+  const L=ST.sp||[];if(!L.length)return '<div class="empty">Nenhuma mensagem de suporte.</div>';
+  return L.map(x=>`<div class="tk${x.status==='resolvido'?' done':''}"><div class="h"><b>Ticket #${x.id}</b><span class="mut">${fmtDT(x.created_at)}</span></div><div class="mut"><a href="mailto:${esc(x.email)}?subject=${encodeURIComponent('Re: Ticket #'+x.id+' · Brotar')}">${esc(x.email)}</a>${x.email_sent?' · confirmação enviada':' · sem e-mail de confirmação'}${x.app?' · '+esc(x.app):''}${x.status==='resolvido'?' · resolvido':''}</div><div class="m">${esc(x.message)}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${x.status==='resolvido'?`<button class="btn sm" data-sp="${x.id}:novo">Reabrir</button>`:`<button class="btn sm ok" data-sp="${x.id}:resolvido">Marcar como resolvido</button>`}<button class="btn sm bad" data-sp="${x.id}:excluir">Excluir</button></div></div>`).join('');
+}
+function sugest(){
+  const L=ST.sg||[];if(!L.length)return '<div class="empty">Nenhuma sugestão ainda.</div>';
+  const S=[['nova','Nova'],['vista','Vista'],['planejada','Planejada'],['feita','Feita']];
+  return L.map(x=>`<div class="tk"><div class="h"><b>${esc(x.email||'')}</b><span class="mut">${fmtDT(x.created_at)}</span></div><div class="m">${esc(x.text)}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${S.map(([k,n])=>`<button class="btn sm${x.status===k?' ok':''}" data-sg="${x.id}:${k}">${n}</button>`).join('')}<button class="btn sm bad" data-sg="${x.id}:excluir">Excluir</button></div></div>`).join('');
+}
+function receitas(){
+  const L=ST.rc||[];if(!L.length)return '<div class="empty">Nenhuma receita própria cadastrada pelos usuários ainda.</div>';
+  return `<div class="grid cols2">`+L.map(r=>{const it=Array.isArray(r.items)?r.items:[];const grp=(g,t)=>{const a=it.filter(i=>i.g===g);return a.length?`<div class="mut" style="margin:8px 0 2px;font-weight:700">${t}</div>`+a.map(i=>`<div class="row"><span>${esc(i.n||'')}</span><span>${esc(i.q||'')}</span></div>`).join(''):''};
+    const body=it.length?grp('base','Solo base')+grp('add','Insumos agrícolas'):`<div style="white-space:pre-wrap">${esc(r.rec||'')}</div>`;
+    const meta=[r.origem==='planta'?'Meio da planta':'Solo',r.litros?esc(r.litros)+' L':'',r.maturacao?esc(r.maturacao)+' dias de maturação':'',fmtD(r.updated_at)].filter(Boolean).join(' · ');
+    return card(esc(r.nome||'Sem nome'),body+(r.obs?`<div class="mut" style="margin-top:8px">Obs.: ${esc(r.obs)}</div>`:''),esc(r.email||'')+' · '+meta)}).join('')+`</div>`;
+}
+function exclusoes(){
+  const x=ST.dl;if(!x)return '<div class="empty">Sem dados.</div>';
+  const by=Object.fromEntries(Object.entries(x.by_reason||{}));
+  const rc=(x.recent||[]).map(r=>`<div class="tk"><div class="mut">${fmtD(r.created_at)} · ${esc(DELR[r.reason]||r.reason)} · ${r.days_as_user} dias de uso · ${r.plants} plantas</div>${r.detail?`<div class="m">${esc(r.detail)}</div>`:''}</div>`).join('');
+  return `<div class="grid cols2">${card('Motivos ('+(x.total||0)+' contas excluídas)',hbar(by,DELR))}</div><h3 style="margin:22px 0 10px">Últimas exclusões</h3>${rc||'<div class="empty">Nenhuma exclusão até agora.</div>'}`;
+}
+const TABS=[['geral','📊','Visão geral'],['relat','📈','Relatórios'],['users','👥','Usuários'],['sup','🛟','Suporte'],['sug','💡','Sugestões'],['rec','🧪','Receitas'],['del','🚪','Exclusões']];
+function view(){
+  if(!SESSION)return `<div class="gate"><h1>Painel do administrador</h1><p class="mut">Entre no Brotar com a sua conta de administrador e volte para esta página.</p><p><a class="btn pri" style="text-decoration:none;display:inline-block" href="${HOME}">Ir para o Brotar</a></p></div>`;
+  if(ST.busy&&!ST.ok&&!ST.err)return `<div class="gate"><span class="sp"></span><p class="mut">Carregando…</p></div>`;
+  if(!ST.ok)return `<div class="gate"><h1>Acesso restrito</h1><p class="mut">${esc(ST.err||'Esta página é só para o administrador do Brotar.')}</p><p><a class="btn pri" style="text-decoration:none;display:inline-block" href="${HOME}">Voltar para o Brotar</a></p></div>`;
+  const nsup=(ST.sp||[]).filter(x=>x.status!=='resolvido').length,body={geral,relat,users:usuarios,sup:suporte,sug:sugest,rec:receitas,del:exclusoes}[ST.tab]();
+  const T=TABS.find(x=>x[0]===ST.tab);
+  return `<div class="app"><aside class="side"><div class="brand">BROTAR<small>Painel do administrador</small></div><nav class="nav">${TABS.map(([k,ic,n])=>`<button data-tab="${k}" class="${ST.tab===k?'on':''}"><span>${ic}</span>${n}${k==='sup'&&nsup?`<span class="bd">${nsup}</span>`:''}</button>`).join('')}</nav><a class="back" href="${HOME}">← Voltar para o Brotar</a></aside>
+  <main class="main"><div class="top"><h1>${T[2]}</h1>${ST.tab==='relat'?'<button class="btn" id="print">🖨 Imprimir / salvar PDF</button>':''}<button class="btn" id="refresh">${ST.busy?'Atualizando…':'↻ Atualizar'}</button></div>${ST.err?`<div class="err">${esc(ST.err)}</div>`:''}${body}</main></div><div id="tt"></div>`;
+}
+function draw(){const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;root.innerHTML=view();if(id){const e=document.getElementById(id);if(e&&e.tagName==='INPUT'){e.focus();try{e.setSelectionRange(pos,pos)}catch(x){}}}}
+function toast(m){const t=document.getElementById('tt');if(!t)return;t.innerHTML=`<div class="toast">${esc(m)}</div>`;setTimeout(()=>{t.innerHTML=''},3000)}
+
+async function load(){
+  ST.busy=true;ST.err='';draw();
+  try{
+    await fresh();
+    const ok=await rpc('is_admin');
+    if(ok!==true){ST.ok=false;ST.busy=false;ST.err='Esta conta não é de administrador.';return draw()}
+    ST.ok=true;
+    const [d,r,sg,sp,rc,dl]=await Promise.all([rpc('admin_overview'),rpc('admin_report').catch(()=>null),rpc('admin_suggestions').catch(()=>[]),rpc('admin_support_list').catch(()=>[]),rpc('admin_recipes').catch(()=>[]),rpc('admin_deletions').catch(()=>null)]);
+    ST.d=d;ST.r=r;ST.sg=sg||[];ST.sp=sp||[];ST.rc=Array.isArray(rc)?rc:[];ST.dl=dl;
+  }catch(e){ST.err=e.msg||'Não foi possível carregar.';if(e.status===401||e.status===403){SESSION=null}}
+  ST.busy=false;draw();
+}
+function csv(){
+  const H=['email','cadastro','confirmado','ultimo_login','ultimo_acesso','modo','aberturas_hoje','aberturas_7d','aberturas_30d','aberturas_total','dias_ativos_30d','logins','instalado','plataforma','plantas','ambientes','tarefas','registros'];
+  const q=v=>{v=v==null?'':String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=ulist().map(x=>[x.email,x.created_at,x.confirmed?'sim':'nao',x.last_login||x.last_sign_in_at,x.last_open,x.mode,x.opens_today,x.opens_7d,x.opens_30d,x.opens_total,x.days_30d,x.logins_total,x.installed?'sim':'nao',x.platform,x.plants,x.envs,x.tasks,x.diary].map(q).join(','));
+  const b=new Blob(['\ufeff'+H.join(',')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='brotar-usuarios-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+root.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tab){ST.tab=d.tab;draw();window.scrollTo(0,0);return}
+  if(t.id==='refresh'){load();return}
+  if(t.id==='print'){window.print();return}
+  if(t.id==='csv'){csv();return}
+  try{
+    if(d.conf){await fresh();const ok=await rpc('admin_confirm_email',{uid:d.conf});toast(ok?'E-mail confirmado. A pessoa já pode entrar.':'Esse e-mail já estava confirmado.');load();return}
+    if(d.sp){const [id,st]=d.sp.split(':');await fresh();await rpc('admin_support_set',{p_id:+id,p_status:st});if(st==='excluir')ST.sp=ST.sp.filter(x=>String(x.id)!==id);else ST.sp.forEach(x=>{if(String(x.id)===id)x.status=st});draw();return}
+    if(d.sg){const [id,st]=d.sg.split(':');await fresh();await rpc('admin_set_suggestion',{p_id:id,p_status:st});if(st==='excluir')ST.sg=ST.sg.filter(x=>x.id!==id);else ST.sg.forEach(x=>{if(x.id===id)x.status=st});draw();return}
+  }catch(er){toast(er.msg||'Erro')}
+});
+root.addEventListener('input',e=>{if(e.target.id==='q'){ST.q=e.target.value;draw()}});
+root.addEventListener('change',e=>{if(e.target.id==='f'){ST.f=e.target.value;draw()}if(e.target.id==='o'){ST.o=e.target.value;draw()}});
+if(SESSION)load();else draw();
+})();
+</script>
+</body>
+</html>
