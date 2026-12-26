@@ -1082,7 +1082,11 @@ body nav.tabs{scrollbar-width:none;overflow-x:hidden}
 body nav.tabs::-webkit-scrollbar{display:none}
 body nav.tabs:not(:hover):not(:focus-within){width:76px;padding:18px 0;align-items:center}
 body nav.tabs:not(:hover):not(:focus-within) button{margin-left:auto;margin-right:auto}
-body nav.tabs:not(:hover):not(:focus-within)::before,body nav.tabs:not(:hover):not(:focus-within)::after{display:none}
+body nav.tabs:not(:hover):not(:focus-within)::after{display:none}
+body nav.tabs:not(:hover):not(:focus-within)::before{content:"B";font-size:32px;padding:2px 0;margin:0;text-align:center;width:100%}
+body nav.tabs button[data-go="home"]{margin-top:auto}
+body nav.tabs .themebtn{margin-top:auto}
+body nav.tabs .themebtn + .themebtn{margin-top:6px}
 body nav.tabs:not(:hover):not(:focus-within) button{justify-content:center;padding:12px 0;gap:0;width:52px}
 body nav.tabs:not(:hover):not(:focus-within) button span:not(.nacc){display:none}
 body nav.tabs:not(:hover):not(:focus-within) .themebtn::after{display:none}
