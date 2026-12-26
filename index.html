@@ -1078,7 +1078,10 @@ body > div[role="status"]{left:calc(var(--navw) + 16px)!important;right:16px!imp
 body nav.tabs button.navtog{display:none}
 body nav.tabs{transition:width .18s ease,padding .18s ease,box-shadow .18s ease}
 body nav.tabs:hover,body nav.tabs:focus-within{width:230px;box-shadow:8px 0 28px rgba(0,0,0,.22)}
-body nav.tabs:not(:hover):not(:focus-within){width:76px;padding:18px 10px;align-items:center}
+body nav.tabs{scrollbar-width:none;overflow-x:hidden}
+body nav.tabs::-webkit-scrollbar{display:none}
+body nav.tabs:not(:hover):not(:focus-within){width:76px;padding:18px 0;align-items:center}
+body nav.tabs:not(:hover):not(:focus-within) button{margin-left:auto;margin-right:auto}
 body nav.tabs:not(:hover):not(:focus-within)::before,body nav.tabs:not(:hover):not(:focus-within)::after{display:none}
 body nav.tabs:not(:hover):not(:focus-within) button{justify-content:center;padding:12px 0;gap:0;width:52px}
 body nav.tabs:not(:hover):not(:focus-within) button span:not(.nacc){display:none}
