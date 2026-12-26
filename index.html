@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="dark">
 <head>
+<script>try{var __t=localStorage.getItem("diario-tema");if(__t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 <!-- © 2026 Brotar. Todos os direitos reservados. -->
 <meta name="copyright" content="© 2026 Brotar. Todos os direitos reservados.">
 <meta charset="utf-8">
@@ -1481,7 +1482,7 @@ function dateHero(){const d=new Date(today()+'T00:00'),cap=x=>x[0].toUpperCase()
 let LASTDAY=today();setInterval(()=>{const t=today();if(t!==LASTDAY){LASTDAY=t;H.sel=t;if(!modal&&!['INPUT','TEXTAREA','SELECT'].includes((document.activeElement||{}).tagName))render()}},30000);
 function homeView(){
   const t=today(),s=t,d=new Date(s+'T00:00'),st=addDays(s,-d.getDay()),g=mgrp(s);
-  return `<header class="top" style="align-items:center"><div class="hgr">${(CM.me&&CM.me.display_name)||S.nick?'Olá, '+esc((CM.me&&CM.me.display_name)||S.nick)+' 👋':'Olá 👋'}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap;flex-shrink:0;justify-content:flex-end">${SESSION?'<button class="sugbtn" data-opensug="1">💡 Sugestão</button>':''}<button class="hbell" data-go="notif" aria-label="Notificações${unreadN()?' ('+unreadN()+' novas)':''}">${ui('bell','')}${unreadN()?'<span class="nbadge">'+unreadN()+'</span>':''}</button></div></header>${dateHero()}
+  return `<header class="top" style="align-items:center"><div class="hgr">${(CM.me&&CM.me.display_name)||S.nick?'Olá, '+esc((CM.me&&CM.me.display_name)||S.nick)+' 👋':'Olá 👋'}</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap;flex-shrink:0;justify-content:flex-end">${SESSION?'<button class="sugbtn" data-opensug="1">💡 Sugestão</button>':''}<button class="hbell" data-themetog="1" aria-label="${THEME==='dark'?'Mudar para o tema claro':'Mudar para o tema escuro'}">${THEME==='dark'?THSUN:THMOON}</button><button class="hbell" data-go="notif" aria-label="Notificações${unreadN()?' ('+unreadN()+' novas)':''}">${ui('bell','')}${unreadN()?'<span class="nbadge">'+unreadN()+'</span>':''}</button></div></header>${dateHero()}
   <button class="moonbtn" data-moon="1" aria-expanded="${HMOON}"><span>${MGI[g]}</span><b>${MG[g]}</b><small>${HMOON?'Fechar':'Ver fases da lua'}</small></button>${HMOON?moonPanel(s):''}
   <div class="wx" id="wx">${wxHtml()}</div>${(setTimeout(wxBoot,0),'')}
   ${seaHome()}`;
@@ -2762,7 +2763,7 @@ function contaModal(){
   <div class="phd"><span class="pav" aria-hidden="true">${avImg()||pib}</span><h3 class="pnm">${esc(un)}</h3>${S.bio?`<p class="pbio">${esc(S.bio)}</p>`:`<p class="pbio mut">Conte um pouco sobre o seu cultivo.</p>`}${S.loc?`<div class="ploc">${pin}<span>${esc(S.loc)}</span></div>`:''}</div>
   <div class="pst"><div><b>${pl.length}</b><span>Plantas</span></div><div><b>${(S.envs||[]).length}</b><span>Ambientes</span></div><div><b>${(S.diary||[]).length}</b><span>Registros</span></div></div>
   <div class="pbt"><button data-uedit="1">${edI}<span>Editar perfil</span></button><button data-pshare="1">${shI}<span>Compartilhar perfil</span></button></div>
-  ${acc}<div class="ccard" style="padding:4px 16px">${nt}<button class="crow" data-tour="1">${ic.tour}<span>Tour pelo app</span>${ch}</button><button class="crow" data-modal="sup">${ic.doc}<span>Falar com o suporte</span>${ch}</button>${canInstall()?`<button class="crow" data-install="1">${ic.phone}<span>Instalar o app no celular</span>${ch}</button>`:''}</div>
+  ${acc}<div class="ccard" style="padding:4px 16px">${nt}<button class="crow" data-themetog="1">${THEME==='dark'?THSUN:THMOON}<span>Tema ${THEME==='dark'?'escuro · mudar para claro':'claro · mudar para escuro'}</span>${ch}</button><button class="crow" data-tour="1">${ic.tour}<span>Tour pelo app</span>${ch}</button><button class="crow" data-modal="sup">${ic.doc}<span>Falar com o suporte</span>${ch}</button>${canInstall()?`<button class="crow" data-install="1">${ic.phone}<span>Instalar o app no celular</span>${ch}</button>`:''}</div>
   <button class="cdoe" data-modal="doar"><span style="font-size:22px">💚</span><span>Doe e ajude o projeto</span><span class="ch">›</span></button>
   <div class="ccard" style="padding:4px 16px"><button class="crow" data-modal="legalT">${ic.doc}<span>Termos de Uso</span>${ch}</button><button class="crow" data-modal="legalP">${ic.shield}<span>Política de Privacidade</span>${ch}</button></div>
   <div class="cpr" style="margin:18px 0 14px;text-align:center">© 2026 Brotar. Todos os direitos reservados.</div>
@@ -2797,9 +2798,10 @@ function renderPending(){
 function addPending(files){
   Promise.all(files.map(shrink)).then(srcs=>{PENDING.push(...srcs);renderPending()}).catch(()=>toast('Não foi possível ler a imagem.'));
 }
-let THEME='dark',LAST='';
-try{localStorage.setItem('diario-tema','dark');localStorage.setItem('diario-tema-v2','1')}catch(e){}
-function applyTheme(){if(LAST===THEME)return;LAST=THEME;document.documentElement.setAttribute('data-theme',THEME);try{if(window.AndroidTheme)AndroidTheme.setDark(THEME==='dark')}catch(e){}}
+let THEME='dark',LAST='';try{const t=localStorage.getItem('diario-tema');if(t==='light'||t==='dark')THEME=t}catch(e){}
+const THSUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',THMOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function themeToggle(){THEME=THEME==='dark'?'light':'dark';try{localStorage.setItem('diario-tema',THEME)}catch(e){}LAST='';applyTheme();render()}
+function applyTheme(){if(LAST===THEME)return;LAST=THEME;document.documentElement.setAttribute('data-theme',THEME);try{const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',THEME==='dark'?'#0A1D15':'#EAF5EF')}catch(e){}try{if(window.AndroidTheme)AndroidTheme.setDark(THEME==='dark')}catch(e){}}
 const toast=m=>{const d=document.createElement('div');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;max-width:520px;margin:0 auto;background:#10281D;color:#fff;padding:12px 16px;border-radius:12px;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3500)};
 const val=id=>(document.getElementById(id)||{}).value||'';
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};img.onerror=rej;img.src=u})}
@@ -3501,6 +3503,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   const d=t.dataset;
   if(d.cm){cmAct(d,t);return}
+  if(d.themetog){themeToggle();return}
   if(d.wx){wxLoad(false);return}
   if(d.mode){MSEL=d.mode;document.querySelectorAll('.mopt').forEach(b=>b.classList.toggle('on',b.dataset.mode===MSEL));nickBtn();return}
   if(d.tourgo){modal=null;render();tourStart();return}
