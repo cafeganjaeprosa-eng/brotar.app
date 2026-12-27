@@ -2795,7 +2795,7 @@ function themeToggle(){THEME=THEME==='dark'?'light':'dark';try{localStorage.setI
 function applyTheme(){if(LAST===THEME)return;LAST=THEME;document.documentElement.setAttribute('data-theme',THEME);try{const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',THEME==='dark'?'#0A1D15':'#EAF5EF')}catch(e){}try{if(window.AndroidTheme)AndroidTheme.setDark(THEME==='dark')}catch(e){}}
 const toast=m=>{const d=document.createElement('div');d.textContent=m;d.setAttribute('role','status');d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;max-width:520px;margin:0 auto;background:#10281D;color:#fff;padding:12px 16px;border-radius:12px;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3500)};
 const val=id=>(document.getElementById(id)||{}).value||'';
-function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.78))};img.onerror=rej;img.src=u})}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1440/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.84))};img.onerror=rej;img.src=u})}
 
 const PIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const SIGN={},SIGT={},SIGF={},SPQ=new Set();let HEROQ=false,PSYNC=false,PLAST=0;
@@ -2818,7 +2818,7 @@ function fillSp(){
   if(need.length)signPaths(need);
 }
 function d2b(u){const b=u.split(',')[1],bin=atob(b),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
-function mkThumb(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,360/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('thumb')),'image/jpeg',.72)};im.onerror=()=>rej(new Error('img'));im.src=src})}
+function mkThumb(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('thumb')),'image/jpeg',.8)};im.onerror=()=>rej(new Error('img'));im.src=src})}
 async function stUp(path,blob){const r=await fetch(SB+'/storage/v1/object/fotos/'+path,{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SESSION.access_token,'Content-Type':'image/jpeg','x-upsert':'true'},body:blob});if(!r.ok){const e=new Error('upload '+r.status);e.status=r.status;throw e}}
 async function stDel(paths){if(!paths.length)return;const r=await fetch(SB+'/storage/v1/object/fotos',{method:'DELETE',headers:{apikey:SBK,Authorization:'Bearer '+SESSION.access_token,'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths})});if(!r.ok){const e=new Error('del '+r.status);e.status=r.status;throw e}}
 const PDEL=()=>{try{return JSON.parse(LS.get('diario-fotos-del')||'[]')}catch(e){return[]}};
@@ -3131,7 +3131,7 @@ function cmLike(it){return `<button class="cm-lk${it.liked?' on':''}" data-cm="l
 function cmCard(it){
   const mine=CM.me&&it.handle===CM.me.handle,n=+it.comments||0,sub=[it.name&&it.name!==it.handle?it.name:'',cmDate(it.date)].filter(Boolean).join(' · ');
   return `<article class="cm-card"><div class="cm-hd"><button class="cm-who" data-cm="prof" data-a="${esc(it.handle)}">${cmAv(it.name,it.handle,'',it.avatar)}<span class="cm-wt"><b>${esc(it.handle)}</b>${sub?`<span class="meta">${esc(sub)}</span>`:''}</span></button>${mine?'':`<button class="cm-more" data-cm="menu" data-a="${esc(it.id)}" aria-label="Mais opções">${cmI.more}</button>`}</div>
-<button class="cm-pic" data-cm="open" data-a="${esc(it.id)}" aria-label="Abrir foto"><img ${cmSp(it.thumb||it.path)} alt="${esc(it.note||it.plant||'Foto')}">${cmVi(it)}${cmPtag(it.plant,it.age,it.stage)}</button>
+<button class="cm-pic" data-cm="open" data-a="${esc(it.id)}" aria-label="Abrir foto"><img ${cmSp(it.path||it.thumb)} loading="lazy" decoding="async" alt="${esc(it.note||it.plant||'Foto')}">${cmVi(it)}${cmPtag(it.plant,it.age,it.stage)}</button>
 <div class="cm-bd"><div class="cm-act">${cmLike(it)}<button class="cm-cc" data-cm="open" data-a="${esc(it.id)}" aria-label="Comentários">${cmI.chat}<span>${n}</span></button></div>${it.note?`<div class="cm-nt"><b>${esc(it.handle)}</b> ${esc(it.note)}</div>`:''}</div></article>`;
 }
 function cmFeedHtml(tab){
