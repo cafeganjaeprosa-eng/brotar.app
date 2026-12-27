@@ -1053,7 +1053,10 @@ button.cm-hgi{position:relative;aspect-ratio:9/16;padding:0;min-height:0;border:
 .cm-sv{position:fixed;inset:0;z-index:200;background:#000;display:flex;justify-content:center}
 .svc{position:relative;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;color:#fff}
 .svbars{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:4px;z-index:3}
-.svb{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}.svb i{display:block;height:100%;width:0;background:#fff}.svb i.f{width:100%}.svb i.a{animation:svp 5s linear forwards paused}.svc.run .svb i.a{animation-play-state:running}.cm-sv.hold .svb i.a{animation-play-state:paused}
+.svb{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}.svb i{display:block;height:100%;width:0;background:#fff}.svb i.f{width:100%}.svb i.a{animation:svp 5s linear forwards paused}.svc.run .svb i.a{animation-play-state:running}.cm-sv.hold .svb i.a,.cm-sv.ask .svb i.a{animation-play-state:paused}
+.svf{flex:0 0 auto;display:flex;justify-content:flex-end;padding:10px 14px calc(12px + env(safe-area-inset-bottom));transition:opacity .15s}.cm-sv.hold .svf{opacity:0;transition-delay:.2s}
+.svf button{display:flex;align-items:center;gap:8px;width:auto;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:600;box-shadow:none}.svf svg{width:20px;height:20px}
+.svask{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:20px 16px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;background:var(--surface);color:var(--ink)}.svask b{font-size:18px}.svask span{font-size:14px;color:var(--muted);line-height:1.4}.svask button{width:100%;min-height:48px}
 .cm-sv,.cm-sv *,.cm-hls1,.cm-hgi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}.cm-sv{touch-action:none}.svm img,.svm video{pointer-events:none}.svbars,.svh{transition:opacity .15s}.cm-sv.hold .svbars,.cm-sv.hold .svh{opacity:0;transition-delay:.2s}
 @media print{.cm-sv{display:none!important}}
 @keyframes svp{from{width:0}to{width:100%}}
@@ -3344,22 +3347,42 @@ async function cmStoryGo(){
     p.busy=false;p.err=e&&e.msg?cmErr(e):'Não foi possível enviar o story. Verifique a internet e tente de novo.';if(modal&&modal.k==='cmstory')render();
   }
 }
-const STV={el:null,ui:0,ii:0,tm:null,tok:0,dc:false,hold:false,left:0,t0:0,dn:0,sup:0};
+const STV={el:null,ui:0,ii:0,tm:null,tok:0,dc:false,hold:false,left:0,t0:0,dn:0,sup:0,ask:false,busy:false};
 /* tempo do story: pausa enquanto a pessoa segura */
 function svRun(on){const c=STV.el&&STV.el.querySelector('.svc');if(c)c.classList.toggle('run',on)}
-function svTimer(ms){clearTimeout(STV.tm);STV.left=ms;STV.t0=0;if(STV.hold)return;STV.t0=Date.now();const k=STV.tok;STV.tm=setTimeout(()=>{if(k===STV.tok){STV.left=0;svNext()}},ms)}
+function svTimer(ms){clearTimeout(STV.tm);STV.left=ms;STV.t0=0;if(STV.hold||STV.ask)return;STV.t0=Date.now();const k=STV.tok;STV.tm=setTimeout(()=>{if(k===STV.tok){STV.left=0;svNext()}},ms)}
 function svStop(){clearTimeout(STV.tm);STV.left=0;STV.t0=0}
 function svDown(e){
-  if(!STV.el||(e.pointerType==='mouse'&&e.button!==0)||e.target.closest('[data-sv]')||STV.hold)return;
+  if(!STV.el||(e.pointerType==='mouse'&&e.button!==0)||e.target.closest('[data-sv],.svask')||STV.hold||STV.ask)return;
   STV.hold=true;STV.dn=Date.now();STV.el.classList.add('hold');
-  if(STV.t0){clearTimeout(STV.tm);STV.left=Math.max(0,STV.left-(Date.now()-STV.t0));STV.t0=0}
-  const v=STV.el.querySelector('video');if(v)v.pause();
+  svFreeze();
+}
+function svFreeze(){if(STV.t0){clearTimeout(STV.tm);STV.left=Math.max(1,STV.left-(Date.now()-STV.t0));STV.t0=0}const v=STV.el.querySelector('video');if(v)v.pause()}
+function svThaw(){if(STV.left>0)svTimer(STV.left);const v=STV.el&&STV.el.querySelector('video');if(v&&!v.ended)v.play().catch(()=>{})}
+function svAsk(on){
+  if(!STV.el||STV.busy)return;STV.ask=on;STV.el.classList.toggle('ask',on);const o=STV.el.querySelector('.svask');if(o)o.remove();
+  if(!on){svThaw();return}
+  svFreeze();const d=document.createElement('div');d.className='svask';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Excluir story');
+  d.innerHTML='<b>Excluir este story?</b><span>Ele some para todos, também dos seus destaques. Não dá para desfazer.</span><button class="danger" data-sv="delyes">Excluir</button><button class="ghost" data-sv="delno">Cancelar</button>';
+  STV.el.querySelector('.svc').appendChild(d);d.querySelector('[data-sv="delno"]').focus();
+}
+async function svDelete(){
+  const u=svList()[STV.ui],it=u&&u.items[STV.ii];if(!it||STV.busy)return;STV.busy=true;
+  const b=STV.el.querySelector('[data-sv="delyes"]');if(b){b.disabled=true;b.textContent='Excluindo…'}
+  try{
+    const pa=await cmRpc('story_del',{p_id:it.id});if(pa)stDelB('stories',[pa]).catch(()=>{});
+    if(CM.st&&CM.st.users){CM.st.users.forEach(x=>{x.items=x.items.filter(i=>i.id!==it.id)});CM.st.users=CM.st.users.filter(x=>x.items.length)}
+    CM.stSig='';if(CM.hls&&CM.me)delete CM.hls[CM.me.handle];
+    STV.busy=false;toast('Story excluído.');if(!STV.el)return;
+    if(STV.hl){STV.hl[0].items=STV.hl[0].items.filter(i=>i.id!==it.id);if(!STV.hl[0].items.length){svClose();return}}
+    const L=svList(),k=L.findIndex(x=>x.handle===u.handle);if(k<0){svClose();return}
+    svShow(k,Math.min(STV.ii,L[k].items.length-1));
+  }catch(e){STV.busy=false;toast(cmErr(e));svAsk(false)}
 }
 function svUp(){
   if(!STV.hold)return;STV.hold=false;if(Date.now()-STV.dn>250)STV.sup=Date.now();
   if(!STV.el)return;STV.el.classList.remove('hold');
-  if(STV.left>0)svTimer(STV.left);
-  const v=STV.el.querySelector('video');if(v&&!v.ended)v.play().catch(()=>{});
+  svThaw();
 }
 window.addEventListener('pointerup',svUp);window.addEventListener('pointercancel',svUp);window.addEventListener('blur',svUp);
 ['contextmenu','dragstart','copy'].forEach(n=>document.addEventListener(n,e=>{const t=e.target;if(STV.el||(t&&t.closest&&t.closest('.cm-hls1,.cm-hgi')))e.preventDefault()},true));
@@ -3380,7 +3403,7 @@ function svOpen(handle){
   svMount();
   const u=L[ui];let first=u.items.findIndex(x=>!STSEEN.has(x.id));if(first<0)first=0;svShow(ui,first);
 }
-function svClose(quiet){svStop();STV.hold=false;STV.tok++;STV.hl=null;if(STV.el){STV.el.remove();STV.el=null}document.body.style.overflow='';if(!quiet)cmRe()}
+function svClose(quiet){svStop();STV.hold=false;STV.ask=false;STV.tok++;STV.hl=null;if(STV.el){STV.el.remove();STV.el=null}document.body.style.overflow='';if(!quiet)cmRe()}
 function svNext(){svShow(STV.ui,STV.ii+1)}
 function svPrev(){svShow(STV.ui,STV.ii-1)}
 async function svClick(e){
@@ -3390,14 +3413,11 @@ async function svClick(e){
     if(a==='x'){svClose();return}
     if(a==='prof'){const h=b.dataset.h;svClose(true);cmAct({cm:'prof',a:h},null);return}
     if(a==='hedit'){const h=b.dataset.h;svClose(true);hlEdit(h);return}
-    if(a==='del'){if(!STV.dc){STV.dc=true;b.textContent='Excluir?';setTimeout(()=>{STV.dc=false;if(b.isConnected)b.textContent='🗑'},3000);return}
-      const L=svList(),u=L[STV.ui],it=u&&u.items[STV.ii];if(!it)return;svStop();
-      try{const pa=await cmRpc('story_del',{p_id:it.id});if(pa)stDelB('stories',[pa]).catch(()=>{});
-        CM.st.users.forEach(x=>{x.items=x.items.filter(i=>i.id!==it.id)});CM.st.users=CM.st.users.filter(x=>x.items.length);CM.stSig='';if(CM.hls&&CM.me)delete CM.hls[CM.me.handle];
-        const L2=svList();if(!L2.find(x=>x.handle===u.handle)){svClose();return}svShow(STV.ui,Math.min(STV.ii,L2[STV.ui].items.length-1))}
-      catch(err){toast(cmErr(err));svShow(STV.ui,STV.ii)}
-      return}
+    if(a==='del'){svAsk(true);return}
+    if(a==='delno'){svAsk(false);return}
+    if(a==='delyes'){svDelete();return}
     return}
+  if(STV.ask)return;
   const r=STV.el.getBoundingClientRect(),x=e.clientX-r.left;if(x<r.width*.33)svPrev();else svNext();
 }
 async function svShow(ui,ii){
@@ -3405,18 +3425,18 @@ async function svShow(ui,ii){
   if(ii>=(L[ui]?L[ui].items.length:0)){ui++;ii=0}
   if(ii<0){if(ui>0){ui--;ii=L[ui].items.length-1}else ii=0}
   const u=L[ui];if(!u||!STV.el){svClose();return}
-  svStop();STV.ui=ui;STV.ii=ii;STV.dc=false;const tok=++STV.tok,it=u.items[ii];stSeen(it.id);
+  svStop();STV.ask=false;STV.el.classList.remove('ask');STV.ui=ui;STV.ii=ii;STV.dc=false;const tok=++STV.tok,it=u.items[ii];stSeen(it.id);
   const bars=u.items.map((x,k)=>`<span class="svb"><i class="${k<ii?'f':k===ii?'a':''}"></i></span>`).join('');
-  STV.el.innerHTML=`<div class="svc"><div class="svbars">${bars}</div><div class="svh"><button class="svw" data-sv="prof" data-h="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span><b>${esc(u.title||(u.me?'Seu story':u.handle))}</b> <small>${esc(cmAgo(it.at))}</small></span></button><span class="svx">${u.hid?(u.me?`<button data-sv="hedit" data-h="${esc(u.hid)}" aria-label="Editar destaque">✎</button>`:''):u.me?'<button data-sv="del" aria-label="Excluir story">🗑</button>':''}<button data-sv="x" aria-label="Fechar">✕</button></span></div><div class="svm"><span class="svl">Carregando…</span></div></div>`;
+  STV.el.innerHTML=`<div class="svc"><div class="svbars">${bars}</div><div class="svh"><button class="svw" data-sv="prof" data-h="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span><b>${esc(u.title||(u.me?'Seu story':u.handle))}</b> <small>${esc(cmAgo(it.at))}</small></span></button><span class="svx">${u.hid?(u.me?`<button data-sv="hedit" data-h="${esc(u.hid)}" aria-label="Editar destaque">✎</button>`:''):''}<button data-sv="x" aria-label="Fechar">✕</button></span></div><div class="svm"><span class="svl">Carregando…</span></div>${u.me?'<div class="svf"><button data-sv="del"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Excluir</button></div>':''}</div>`;
   const m=STV.el.querySelector('.svm'),bar=()=>STV.el&&STV.el.querySelector('.svb i.a');
   let url;try{url=await signB('stories',it.path)}catch(e){if(tok===STV.tok){m.innerHTML='<span class="svl">Não foi possível abrir este story.</span>';svTimer(2000)}return}
   if(tok!==STV.tok)return;
   if(it.kind==='video'){
     const v=document.createElement('video');v.playsInline=true;v.autoplay=true;v.disablePictureInPicture=true;v.disableRemotePlayback=true;v.setAttribute('controlslist','nodownload');v.src=url;
     v.onloadedmetadata=()=>{if(tok!==STV.tok)return;const b=bar();if(b)b.style.animationDuration=Math.max(1,v.duration)+'s'};
-    v.onplaying=()=>{if(tok!==STV.tok)return;const l=m.querySelector('.svl');if(l)l.remove();if(STV.hold){v.pause();return}svRun(true)};v.onwaiting=v.onpause=()=>{if(tok===STV.tok)svRun(false)};
+    v.onplaying=()=>{if(tok!==STV.tok)return;const l=m.querySelector('.svl');if(l)l.remove();if(STV.hold||STV.ask){v.pause();return}svRun(true)};v.onwaiting=v.onpause=()=>{if(tok===STV.tok)svRun(false)};
     v.onended=()=>{if(tok===STV.tok)svNext()};v.onerror=()=>{if(tok===STV.tok){m.innerHTML='<span class="svl">Não foi possível abrir este story.</span>';svTimer(2000)}};
-    m.appendChild(v);v.play().catch(e=>{if(tok!==STV.tok||STV.hold||(e&&e.name==='AbortError'))return;v.muted=true;v.play().catch(()=>{})});
+    m.appendChild(v);v.play().catch(e=>{if(tok!==STV.tok||STV.hold||STV.ask||(e&&e.name==='AbortError'))return;v.muted=true;v.play().catch(()=>{})});
   }else{
     const im=new Image();im.alt='Story';im.draggable=false;
     im.onload=()=>{if(tok!==STV.tok)return;m.innerHTML='';m.appendChild(im);const b=bar();if(b)b.style.animationDuration='5s';svRun(true);svTimer(5000)};
