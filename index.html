@@ -1059,6 +1059,33 @@ button.cm-stb{flex:0 0 70px;display:flex;flex-direction:column;align-items:cente
 .cm-str{display:block;padding:3px;border-radius:50%;background:conic-gradient(var(--accent),#F7C948,var(--accent))}
 .cm-str .cm-av{display:block;border:3px solid var(--bg);box-sizing:content-box}
 .cm-stn{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Configuracoes do perfil */
+.cm-set2{display:block}
+.cm-sth h2{margin:6px 0 10px;font-size:24px}
+.cm-sh{margin:18px 4px 6px;font-size:12.5px;color:var(--muted)}
+button.cm-si{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 2px;padding:13px 12px;border:0;border-radius:14px;background:transparent;color:var(--ink);font-size:15.5px;font-weight:500;text-align:left;box-shadow:none;min-height:0}
+button.cm-si svg{width:24px;height:24px;flex:0 0 24px}
+button.cm-si span{flex:1}
+button.cm-si em{font-style:normal;font-size:13px;color:var(--muted)}
+button.cm-si i{font-style:normal;color:var(--muted);font-size:22px;line-height:1}
+button.cm-si.on{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+button.cm-si.dg{color:#e5584a}
+.cm-sc{padding:4px 2px 30px}
+.cm-sht{margin:8px 0 14px;font-size:21px}
+.cm-set2.hs .cm-sn{display:none}
+.cm-set2:not(.hs) .cm-sc{display:none}
+.cm-edcard{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}
+.cm-edcard .cm-av{flex:0 0 auto}
+.cm-edt{flex:1;display:flex;flex-direction:column;min-width:0}
+.cm-edcard .cm-edb{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.cm-sw{display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);margin:0 0 14px}
+.cm-sw>div{flex:1}
+button.cm-tg{position:relative;flex:0 0 auto;width:50px;height:30px;padding:0;margin:0;border-radius:99px;border:0;background:var(--line);box-shadow:none;min-height:0;transition:background .15s}
+button.cm-tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+button.cm-tg.on{background:var(--accent)}
+button.cm-tg.on i{transform:translateX(20px)}
+.cm-sn2{padding:4px 4px 0}
+.cm-rqb{display:flex;gap:6px}
 /* Layout de computador */
 @media (min-width:900px) and (hover:hover) and (pointer:fine) and (display-mode:browser){
 html{scroll-padding-top:0;--navw:76px}
@@ -1144,6 +1171,11 @@ main:not(.am):has(> .vcard) > .vcard{grid-column:auto;margin-bottom:20px}
 .cm-pic img{aspect-ratio:1}
 .cm-sheet .full{max-height:52vh}
 .cm-ig .cm-hint{max-width:600px}
+/* configuracoes em duas colunas */
+.cm-set2{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;align-items:start}
+.cm-set2 .cm-sn,.cm-set2.hs .cm-sn,.cm-set2 .cm-sc,.cm-set2:not(.hs) .cm-sc{display:block}
+.cm-sbk{display:none}
+.cm-sc{max-width:620px}
 /* perfil estilo rede social */
 .cm-igt{gap:72px;margin:8px 0 26px;align-items:center}
 .cm-igav{flex-basis:166px;width:166px;height:166px;padding:4px;margin-left:20px}
@@ -3183,7 +3215,7 @@ function cmSearchHtml(){
   if(CM.rbusy)r=cmSkel();
   else if(CM.rerr)r=`<div class="cm-err" role="alert">${esc(CM.rerr)}</div>`;
   else if(CM.res&&!CM.res.length)r='<div class="empty">Ninguém encontrado. Confira o nome ou o @usuário.</div>';
-  else if(CM.res)r=CM.res.map(u=>{const me=CM.me&&u.handle===CM.me.handle;return `<div class="cm-row"><button class="cm-who" data-cm="prof" data-a="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></button>${me?'<span class="meta">Você</span>':`<button class="small${u.follows?' ghost':''}" data-cm="fol" data-a="${esc(u.handle)}">${u.follows?'Seguindo':'Seguir'}</button>`}</div>`}).join('');
+  else if(CM.res)r=CM.res.map(u=>{const me=CM.me&&u.handle===CM.me.handle;return `<div class="cm-row"><button class="cm-who" data-cm="prof" data-a="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></button>${me?'<span class="meta">Você</span>':`<button class="small${u.follows||u.requested?' ghost':''}" data-cm="fol" data-a="${esc(u.handle)}">${u.follows?'Seguindo':u.requested?'Solicitado':'Seguir'}</button>`}</div>`}).join('');
   else r='<div class="empty">Digite pelo menos 2 letras do nome ou do @usuário.</div>';
   return `<div class="cm-sr"><input id="cm-q" value="${esc(cmV('cm-q'))}" placeholder="Nome ou @usuário" maxlength="40" autocomplete="off" autocapitalize="off" aria-label="Buscar pessoas"><button data-cm="search">Buscar</button></div>${r}`;
 }
@@ -3211,7 +3243,7 @@ function cmOtherHtml(){
   const cur=seen.has(CM.hl)?CM.hl:'',items=[...seen].map(([n,x])=>({k:n,n,sp:cmSp(x.thumb||x.path)}));
   const list=cur?ph.filter(x=>String(x.plant||'').trim()===cur):ph;
   return `${back}<section class="cm-ig">${cmHead(`<span class="cm-igav">${cmAv(p.name,p.handle,'xl',p.avatar)}</span>`,p.handle,p.name,cmStat(p.posts!=null?p.posts:ph.length,'publicações')+cmStat(p.followers,'seguidores')+cmStat(p.following,'seguindo'),p.bio)}
-${p.me?'':`<div class="cm-btns"><button class="${p.follows?'ghost':''}" data-cm="fol" data-a="${esc(p.handle)}">${p.follows?'Seguindo':'Seguir'}</button><button class="ghost cm-more cm-bx" data-cm="menu" data-h="${esc(p.handle)}" aria-label="Mais opções">${cmI.more}</button></div>`}${cmHlRow(items,cur,false)}</section>${cmTabs(false)}${cmGrid(list,'')}`;
+${p.me?'':`<div class="cm-btns"><button class="${p.follows||p.requested?'ghost':''}" data-cm="fol" data-a="${esc(p.handle)}">${p.follows?'Seguindo':p.requested?'Solicitado':'Seguir'}</button><button class="ghost cm-more cm-bx" data-cm="menu" data-h="${esc(p.handle)}" aria-label="Mais opções">${cmI.more}</button></div>`}${p.locked?'':cmHlRow(items,cur,false)}</section>${p.locked?`<div class="cm-emp">${cmIc.lock}<b>Esta conta é privada</b><span>${p.requested?'Seu pedido foi enviado. Você verá as fotos quando for aceito.':'Siga esta conta para ver as fotos.'}</span></div>`:cmTabs(false)+cmGrid(list,'')}`;
 }
 function cmHead(av,handle,name,stats,bio){
   return `<div class="cm-igt">${av}<div class="cm-hi"><h2 class="cm-hh">@${esc(handle)}</h2>${name&&name!==handle?`<div class="cm-nm">${esc(name)}</div>`:''}<div class="cm-stats">${stats}</div></div></div>${bio?`<p class="cm-bio">${esc(bio)}</p>`:''}`;
@@ -3226,16 +3258,65 @@ function cmOwnData(){
   return {row:cmHlRow(pl,cur,true),tabs:CM.me?cmTabs(true):'',grid:list.length?'<div class="cm-g">'+list.map(cmThumb).join('')+'</div>':`<div class="cm-emp">${cmIc.cam}<b>Nenhuma foto aqui ainda</b><span>${em}</span></div>`};
 }
 function cmMineHtml(){
+  if(CM.set)return cmSettingsHtml();
   const me=CM.me,g=cmOwnData();
   const blk=CM.bbusy&&!CM.blk?cmSkel():CM.berr&&!CM.blk?cmErrBox(CM.berr,'bretry'):!(CM.blk||[]).length?'<div class="meta">Você não bloqueou ninguém.</div>':CM.blk.map(u=>`<div class="cm-row"><span class="cm-who" style="cursor:default">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></span><button class="small ghost" data-cm="unblk" data-a="${esc(u.handle)}">Desbloquear</button></div>`).join('');
   return `<section class="cm-ig">${cmHead(`<label class="cm-igav" aria-label="Alterar foto de perfil">${cmAv(me.display_name,me.handle,'xl',me.avatar_path)}<span class="cm-avp" aria-hidden="true">${CM.avBusy?'…':'+'}</span><input id="cm-avf" class="vh" type="file" accept="image/*" aria-label="Alterar foto de perfil"></label>`,me.handle,me.display_name,cmStat(me.posts,'publicações')+cmStat(me.followers,'seguidores')+cmStat(me.following,'seguindo'),me.bio)}
-<div class="cm-btns"><button class="ghost" data-cm="edit">Editar perfil</button><button class="ghost cm-add" data-modal="photo">Adicionar foto</button></div>${cmShareBar()}<div class="meta" id="pstat" style="margin:0 0 8px">${pstatHtml()}</div>${g.row}</section>${g.tabs}${g.grid}
-<details class="cm-set"><summary>Configurações da Comunidade</summary><h2>Pessoas bloqueadas</h2>${blk}<h2>Regras e privacidade</h2><div class="row" style="margin-top:6px"><button class="ghost" data-cm="rules">Regras da Comunidade</button><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div>
-<h2>Sair da Comunidade</h2><p class="meta">Você pode sair quando quiser. Suas fotos voltam a ser privadas, e o seu perfil, a foto de perfil, as curtidas, os comentários e os seguidores são apagados. Sua conta e seu diário continuam.</p><div class="row"><button class="danger" data-cm="leave">Sair da Comunidade</button></div></details>`;
+<div class="cm-btns"><button class="ghost" data-cm="edit">Editar perfil</button><button class="ghost cm-add" data-modal="photo">Adicionar foto</button></div>${cmShareBar()}<div class="meta" id="pstat" style="margin:0 0 8px">${pstatHtml()}</div>${g.row}</section>${g.tabs}${g.grid}`;
 }
 function cmGuest(){
   const g=cmOwnData();
   return `<div class="cm-pg"><header class="top"><h1>${view==='feed'?'Feed':'Perfil'}</h1></header><div class="cm-hint">Entre numa conta do Brotar para ter o seu perfil na Comunidade, com seguidores e compartilhamento de fotos. <button class="small ghost" data-entrar="1">Entrar</button></div><div class="cm-btns"><button class="ghost cm-add" data-modal="photo">Adicionar foto</button></div>${g.row}${g.grid}</div>`;
+}
+const cmSetIc={user:cmSv('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>'),lock:cmIc.lock,users:cmSv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.1-5.5 6.5-5.5s6 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17.5 14.2c2.4.3 4 1.9 4.5 5.3"/>'),block:cmSv('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),book:cmSv('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),out:cmSv('<path d="M10 4H5v16h5"/><path d="M16 8l4 4-4 4M20 12H9"/>')};
+const cmDesk=()=>{try{return matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches}catch(e){return false}};
+function cmEdReset(){['cm-en','cm-eb','cm-h'].forEach(k=>{delete CM.fv[k]});HD.v='';HD.st='';HD.cls='';CM.ed={err:'',busy:false}}
+async function cmReqLoad(){
+  if(CM.rqbusy)return;CM.rqbusy=true;CM.rqerr='';cmRe();
+  try{const r=await cmRpc('social_requests');CM.rq=Array.isArray(r)?r:[]}catch(e){CM.rqerr=cmErr(e)}
+  CM.rqbusy=false;cmRe();
+}
+async function cmReqAnswer(h,ok){
+  try{const r=await cmRpc('social_request_answer',{p_handle:h,p_ok:ok});CM.rq=(CM.rq||[]).filter(u=>u.handle!==h);if(r&&r.handle)CM.me=Object.assign({},CM.me,r);cmStale();toast(ok?'@'+h+' agora segue você.':'Pedido recusado.')}
+  catch(e){toast(cmErr(e))}
+  cmRe();
+}
+async function cmPrivToggle(){
+  if(CM.pbz||!CM.me)return;const on=!CM.me.private;CM.pbz=true;render();
+  try{const r=await cmRpc('social_set_private',{p_on:on});CM.me=Object.assign({},CM.me,r&&r.handle?r:{private:on});if(!on)delete CM.rq;cmStale();toast(on?'Sua conta agora é privada.':'Sua conta agora é aberta.')}
+  catch(e){toast(cmErr(e))}
+  CM.pbz=false;render();
+}
+function cmSettingsHtml(){
+  const me=CM.me,rq=+me.requests||0,desk=cmDesk(),sp=CM.sp||(desk?'edit':'');
+  const groups=[['Sua conta',[['edit','Editar perfil',cmSetIc.user,'']]],
+    ['Quem pode ver seu conteúdo',[['priv','Privacidade da conta',cmSetIc.lock,me.private?'Privada':'Aberta'],...(me.private||rq?[['req','Pedidos para seguir',cmSetIc.users,rq?String(rq):'']]:[]),['blk','Bloqueados',cmSetIc.block,'']]],
+    ['Ajuda e informações',[['rules','Regras e termos',cmSetIc.book,'']]],
+    ['Sair',[['leave','Sair da Comunidade',cmSetIc.out,'']]]];
+  const menu=groups.map(([h,l])=>`<div class="cm-sh">${h}</div>${l.map(([k,n,ic,v])=>`<button class="cm-si${sp===k?' on':''}${k==='leave'?' dg':''}" data-cm="${k==='leave'?'leave':'sp'}" data-a="${k}">${ic}<span>${n}</span>${v?`<em>${esc(v)}</em>`:''}<i aria-hidden="true">›</i></button>`).join('')}`).join('');
+  let b='';
+  if(sp==='edit'){
+    const ed=CM.ed||(CM.ed={err:'',busy:false});
+    b=`<h2 class="cm-sht">Editar perfil</h2><div class="cm-edcard">${cmAv(me.display_name,me.handle,'xl',me.avatar_path)}<div class="cm-edt"><b>${esc(me.handle)}</b><span class="meta">${esc(me.display_name||'')}</span></div><div class="cm-edb"><label class="cm-lnk2" for="cm-avf2">${CM.avBusy?'Enviando…':'Mudar foto'}</label><input id="cm-avf2" class="cm-so" type="file" accept="image/*">${me.avatar_path?'<button class="small ghost" data-cm="avrm"'+(CM.avBusy?' disabled':'')+'>Remover</button>':''}</div></div>
+<label for="cm-en">Nome de exibição</label><input id="cm-en" maxlength="40" value="${esc(cmV('cm-en',me.display_name||''))}" autocomplete="off">
+<label for="cm-eb">Bio</label><textarea id="cm-eb" rows="3" maxlength="160">${esc(cmV('cm-eb',me.bio||''))}</textarea><div class="meta" id="cm-ebc">${cmV('cm-eb',me.bio||'').length}/160</div>
+<label for="cm-h">Nome de usuário (@)</label><div class="cm-at"><span aria-hidden="true">@</span><input id="cm-h" maxlength="24" value="${esc(cmV('cm-h',me.handle||''))}" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="meta cm-hs" id="cm-hs" role="status" aria-live="polite"></div><div class="meta">Você só pode trocar o @ uma vez a cada 14 dias.</div>
+<div class="meta" style="margin-top:10px">O nome, a bio e o @ aparecem para quem ver o seu perfil.</div>
+${ed.err?`<div class="nickerr" role="alert">${esc(ed.err)}</div>`:''}<div class="row"><button data-cm="esave"${ed.busy?' disabled':''}>${ed.busy?'Salvando…':'Salvar'}</button></div>`;
+  }else if(sp==='priv'){
+    b=`<h2 class="cm-sht">Privacidade da conta</h2><div class="cm-sw"><div><b>Conta privada</b><div class="meta">Só as pessoas que você aprovar podem seguir você e ver as fotos que compartilhou. Quem já segue continua seguindo. Suas fotos deixam de aparecer em Descobrir.</div></div><button class="cm-tg${me.private?' on':''}" role="switch" aria-checked="${!!me.private}" aria-label="Conta privada" data-cm="ptog"${CM.pbz?' disabled':''}><i></i></button></div>
+<div class="cm-sn2"><b>${me.private?'Sua conta é privada':'Sua conta é aberta'}</b><div class="meta">${me.private?'Novos seguidores precisam do seu OK. Veja os pedidos em Pedidos para seguir.':'Qualquer pessoa da Comunidade pode seguir você e ver as fotos marcadas como Público. As fotos privadas e as só para seguidores continuam restritas.'}</div></div>`;
+  }else if(sp==='req'){
+    const r=CM.rqbusy&&!CM.rq?cmSkel():CM.rqerr&&!CM.rq?cmErrBox(CM.rqerr,'rqretry'):CM.rq===undefined||CM.rq===null?cmSkel():!CM.rq.length?'<div class="meta">Nenhum pedido no momento.</div>':CM.rq.map(u=>`<div class="cm-row"><button class="cm-who" data-cm="prof" data-a="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></button><span class="cm-rqb"><button class="small" data-cm="rqok" data-a="${esc(u.handle)}">Aceitar</button><button class="small ghost" data-cm="rqno" data-a="${esc(u.handle)}">Recusar</button></span></div>`).join('');
+    if(CM.rq===undefined)setTimeout(cmReqLoad,0);
+    b=`<h2 class="cm-sht">Pedidos para seguir</h2>${r}`;
+  }else if(sp==='blk'){
+    const blk=CM.bbusy&&!CM.blk?cmSkel():CM.berr&&!CM.blk?cmErrBox(CM.berr,'bretry'):!(CM.blk||[]).length?'<div class="meta">Você não bloqueou ninguém.</div>':CM.blk.map(u=>`<div class="cm-row"><span class="cm-who" style="cursor:default">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></span><button class="small ghost" data-cm="unblk" data-a="${esc(u.handle)}">Desbloquear</button></div>`).join('');
+    b=`<h2 class="cm-sht">Bloqueados</h2><p class="meta">Quem você bloqueia não vê o seu perfil nem as suas fotos, e você não vê as dessa pessoa.</p>${blk}`;
+  }else if(sp==='rules'){
+    b=`<h2 class="cm-sht">Regras e termos</h2><ul class="cm-rules">${cmRulesLi}</ul><div class="row"><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div>`;
+  }else b='<div class="meta" style="padding:24px 0">Escolha uma opção ao lado.</div>';
+  return `<div class="cm-set2${sp?' hs':''}"><aside class="cm-sn"><div class="cm-sth"><button class="back" data-cm="setclose">‹ Perfil</button><h2>Configurações</h2></div>${menu}</aside><section class="cm-sc"><button class="back cm-sbk" data-cm="spback">‹ Configurações</button>${b}</section></div>`;
 }
 function cmStories(){
   const m=new Map();['seg','desc'].forEach(t=>((CM.feed[t]||{}).items||[]).forEach(x=>{if(x&&x.handle&&!m.has(x.handle))m.set(x.handle,x)}));
@@ -3245,7 +3326,7 @@ function cmStories(){
 function cmView(){
   cmSync();
   const fv=view!=='comm';
-  if(!fv)CM.tab='eu';else if(CM.tab==='eu')CM.tab='seg';
+  if(!fv){CM.tab='eu'}else{if(CM.tab==='eu')CM.tab='seg';CM.set=false;CM.sp=''}
   const ttl=fv?'Feed':'Perfil';
   const wrap=(h,b,nohd)=>`<div class="cm-pg"><header class="top cm-top${nohd?' cm-nohd':''}"><h1>${esc(h)}</h1></header>${b}</div>`;
   if(!SESSION)return cmGuest();
@@ -3396,13 +3477,19 @@ async function cmSearch(){
   try{const r=await cmRpc('social_search',{p_q:q});CM.res=Array.isArray(r)?r:[]}catch(e){CM.rerr=cmErr(e);CM.res=null}
   CM.rbusy=false;cmRe();
 }
-async function cmFollow(h){
-  const row=(CM.res||[]).find(u=>u.handle===h),p=CM.prof&&CM.prof.handle===h?CM.prof:null,cur=row?!!row.follows:p?!!p.follows:false,on=!cur;
+function cmFollow(h){
+  return cmFollow2(h);
+}
+async function cmFollow2(h){
+  const row=(CM.res||[]).find(u=>u.handle===h),p=CM.prof&&CM.prof.handle===h?CM.prof:null,o=row||p;
+  const was=o?(o.follows?'following':o.requested?'requested':'none'):'none',on=was==='none';
   try{
-    await cmRpc('social_follow',{p_handle:h,p_on:on});
-    if(row)row.follows=on;if(p){p.follows=on;p.followers=Math.max(0,(+p.followers||0)+(on?1:-1))}
-    if(CM.me)CM.me.following=Math.max(0,(+CM.me.following||0)+(on?1:-1));
-    cmStale();toast(on?'Você passou a seguir @'+h+'.':'Você deixou de seguir @'+h+'.');
+    const r=await cmRpc('social_seguir',{p_handle:h,p_on:on});
+    const st=on?(r==='requested'?'requested':'following'):'none';
+    [row,p].forEach(x=>{if(x){x.follows=st==='following';x.requested=st==='requested'}});
+    if(p)p.followers=Math.max(0,(+p.followers||0)+(st==='following'?1:was==='following'?-1:0));
+    if(CM.me&&(st==='following'||was==='following'))CM.me.following=Math.max(0,(+CM.me.following||0)+(st==='following'?1:-1));
+    cmStale();toast(st==='requested'?'Pedido enviado para @'+h+'.':st==='following'?'Você passou a seguir @'+h+'.':was==='requested'?'Pedido cancelado.':'Você deixou de seguir @'+h+'.');
   }catch(e){toast(cmErr(e))}
   cmRe();
 }
@@ -3448,9 +3535,9 @@ async function cmAvRemove(){
   CM.avBusy=false;render();
 }
 async function cmEditSave(){
-  const m=modal;if(!m||m.k!=='cmedit'||m.busy||!CM.me)return;const me=CM.me;
+  const m=CM.ed;if(!m||m.busy||!CM.me)return;const me=CM.me;
   const n=cmV('cm-en',me.display_name||'').trim().replace(/\s+/g,' '),b=cmV('cm-eb',me.bio||'').trim().slice(0,160),h=cmV('cm-h',me.handle).trim().toLowerCase().replace(/^@/,'');
-  const er=t=>{m.err=t;m.busy=false;if(modal===m)render()};
+  const er=t=>{m.err=t;m.busy=false;render()};
   if(!n)return er('Escreva o nome que vai aparecer no seu perfil.');
   if(!HRE.test(h))return er('Escolha um usuário de 3 a 24 caracteres: letras minúsculas, números e _.');
   m.busy=true;m.err='';render();
@@ -3459,7 +3546,7 @@ async function cmEditSave(){
   }
   if(h!==me.handle){const r=await nickChange(h);if(r.err)return er(r.err+' O nome e a bio foram salvos.')}
   ['cm-en','cm-eb','cm-h'].forEach(k=>{delete CM.fv[k]});HD.v='';HD.st='';HD.cls='';
-  if(modal===m)modal=null;toast('Perfil salvo.');render();
+  m.busy=false;m.err='';toast('Perfil salvo.');render();
 }
 async function cmLeave(){
   const m=modal;if(!m||m.busy)return;m.busy=true;render();
@@ -3502,7 +3589,14 @@ function cmAct(d,t){
     case 'cdel':cmComDel(a);break;
     case 'hdgo':hdGo(a);break;
     case 'rules':modal={k:'cmrules'};render();break;
-    case 'edit':['cm-en','cm-eb','cm-h'].forEach(k=>{delete CM.fv[k]});HD.v='';HD.st='';HD.cls='';modal={k:'cmedit',err:'',busy:false};render();break;
+    case 'edit':CM.set=true;CM.sp=cmDesk()?'edit':'';cmEdReset();render();window.scrollTo(0,0);cmRefreshMe();break;
+    case 'sp':CM.sp=a;if(a==='edit')cmEdReset();if(a==='blk'&&!CM.blk&&!CM.bbusy)cmBlkLoad();if(a==='req')cmReqLoad();render();window.scrollTo(0,0);break;
+    case 'spback':CM.sp='';render();window.scrollTo(0,0);break;
+    case 'setclose':CM.set=false;CM.sp='';render();window.scrollTo(0,0);break;
+    case 'ptog':cmPrivToggle();break;
+    case 'rqok':cmReqAnswer(a,true);break;
+    case 'rqno':cmReqAnswer(a,false);break;
+    case 'rqretry':CM.rqerr='';CM.rq=null;cmReqLoad();break;
     case 'esave':cmEditSave();break;
     case 'avrm':cmAvRemove();break;
     case 'ptab':CM.ptab=a||'all';cmKeep();break;
