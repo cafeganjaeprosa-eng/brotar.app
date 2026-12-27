@@ -1012,6 +1012,24 @@ details.erec[open]>summary{margin-bottom:6px}
 .cm-nm{font-weight:400;font-size:13px;color:var(--ink);margin-top:1px}
 .cm-stats{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px}
 .cm-s{font-size:13px;color:var(--ink);white-space:nowrap}.cm-s b{font-weight:700}
+.cm-npo{padding:0!important;align-items:stretch!important;background:var(--bg)!important}
+.cm-np{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);z-index:1}
+.cm-nph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line)}
+.cm-nph b{font-size:18px}
+.cm-nph button{background:none;border:0;box-shadow:none;min-height:0;width:auto;padding:8px 10px;color:var(--ink);font-size:24px;line-height:1}
+.cm-nph button.cm-npn{font-size:16px;font-weight:700;color:var(--accent)}.cm-nph button:disabled{opacity:.4}
+.cm-npp{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
+.cm-npv{max-width:100%;max-height:100%;object-fit:contain}
+.cm-npe{display:flex;flex-direction:column;align-items:center;gap:10px;color:#9aa;font-size:15px}.cm-npe svg{width:46px;height:46px}
+.cm-npb{flex:0 0 auto;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:var(--bg)}
+.cm-npt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}.cm-npt b{font-size:20px}
+.cm-npg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cm-npc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:96px;border-radius:14px;background:var(--surface);border:1px solid var(--line);cursor:pointer;font-weight:600}.cm-npc svg{width:28px;height:28px}
+.cm-npf{flex:1 1 auto;overflow:auto;padding:12px 14px}.cm-npm{display:flex;justify-content:center;margin-bottom:12px}.cm-npm .cm-pv{width:auto;max-width:70%;max-height:34vh;margin:0}
+.cm-npl{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:17px;padding:10px 2px;resize:none}
+.cm-npshare{width:100%;height:50px;border-radius:14px;font-size:17px;font-weight:700}
+.cm-npc{position:relative;overflow:hidden}
+
 .cm-pic,.cm-fw{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cm-fw{position:relative;line-height:0}
 .cm-fw video.full{display:block;width:100%;max-height:70vh;background:#000;border-radius:12px}
@@ -3247,12 +3265,12 @@ async function cmPickMedia(f,limitMsg){
   try{return {kind:'image',src:await shrink(f)}}catch(e){return {err:'Não foi possível ler a imagem.'}}
 }
 async function cmPostPick(f){
-  const r=await cmPickMedia(f);if(r.err){CM.pst={err:r.err};render();return}
-  CM.pst=Object.assign(r,{step:2,plantId:''});['cm-pplant','cm-pnote','cm-pvis'].forEach(k=>delete CM.fv[k]);render();
+  const r=await cmPickMedia(f);if(r.err){CM.pst=Object.assign({},CM.pst||{},{err:r.err});render();return}
+  if(CM.pst&&CM.pst.url)try{URL.revokeObjectURL(CM.pst.url)}catch(e){}CM.pst=Object.assign(r,{step:0,plantId:''});['cm-pplant','cm-pnote','cm-pvis'].forEach(k=>delete CM.fv[k]);render();
 }
 async function cmStoryPick(f){
-  const r=await cmPickMedia(f);if(r.err){CM.stc={err:r.err};render();return}
-  CM.stc=Object.assign(r,{step:2});render();
+  const r=await cmPickMedia(f);if(r.err){CM.stc=Object.assign({},CM.stc||{},{err:r.err});render();return}
+  if(CM.stc&&CM.stc.url)try{URL.revokeObjectURL(CM.stc.url)}catch(e){}CM.stc=Object.assign(r,{step:0});render();
 }
 async function cmPostGo(){
   const p=CM.pst;if(!p||p.busy||!SESSION)return;
@@ -3616,26 +3634,27 @@ ${m.err?`<div class="nickerr" role="alert">${esc(m.err)}</div>`:''}<div class="r
   if(m.k==='cmlist'){const L=CM.ls||{},ttl=L.kind==='followers'?'Seguidores':'Seguindo';
     const body=L.err?cmErrBox(L.err,'lsretry'):!L.items?cmSkel():!L.items.length?'<div class="meta">Nada para mostrar aqui.</div>':`<div class="cm-lst">${L.items.map(u=>`<div class="cm-row"><button class="cm-who" data-cm="prof" data-a="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></button>${u.me?'':`<button class="small${u.following||u.requested?' ghost':''}" data-cm="lfol" data-a="${esc(u.handle)}">${u.following?'Seguindo':u.requested?'Solicitado':'Seguir'}</button>`}</div>`).join('')}</div>`;
     return wrap(`<h2 style="margin-top:0">${ttl} <span class="meta">@${esc(L.h||'')}</span></h2>${body}<div class="row"><button class="ghost" data-close="1">Fechar</button></div>`)}
-  if(m.k==='cmpost'){const p=CM.pst||{};
-    if(!p.step)return wrap(`<h2 style="margin-top:0">Nova postagem</h2><p class="meta">Tire uma foto ou vídeo agora, ou escolha da galeria. Vídeos: até 60 segundos e 50 MB.</p><div class="two"><label class="pickphoto">${ui('photo','')}Câmera<input id="cm-pcam" class="vh" type="file" accept="image/*,video/*" capture="environment"></label><label class="pickphoto">${ui('gallery','')}Galeria<input id="cm-pgal" class="vh" type="file" accept="image/*,video/*"></label></div>${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}<div class="row"><button class="ghost" data-cm="pclose">Cancelar</button></div>`);
-    const pid=cmV('cm-pplant',p.plantId||''),sn=plantSnap(pid),vis=cmV('cm-pvis','public');
-    const prev=p.kind==='video'?`<video class="cm-pv" src="${p.url}" controls playsinline muted preload="metadata"></video>`:`<img class="cm-pv" src="${p.src}" alt="Prévia">`;
-    return wrap(`<h2 style="margin-top:0">Nova postagem</h2>${prev}
-<label for="cm-pplant">Planta</label><select id="cm-pplant"${p.busy?' disabled':''}>${plantOptsG(pid)}</select>
+  if(m.k==='cmpost'||m.k==='cmstory'){
+    const post=m.k==='cmpost',p=(post?CM.pst:CM.stc)||{},ttl=post?'Novo post':'Novo story',cam=post?'cm-pcam':'cm-scam',gal=post?'cm-pgal':'cm-sgal',cls=post?'pclose':'sclose';
+    const vid=cls2=>p.kind==='video'?`<video class="${cls2}" src="${p.url}" controls playsinline muted preload="metadata"></video>`:`<img class="${cls2}" src="${p.src}" alt="Prévia">`;
+    const err=p.err?`<div class="nickerr" role="alert" style="margin:8px 14px">${esc(p.err)}</div>`:'';
+    const prog=p.busy?`<div class="cm-pg2" style="margin:10px 14px 0"><i id="cm-pbar" style="width:${Math.round((p.pct||0)*100)}%"></i></div><div class="meta" id="cm-ptxt" style="margin:4px 14px">Enviando ${Math.round((p.pct||0)*100)}%…</div>`:'';
+    if(post&&p.step===2){
+      const pid=cmV('cm-pplant',p.plantId||''),sn=plantSnap(pid),vis=cmV('cm-pvis','public');
+      return `<div class="overlay cm-npo" id="modal"><div class="cm-np" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="cm-nph"><button class="cm-npx" data-cm="pback" aria-label="Voltar"${p.busy?' disabled':''}>←</button><b>${ttl}</b><span style="width:44px"></span></div>
+<div class="cm-npf"><div class="cm-npm">${vid('cm-pv')}</div>
+<textarea id="cm-pnote" class="cm-npl" rows="3" maxlength="300" placeholder="Adicione uma legenda…" aria-label="Legenda"${p.busy?' disabled':''}>${esc(cmV('cm-pnote',''))}</textarea>
+<label for="cm-pplant">Qual planta é esta?</label><select id="cm-pplant"${p.busy?' disabled':''}>${plantOptsG(pid)}</select>
 ${pid&&(sn.age!=null||sn.stage)?`<div class="meta" style="margin-top:4px">A postagem mostra: ${sn.age!=null?sn.age+(sn.age===1?' dia':' dias')+' de vida':''}${sn.age!=null&&sn.stage?' · ':''}${esc(sn.stage||'')}</div>`:''}
-<label for="cm-pnote">Comentário</label><textarea id="cm-pnote" rows="3" maxlength="300" placeholder="Escreva algo sobre a foto" ${p.busy?'disabled':''}>${esc(cmV('cm-pnote',''))}</textarea>
 <label for="cm-pvis">Quem pode ver</label><select id="cm-pvis"${p.busy?' disabled':''}><option value="public"${vis==='public'?' selected':''}>Todos da Comunidade</option><option value="followers"${vis==='followers'?' selected':''}>Só seguidores</option></select>
-${p.kind==='video'?'<div class="meta" style="margin-top:6px">Dica: vídeos podem levar a localização gravada pela câmera. Desligue a localização da câmera se não quiser mostrá-la.</div>':''}
-${p.busy?`<div class="cm-pg2"><i id="cm-pbar" style="width:${Math.round((p.pct||0)*100)}%"></i></div><div class="meta" id="cm-ptxt">Enviando ${Math.round((p.pct||0)*100)}%…</div>`:''}
-${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}
-<div class="row"><button data-cm="pgo"${p.busy?' disabled':''}>${p.busy?'Enviando…':'Postar'}</button><button class="ghost" data-cm="pback"${p.busy?' disabled':''}>Voltar</button></div>`)}
-  if(m.k==='cmstory'){const p=CM.stc||{};
-    if(!p.step)return wrap(`<h2 style="margin-top:0">Novo story</h2><p class="meta">Fica no ar por 24 horas, a partir de agora, só para quem segue você. Vídeos: até 60 segundos e 50 MB.</p><div class="two"><label class="pickphoto">${ui('photo','')}Câmera<input id="cm-scam" class="vh" type="file" accept="image/*,video/*" capture="environment"></label><label class="pickphoto">${ui('gallery','')}Galeria<input id="cm-sgal" class="vh" type="file" accept="image/*,video/*"></label></div>${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}<div class="row"><button class="ghost" data-cm="sclose">Cancelar</button></div>`);
-    const prev=p.kind==='video'?`<video class="cm-pv" src="${p.url}" controls playsinline muted preload="metadata"></video>`:`<img class="cm-pv" src="${p.src}" alt="Prévia">`;
-    return wrap(`<h2 style="margin-top:0">Novo story</h2>${prev}<div class="meta" style="margin-top:6px">Some sozinho depois de 24 horas.</div>
-${p.busy?`<div class="cm-pg2"><i id="cm-pbar" style="width:${Math.round((p.pct||0)*100)}%"></i></div><div class="meta" id="cm-ptxt">Enviando ${Math.round((p.pct||0)*100)}%…</div>`:''}
-${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}
-<div class="row"><button data-cm="sgo"${p.busy?' disabled':''}>${p.busy?'Enviando…':'Compartilhar story'}</button><button class="ghost" data-cm="sback"${p.busy?' disabled':''}>Voltar</button></div>`)}
+${p.kind==='video'?'<div class="meta" style="margin-top:8px">Dica: vídeos podem levar a localização gravada pela câmera. Desligue a localização da câmera se não quiser mostrá-la.</div>':''}${prog}${err}</div>
+<div class="cm-npb"><button class="cm-npshare" data-cm="pgo"${p.busy?' disabled':''}>${p.busy?'Enviando…':'Compartilhar'}</button></div></div></div>`}
+    const prev=p.kind?vid('cm-npv'):`<div class="cm-npe">${ui('gallery','')}<span>Escolha uma foto ou vídeo</span></div>`;
+    const nl=post?'Avançar':'Compartilhar',na=post?'pnext':'sgo';
+    return `<div class="overlay cm-npo" id="modal"><div class="cm-np" role="dialog" aria-modal="true" aria-label="${ttl}"><div class="cm-nph"><button class="cm-npx" data-cm="${cls}" aria-label="Fechar"${p.busy?' disabled':''}>✕</button><b>${ttl}</b><button class="cm-npn" data-cm="${na}"${p.kind&&!p.busy?'':' disabled'}>${p.busy?'Enviando…':nl}</button></div>
+<div class="cm-npp">${prev}</div>${prog}${err}
+<div class="cm-npb"><div class="cm-npt"><b>${post?'Foto ou vídeo':'Story por 24 horas'}</b><span class="meta">${post?'Vídeos: até 60 s e 50 MB':'Só seguidores veem. Vídeos: até 60 s e 50 MB'}</span></div>
+<div class="cm-npg"><label class="cm-npc">${ui('photo','')}<span>Câmera</span><input id="${cam}" class="vh" type="file" accept="image/*,video/*" capture="environment"></label><label class="cm-npc">${ui('gallery','')}<span>Galeria</span><input id="${gal}" class="vh" type="file" accept="image/*,video/*"></label></div></div></div></div>`}
   if(m.k==='cmleave')return wrap(`<h2 style="margin-top:0">Sair da Comunidade?</h2><p>Ao sair:</p><ul class="cm-rules"><li>todas as suas fotos voltam a ser privadas;</li><li>o seu perfil, a sua foto de perfil, as suas curtidas, os seus comentários e os seus seguidores são apagados.</li></ul><p class="meta">Sua conta, suas fotos e seu diário continuam. Você pode ativar o perfil de novo depois, mas começa do zero.</p><div class="row"><button class="danger" data-cm="leaveyes"${m.busy?' disabled':''}>${m.busy?'Saindo…':'Sair da Comunidade'}</button><button class="ghost" data-close="1">Cancelar</button></div>`);
   return '';
 }
@@ -3772,14 +3791,14 @@ function cmAct(d,t){
     case 'ptog':cmPrivToggle();break;
     case 'bell':CM.bell=true;render();window.scrollTo(0,0);actLoad();break;
     case 'bellx':CM.bell=false;render();break;
-    case 'post':CM.pst=null;modal={k:'cmpost'};render();break;
+    case 'post':CM.pst=null;modal={k:'cmpost'};render();setTimeout(()=>{const i=document.getElementById('cm-pgal');if(i)i.click()},60);break;
+    case 'pnext':if(CM.pst&&CM.pst.kind){CM.pst.step=2;CM.pst.err='';render()}break;
     case 'pclose':cmPostClear();modal=null;render();break;
-    case 'pback':cmPostClear(true);render();break;
+    case 'pback':if(CM.pst){CM.pst.step=0;CM.pst.err='';}render();break;
     case 'pgo':cmPostGo();break;
     case 'vdel':cmVidDel(a);break;
-    case 'story':CM.stc=null;modal={k:'cmstory'};render();break;
+    case 'story':CM.stc=null;modal={k:'cmstory'};render();setTimeout(()=>{const i=document.getElementById('cm-sgal');if(i)i.click()},60);break;
     case 'sclose':cmStClear();modal=null;render();break;
-    case 'sback':cmStClear(true);render();break;
     case 'sgo':cmStoryGo();break;
     case 'sview':svOpen(a);break;
     case 'lst':{const [k,h]=String(a).split('|');CM.ls={h,kind:k,items:null,err:''};modal={k:'cmlist'};render();cmListLoad();break}
