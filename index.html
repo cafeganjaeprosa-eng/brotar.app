@@ -1012,6 +1012,30 @@ details.erec[open]>summary{margin-bottom:6px}
 .cm-nm{font-weight:400;font-size:13px;color:var(--ink);margin-top:1px}
 .cm-stats{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px}
 .cm-s{font-size:13px;color:var(--ink);white-space:nowrap}.cm-s b{font-weight:700}
+.cm-pic,.cm-fw{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm-fw{position:relative;line-height:0}
+.cm-fw video.full{display:block;width:100%;max-height:70vh;background:#000;border-radius:12px}
+.cm-vi{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;font-size:11px;line-height:1;pointer-events:none}
+.cm-pop{position:absolute;left:50%;top:50%;font-size:86px;line-height:1;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.5);pointer-events:none;transform:translate(-50%,-50%) scale(.3);opacity:0;animation:cmpop .85s ease-out forwards;z-index:3}
+@keyframes cmpop{18%{transform:translate(-50%,-50%) scale(1.15);opacity:1}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}}
+.cm-pv{display:block;width:100%;max-height:46vh;object-fit:contain;background:#000;border-radius:12px;margin:8px 0 4px}
+.cm-pg2{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 4px}.cm-pg2 i{display:block;height:100%;background:var(--accent);transition:width .15s}
+.cm-stw{position:relative;flex:0 0 70px}.cm-stw .cm-stb{width:70px}
+.cm-stp{position:absolute;left:44px;top:32px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--bg);background:var(--accent);color:#06210f;font:700 15px/18px 'Instrument Sans',sans-serif;display:grid;place-items:center}
+.cm-str.seen,.cm-str.none{background:var(--line)}
+.cm-sv{position:fixed;inset:0;z-index:200;background:#000;display:flex;justify-content:center}
+.svc{position:relative;width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;color:#fff}
+.svbars{position:absolute;left:10px;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:4px;z-index:3}
+.svb{flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,.3);overflow:hidden}.svb i{display:block;height:100%;width:0;background:#fff}.svb i.f{width:100%}.svb i.a{animation:svp 5s linear forwards}
+@keyframes svp{from{width:0}to{width:100%}}
+.svh{position:absolute;left:10px;right:10px;top:calc(max(10px,env(safe-area-inset-top)) + 12px);display:flex;align-items:center;justify-content:space-between;z-index:3}
+.svh button{background:none;border:0;color:#fff;min-height:0;padding:6px 8px;font-size:18px;width:auto;box-shadow:none}
+.svw{display:flex!important;align-items:center;gap:8px;font-size:14px!important}.svw small{opacity:.75;font-size:12px}
+.svx{display:flex;gap:2px}
+.svm{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+.svm img,.svm video{max-width:100%;max-height:100%;object-fit:contain}
+.svl{color:#ddd;font-size:14px;padding:20px;text-align:center}
+
 .cm-s.cm-sb{all:unset;box-sizing:border-box;cursor:pointer;font:inherit;font-size:13px;color:var(--ink);white-space:nowrap;border-radius:6px}.cm-s.cm-sb:hover{text-decoration:underline}.cm-s.cm-sb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cm-lst{max-height:60vh;overflow:auto;margin:6px 0 12px}.cm-nv{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}.cm-nt{font-size:14px;line-height:1.35}
 .cm-btns button,.cm-btns button.ghost{flex:1 1 0;min-width:0;height:34px;padding:0 10px;font-size:13.500px;font-weight:600;border:0;border-radius:10px;background:rgba(127,127,127,.16);background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);box-shadow:none;background-image:none;display:flex;align-items:center;justify-content:center}
@@ -2584,9 +2608,9 @@ function modeView(){
 function modeBox(){return ''}
 
 /* ===== Termos, privacidade, acessos, sugestões e painel do administrador ===== */
-const TERMS_V='2026-12-26e';
-const TERMS_NOTE='Atualizamos os Termos de Uso e a Política de Privacidade (versão 1.16, de 26/12/2026). A aba Biblioteca foi removida do app, junto com os materiais de terceiros e os dados dela. O perfil da Comunidade agora pode ser aberto ou privado: numa conta privada, só as pessoas que você aprovar seguem você e veem suas fotos compartilhadas. Suas fotos continuam privadas até você escolher compartilhar.';
-const LEGAL={terms:"\n<h2>Termos de Uso</h2>\n<p class=\"lgd\">Versão 1.16 · Atualizados em 26/12/2026</p>\n<h3>1. O que é o Brotar</h3>\n<p>O Brotar é um diário digital para você registrar o cultivo das suas plantas: ambientes, plantas, estágios, tarefas, receitas de fertilizantes, anotações e fotos. Ao criar uma conta ou usar o app, você concorda com estes Termos.</p>\n<h3>2. Quem pode usar</h3>\n<ul><li>Você precisa ter <b>18 anos ou mais</b>.</li><li>Você deve informar um e-mail verdadeiro e que seja seu. Cada pessoa deve ter apenas uma conta.</li><li>Você é responsável por guardar a sua senha. Tudo o que for feito com a sua conta é considerado feito por você.</li></ul>\n<h3>3. Uso responsável</h3>\n<ul><li>O Brotar é uma ferramenta de anotação pessoal. Você é o único responsável por cumprir as leis do local onde mora, inclusive as que regulam o cultivo de determinadas plantas. O Brotar não incentiva nem apoia atividades ilegais.</li><li>As receitas de fertilizantes, doses, valores de pH e EC e demais conteúdos são <b>apenas informativos</b>. Não substituem orientação de um profissional (agrônomo ou técnico). Confira as instruções do fabricante de cada produto e faça seus próprios testes.</li><li>Não use o app para prejudicar outras pessoas, tentar invadir o sistema, enviar conteúdo ilegal ou ofensivo, ou sobrecarregar o serviço de propósito.</li></ul>\n<h3>4. Seu conteúdo</h3>\n<p>Os dados que você cadastra (plantas, ambientes, tarefas, anotações etc.) continuam sendo seus. Você nos autoriza apenas a guardá-los e exibi-los para você, para o app funcionar. As fotos que você adiciona ao seu perfil são enviadas e guardadas, de forma privada, na sua conta na nuvem, e só você pode vê-las. Você pode excluí-las a qualquer momento e elas também são apagadas quando você exclui a conta.</p>\n<p>Ao enviar uma sugestão de melhoria, você permite que o Brotar use a ideia livremente, sem pagamento ou crédito.</p>\n<p><b>Receitas e materiais de terceiros.</b> Algumas receitas exibidas no app, como a do Matinho Cheiroso, são de terceiros. Elas aparecem com crédito e link da fonte, pertencem aos seus autores, e o Brotar não tem vínculo com eles. Servem apenas como informação e cálculo de quantidades. Se você é autor e deseja correção ou retirada, escreva para cafeganjaeprosa@gmail.com.</p>\n<p><b>Direitos do Brotar.</b> O nome Brotar, a logo, o visual, os textos e o código do app pertencem ao Brotar. Todos os direitos reservados. Não é permitido copiar, modificar, redistribuir ou criar obras derivadas do app ou de suas marcas sem autorização por escrito. O conteúdo que você cadastra continua sendo seu.</p>\n<h3>5. Gratuidade e doações</h3>\n<p>O Brotar é <b>gratuito</b> e não tem planos pagos, mensalidade, limite de plantas ou ambientes por falta de pagamento, nem propagandas.</p>\n<p>Se você quiser ajudar a manter e melhorar o projeto, o app oferece a opção de <b>doação voluntária</b>. Doar é totalmente opcional: não dá acesso a recursos extras, não muda o seu uso do app e não cria nenhuma obrigação para nenhuma das partes. A doação é uma contribuição espontânea.</p>\n<p><b>As doações não são reembolsáveis.</b> Depois de concluída, a doação não poderá ser devolvida nem estornada, em nenhuma hipótese, nem se você excluir a sua conta ou parar de usar o app. Doe somente se concordar com isso.</p>\n<p>Se algum dia essa política de gratuidade mudar, você será avisado antes dentro do app e/ou por e-mail, e estes Termos serão atualizados.</p>\n<h3>6. Disponibilidade</h3>\n<p>Fazemos o possível para manter o Brotar funcionando e seus dados seguros, mas o serviço é oferecido \"como está\", sem garantia de funcionar sem interrupções ou erros. Podem acontecer falhas, manutenções e mudanças no app, e dados podem se perder. O app pode ser alterado, suspenso ou encerrado a qualquer momento.</p>\n<h3>7. Limitação de responsabilidade</h3>\n<p>Dentro do que a lei permite, o Brotar e seu responsável não respondem por prejuízos causados pelo uso das informações do app (como perda de plantas ou de safra), por indisponibilidade do serviço ou por perda de dados. Nada neste texto retira direitos que a lei garante a você como consumidor.</p>\n<h3>8. Encerramento</h3>\n<p>Você pode excluir a sua conta quando quiser, direto no app (Conta → Excluir minha conta), ou pedir pelo e-mail cafeganjaeprosa@gmail.com. Podemos suspender ou encerrar contas que violem estes Termos.</p>\n<h3>9. Mudanças nestes Termos</h3>\n<p>Podemos atualizar estes Termos. Quando a mudança for importante, avisaremos no app. Continuar usando o Brotar depois do aviso significa que você concorda com a nova versão.</p>\n<h3>10. Conta, perfil e Comunidade</h3>\n<p>A sua conta do Brotar inclui um <b>perfil na Comunidade</b>, uma área só para pessoas com <b>18 anos ou mais</b>. Ao criar a conta, você escolhe um <b>nome de usuário (@)</b> e confirma que tem 18 anos ou mais e que leu as regras. O nome de usuário, a foto de perfil, o nome de exibição e a bio (a foto, o nome de exibição e a bio são opcionais) ficam <b>visíveis para outras pessoas da Comunidade</b>. O nome de usuário não é secreto, então não use dados que você não quer mostrar. Você pode trocar o seu @ uma vez a cada 14 dias.</p>\n<p>Ter o perfil faz parte da conta, mas <b>compartilhar fotos é opcional</b>. Por padrão, todas as suas fotos continuam <b>privadas</b>. Só ficam visíveis para outras pessoas as fotos que você escolher compartilhar, com os seus seguidores ou com todos da Comunidade, e você pode voltar a deixá-las privadas quando quiser.</p>\n<p>Você pode sair da Comunidade a qualquer momento, em Comunidade, Perfil, Configurações da Comunidade. Ao sair, suas fotos voltam a ser privadas e o seu perfil, a foto de perfil, as curtidas, os comentários e os seguidores são apagados, mas a sua conta e o seu diário continuam.</p>\n<p><b>Não é permitido:</b></p>\n<ul><li>vender, trocar ou oferecer produtos ou substâncias;</li><li>incentivar o uso por menores de idade;</li><li>publicar dados pessoais de outras pessoas, ou fotos delas, sem permissão;</li><li>assediar, ofender, ameaçar ou enganar outras pessoas;</li><li>publicar conteúdo ilegal ou que não seja seu.</li></ul>\n<p>Você é o único responsável pelo que publica e pelos comentários que escreve. Você garante que tem o direito de compartilhar o conteúdo e autoriza o Brotar a exibi-lo na Comunidade enquanto ele estiver compartilhado.</p>\n<p>Qualquer pessoa pode denunciar fotos e comentários e bloquear outras pessoas. O Brotar pode analisar as denúncias, ocultar conteúdo, suspender perfis e guardar as denúncias recebidas. Quando a lei ou uma ordem judicial exigir, o controlador poderá fornecer dados às autoridades.</p>\n<h3>11. Lei aplicável e contato</h3>\n<p>Estes Termos seguem as leis do Brasil. Dúvidas ou pedidos: <b>cafeganjaeprosa@gmail.com</b>.</p>\n",priv:"\n<h2>Política de Privacidade</h2>\n<p class=\"lgd\">Versão 1.16 · Atualizada em 26/12/2026 · conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018)</p>\n<h3>1. Quem cuida dos seus dados</h3>\n<p>O responsável pelo tratamento dos dados do Brotar é o controlador do Brotar. Contato para assuntos de privacidade: <b>cafeganjaeprosa@gmail.com</b>.</p>\n<h3>2. Quais dados coletamos</h3>\n<ul><li><b>Conta:</b> e-mail e senha. A senha é guardada de forma criptografada e nós não conseguimos ler.</li><li><b>Perfil:</b> o nome de usuário (@) que você escolhe ao criar a conta. Ele é o seu perfil na Comunidade, pode ser visto por outras pessoas da Comunidade e pela administração do Brotar, e não é secreto. Você pode trocá-lo em Conta, uma vez a cada 14 dias. Não use dados que você não quer compartilhar.</li><li><b>Seu diário:</b> plantas, ambientes, estágios, tarefas, lembretes, solos, anotações e outros registros que você cadastra.</li><li><b>Uso do app:</b> data e hora em que você abre o app e entra na conta, se o app foi instalado no celular e o tipo de aparelho (por exemplo Android, iPhone ou computador).</li><li><b>Suporte:</b> se você pedir ajuda, guardamos o seu e-mail, a mensagem que enviar, o número do ticket e o tipo de aparelho, para responder ao seu pedido. A confirmação e a resposta são enviadas por e-mail, usando um serviço de envio de e-mails. Você pode pedir a exclusão desses dados a qualquer momento.</li><li><b>Sugestões:</b> o texto que você envia e o seu e-mail.</li><li><b>Aceite:</b> a versão dos Termos e da Política que você aceitou e quando.</li><li><b>Perfil:</b> você pode, se quiser, escrever uma frase sobre você e a sua cidade e estado. Esses dados ficam salvos na sua conta e não aparecem para outras pessoas.</li><li><b>Login com o Google:</b> se você escolher entrar com a sua conta Google, recebemos do Google o seu e-mail, o seu nome e a foto do perfil. Não recebemos a sua senha do Google. Você também pode criar conta só com e-mail e senha.</li></ul>\n<p>Suas <b>fotos</b> do perfil são enviadas e guardadas de forma <b>privada</b> na sua conta (armazenamento do Supabase). Por padrão, só você tem acesso a elas: só ficam visíveis para outras pessoas as fotos que você escolher compartilhar na Comunidade (veja a seção 10). Elas são apagadas quando você as exclui ou exclui a conta. As fotos são reduzidas no aparelho antes do envio e não levam a localização em que foram tiradas. A foto de perfil da Comunidade, se você escolher uma, também é guardada na sua conta e pode ser vista por outras pessoas da Comunidade (veja a seção 10). Não coletamos localização, contatos nem documentos. O app pode usar a localização do aparelho somente para mostrar o clima, se você permitir, e isso não é salvo por nós.</p>\n<h3>3. Para que usamos</h3>\n<ul><li>Criar e manter a sua conta e salvar o seu diário na nuvem, para você usar em mais de um aparelho.</li><li>Enviar e-mails de confirmação de conta e de recuperação de senha.</li><li>Medir o uso do app (quantos usuários, quantas vezes abrem, se instalaram) para melhorar o Brotar e cuidar da segurança.</li><li>Ler e responder às sugestões enviadas.</li><li>Permitir que a administração do Brotar consulte, internamente, as receitas de solo que você cadastra como “Receita própria” (insumos e quantidades), para entender o uso do app e melhorá-lo. Elas ficam ligadas à sua conta e não são publicadas.</li></ul>\n<h3>4. Bases legais</h3>\n<p>Tratamos os dados para executar o serviço que você pediu ao criar a conta, com base no seu consentimento (aceite ao criar a conta) e no legítimo interesse de manter o app seguro e melhorá-lo, sempre respeitando seus direitos.</p>\n<h3>5. Com quem compartilhamos</h3>\n<p>Não vendemos os seus dados. Usamos prestadores que ajudam o app a funcionar: <b>Supabase</b> (banco de dados, login e fotos), <b>GitHub Pages</b> (hospedagem do site), <b>Google/Gmail</b> (envio de e-mails) e <b>Google</b> (login com a conta Google, só se você escolher). Eles tratam os dados apenas para prestar esses serviços e podem ficar em servidores fora do Brasil. Também podemos compartilhar dados quando a lei ou uma ordem judicial exigir.</p>\n<p>O Brotar não exibe propagandas e não vende os seus dados. Se você optar por fazer uma doação voluntária, ela é processada pela instituição financeira ou pelo serviço de pagamento que você escolher; o Brotar não guarda no app dados de cartão ou de conta bancária.</p>\n<h3>6. Por quanto tempo guardamos</h3>\n<p>Guardamos seus dados enquanto a sua conta existir. Quando você excluir a conta ou pedir a exclusão, apagamos os dados da nuvem (conta e diário) e os registros de uso. Guardamos apenas, sem identificar você, o motivo que você escolher ao sair e há quantos dias usava o app, para melhorarmos o Brotar. Se você ativar as notificações, guardamos o código técnico que o navegador fornece para enviar os avisos e a data da sua última tarefa; você pode desativá-las nas configurações do aparelho.</p>\n<h3>7. Seus direitos</h3>\n<p>Pela LGPD, você pode pedir: confirmação de que tratamos seus dados, acesso, correção, anonimização ou eliminação, portabilidade, informação sobre compartilhamento e a retirada do consentimento. Você pode <b>excluir a sua conta e os seus dados</b> a qualquer momento, no próprio app (Conta → Excluir minha conta). Para outros pedidos, escreva para cafeganjaeprosa@gmail.com. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>\n<h3>8. Segurança</h3>\n<p>Usamos conexão segura (HTTPS), senhas criptografadas e regras de acesso para que cada pessoa veja somente os próprios dados. Nenhum sistema é totalmente imune a falhas, mas trabalhamos para proteger suas informações.</p>\n<h3>9. Menores de idade</h3>\n<p>O Brotar é para maiores de 18 anos. Não coletamos dados de menores de propósito. Se soubermos de uma conta de menor, ela poderá ser excluída.</p>\n<h3>10. Perfil e Comunidade</h3>\n<p>O perfil na Comunidade faz parte da conta e é só para maiores de 18 anos. Tratamos estes dados:</p>\n<ul><li><b>Perfil na Comunidade:</b> o nome de usuário (@) escolhido ao criar a conta, a foto de perfil, o nome de exibição e a bio (a foto, o nome de exibição e a bio são opcionais). Eles ficam visíveis para as outras pessoas da Comunidade, e o nome de usuário não é secreto. Não use o seu nome completo, e-mail ou outros dados que você não quer mostrar.</li><li><b>Fotos compartilhadas:</b> somente as fotos que você escolher, junto com a nota e o nome da planta, para os seus seguidores ou para todos da Comunidade. O padrão é privado, e você pode voltar a deixar a foto privada quando quiser. O seu e-mail não aparece para outras pessoas.</li><li><b>Interações:</b> curtidas, comentários, quem você segue, quem segue você e quem você bloqueou.</li><li><b>Denúncias:</b> quando alguém denuncia uma foto ou um comentário, guardamos a denúncia e o motivo informado, para a moderação.</li></ul>\n<p><b>Moderação.</b> O Brotar pode ocultar conteúdo e suspender perfis que descumpram as regras, por exemplo venda ou oferta de produtos ou substâncias, incentivo ao uso por menores, dados de terceiros e assédio.</p>\n<p><b>Sair.</b> Você pode sair da Comunidade a qualquer momento. Suas fotos voltam a ser privadas, e o seu perfil, a foto de perfil, as curtidas, os comentários e os seguidores são apagados, mas a sua conta continua. As denúncias já feitas podem ser guardadas pelo tempo necessário para a segurança da Comunidade e para cumprir a lei.</p>\n<p><b>Ordem judicial.</b> Os dados da Comunidade poderão ser fornecidos às autoridades quando a lei ou uma ordem judicial exigir.</p>\n<h3>11. Mudanças nesta Política</h3>\n<p>Podemos atualizar esta Política. Quando a mudança for importante, avisaremos no app.</p>\n"};
+const TERMS_V='2026-12-27a';
+const TERMS_NOTE='Atualizamos os Termos de Uso e a Política de Privacidade (versão 1.17, de 27/12/2026). Agora você pode postar vídeos e publicar stories, que ficam no ar por 24 horas para os seus seguidores e depois são apagados. As postagens mostram o nome da planta, os dias de vida dela e o estágio na data da postagem. Suas fotos continuam privadas até você escolher compartilhar.';
+const LEGAL={terms:"\n<h2>Termos de Uso</h2>\n<p class=\"lgd\">Versão 1.17 · Atualizados em 27/12/2026</p>\n<h3>1. O que é o Brotar</h3>\n<p>O Brotar é um diário digital para você registrar o cultivo das suas plantas: ambientes, plantas, estágios, tarefas, receitas de fertilizantes, anotações e fotos. Ao criar uma conta ou usar o app, você concorda com estes Termos.</p>\n<h3>2. Quem pode usar</h3>\n<ul><li>Você precisa ter <b>18 anos ou mais</b>.</li><li>Você deve informar um e-mail verdadeiro e que seja seu. Cada pessoa deve ter apenas uma conta.</li><li>Você é responsável por guardar a sua senha. Tudo o que for feito com a sua conta é considerado feito por você.</li></ul>\n<h3>3. Uso responsável</h3>\n<ul><li>O Brotar é uma ferramenta de anotação pessoal. Você é o único responsável por cumprir as leis do local onde mora, inclusive as que regulam o cultivo de determinadas plantas. O Brotar não incentiva nem apoia atividades ilegais.</li><li>As receitas de fertilizantes, doses, valores de pH e EC e demais conteúdos são <b>apenas informativos</b>. Não substituem orientação de um profissional (agrônomo ou técnico). Confira as instruções do fabricante de cada produto e faça seus próprios testes.</li><li>Não use o app para prejudicar outras pessoas, tentar invadir o sistema, enviar conteúdo ilegal ou ofensivo, ou sobrecarregar o serviço de propósito.</li></ul>\n<h3>4. Seu conteúdo</h3>\n<p>Os dados que você cadastra (plantas, ambientes, tarefas, anotações etc.) continuam sendo seus. Você nos autoriza apenas a guardá-los e exibi-los para você, para o app funcionar. As fotos que você adiciona ao seu perfil são enviadas e guardadas, de forma privada, na sua conta na nuvem, e só você pode vê-las. Você pode excluí-las a qualquer momento e elas também são apagadas quando você exclui a conta.</p>\n<p>Ao enviar uma sugestão de melhoria, você permite que o Brotar use a ideia livremente, sem pagamento ou crédito.</p>\n<p><b>Receitas e materiais de terceiros.</b> Algumas receitas exibidas no app, como a do Matinho Cheiroso, são de terceiros. Elas aparecem com crédito e link da fonte, pertencem aos seus autores, e o Brotar não tem vínculo com eles. Servem apenas como informação e cálculo de quantidades. Se você é autor e deseja correção ou retirada, escreva para cafeganjaeprosa@gmail.com.</p>\n<p><b>Direitos do Brotar.</b> O nome Brotar, a logo, o visual, os textos e o código do app pertencem ao Brotar. Todos os direitos reservados. Não é permitido copiar, modificar, redistribuir ou criar obras derivadas do app ou de suas marcas sem autorização por escrito. O conteúdo que você cadastra continua sendo seu.</p>\n<h3>5. Gratuidade e doações</h3>\n<p>O Brotar é <b>gratuito</b> e não tem planos pagos, mensalidade, limite de plantas ou ambientes por falta de pagamento, nem propagandas.</p>\n<p>Se você quiser ajudar a manter e melhorar o projeto, o app oferece a opção de <b>doação voluntária</b>. Doar é totalmente opcional: não dá acesso a recursos extras, não muda o seu uso do app e não cria nenhuma obrigação para nenhuma das partes. A doação é uma contribuição espontânea.</p>\n<p><b>As doações não são reembolsáveis.</b> Depois de concluída, a doação não poderá ser devolvida nem estornada, em nenhuma hipótese, nem se você excluir a sua conta ou parar de usar o app. Doe somente se concordar com isso.</p>\n<p>Se algum dia essa política de gratuidade mudar, você será avisado antes dentro do app e/ou por e-mail, e estes Termos serão atualizados.</p>\n<h3>6. Disponibilidade</h3>\n<p>Fazemos o possível para manter o Brotar funcionando e seus dados seguros, mas o serviço é oferecido \"como está\", sem garantia de funcionar sem interrupções ou erros. Podem acontecer falhas, manutenções e mudanças no app, e dados podem se perder. O app pode ser alterado, suspenso ou encerrado a qualquer momento.</p>\n<h3>7. Limitação de responsabilidade</h3>\n<p>Dentro do que a lei permite, o Brotar e seu responsável não respondem por prejuízos causados pelo uso das informações do app (como perda de plantas ou de safra), por indisponibilidade do serviço ou por perda de dados. Nada neste texto retira direitos que a lei garante a você como consumidor.</p>\n<h3>8. Encerramento</h3>\n<p>Você pode excluir a sua conta quando quiser, direto no app (Conta → Excluir minha conta), ou pedir pelo e-mail cafeganjaeprosa@gmail.com. Podemos suspender ou encerrar contas que violem estes Termos.</p>\n<h3>9. Mudanças nestes Termos</h3>\n<p>Podemos atualizar estes Termos. Quando a mudança for importante, avisaremos no app. Continuar usando o Brotar depois do aviso significa que você concorda com a nova versão.</p>\n<h3>10. Conta, perfil e Comunidade</h3>\n<p>A sua conta do Brotar inclui um <b>perfil na Comunidade</b>, uma área só para pessoas com <b>18 anos ou mais</b>. Ao criar a conta, você escolhe um <b>nome de usuário (@)</b> e confirma que tem 18 anos ou mais e que leu as regras. O nome de usuário, a foto de perfil, o nome de exibição e a bio (a foto, o nome de exibição e a bio são opcionais) ficam <b>visíveis para outras pessoas da Comunidade</b>. O nome de usuário não é secreto, então não use dados que você não quer mostrar. Você pode trocar o seu @ uma vez a cada 14 dias.</p>\n<p>Ter o perfil faz parte da conta, mas <b>compartilhar fotos é opcional</b>. Por padrão, todas as suas fotos continuam <b>privadas</b>. Só ficam visíveis para outras pessoas as fotos que você escolher compartilhar, com os seus seguidores ou com todos da Comunidade, e você pode voltar a deixá-las privadas quando quiser.</p>\n<p><b>Vídeos e stories.</b> Você também pode postar vídeos e publicar <b>stories</b>, que são fotos ou vídeos visíveis para os seus seguidores por <b>24 horas</b> a partir da publicação. Depois disso eles deixam de aparecer e são apagados. Valem as mesmas regras de conteúdo e de idade. As postagens mostram o nome da planta, os dias de vida dela e o estágio em que ela estava na data da postagem.</p>\n<p>Você pode sair da Comunidade a qualquer momento, em Comunidade, Perfil, Configurações da Comunidade. Ao sair, suas fotos voltam a ser privadas e o seu perfil, a foto de perfil, as curtidas, os comentários e os seguidores são apagados, mas a sua conta e o seu diário continuam.</p>\n<p><b>Não é permitido:</b></p>\n<ul><li>vender, trocar ou oferecer produtos ou substâncias;</li><li>incentivar o uso por menores de idade;</li><li>publicar dados pessoais de outras pessoas, ou fotos delas, sem permissão;</li><li>assediar, ofender, ameaçar ou enganar outras pessoas;</li><li>publicar conteúdo ilegal ou que não seja seu.</li></ul>\n<p>Você é o único responsável pelo que publica e pelos comentários que escreve. Você garante que tem o direito de compartilhar o conteúdo e autoriza o Brotar a exibi-lo na Comunidade enquanto ele estiver compartilhado.</p>\n<p>Qualquer pessoa pode denunciar fotos e comentários e bloquear outras pessoas. O Brotar pode analisar as denúncias, ocultar conteúdo, suspender perfis e guardar as denúncias recebidas. Quando a lei ou uma ordem judicial exigir, o controlador poderá fornecer dados às autoridades.</p>\n<h3>11. Lei aplicável e contato</h3>\n<p>Estes Termos seguem as leis do Brasil. Dúvidas ou pedidos: <b>cafeganjaeprosa@gmail.com</b>.</p>\n",priv:"\n<h2>Política de Privacidade</h2>\n<p class=\"lgd\">Versão 1.17 · Atualizada em 27/12/2026 · conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018)</p>\n<h3>1. Quem cuida dos seus dados</h3>\n<p>O responsável pelo tratamento dos dados do Brotar é o controlador do Brotar. Contato para assuntos de privacidade: <b>cafeganjaeprosa@gmail.com</b>.</p>\n<h3>2. Quais dados coletamos</h3>\n<ul><li><b>Conta:</b> e-mail e senha. A senha é guardada de forma criptografada e nós não conseguimos ler.</li><li><b>Perfil:</b> o nome de usuário (@) que você escolhe ao criar a conta. Ele é o seu perfil na Comunidade, pode ser visto por outras pessoas da Comunidade e pela administração do Brotar, e não é secreto. Você pode trocá-lo em Conta, uma vez a cada 14 dias. Não use dados que você não quer compartilhar.</li><li><b>Seu diário:</b> plantas, ambientes, estágios, tarefas, lembretes, solos, anotações e outros registros que você cadastra.</li><li><b>Uso do app:</b> data e hora em que você abre o app e entra na conta, se o app foi instalado no celular e o tipo de aparelho (por exemplo Android, iPhone ou computador).</li><li><b>Suporte:</b> se você pedir ajuda, guardamos o seu e-mail, a mensagem que enviar, o número do ticket e o tipo de aparelho, para responder ao seu pedido. A confirmação e a resposta são enviadas por e-mail, usando um serviço de envio de e-mails. Você pode pedir a exclusão desses dados a qualquer momento.</li><li><b>Sugestões:</b> o texto que você envia e o seu e-mail.</li><li><b>Aceite:</b> a versão dos Termos e da Política que você aceitou e quando.</li><li><b>Perfil:</b> você pode, se quiser, escrever uma frase sobre você e a sua cidade e estado. Esses dados ficam salvos na sua conta e não aparecem para outras pessoas.</li><li><b>Login com o Google:</b> se você escolher entrar com a sua conta Google, recebemos do Google o seu e-mail, o seu nome e a foto do perfil. Não recebemos a sua senha do Google. Você também pode criar conta só com e-mail e senha.</li></ul>\n<p>Suas <b>fotos</b> do perfil são enviadas e guardadas de forma <b>privada</b> na sua conta (armazenamento do Supabase). Por padrão, só você tem acesso a elas: só ficam visíveis para outras pessoas as fotos que você escolher compartilhar na Comunidade (veja a seção 10). Elas são apagadas quando você as exclui ou exclui a conta. As fotos são reduzidas no aparelho antes do envio e não levam a localização em que foram tiradas. A foto de perfil da Comunidade, se você escolher uma, também é guardada na sua conta e pode ser vista por outras pessoas da Comunidade (veja a seção 10). Não coletamos localização, contatos nem documentos. O app pode usar a localização do aparelho somente para mostrar o clima, se você permitir, e isso não é salvo por nós.</p>\n<h3>3. Para que usamos</h3>\n<ul><li>Criar e manter a sua conta e salvar o seu diário na nuvem, para você usar em mais de um aparelho.</li><li>Enviar e-mails de confirmação de conta e de recuperação de senha.</li><li>Medir o uso do app (quantos usuários, quantas vezes abrem, se instalaram) para melhorar o Brotar e cuidar da segurança.</li><li>Ler e responder às sugestões enviadas.</li><li>Permitir que a administração do Brotar consulte, internamente, as receitas de solo que você cadastra como “Receita própria” (insumos e quantidades), para entender o uso do app e melhorá-lo. Elas ficam ligadas à sua conta e não são publicadas.</li></ul>\n<h3>4. Bases legais</h3>\n<p>Tratamos os dados para executar o serviço que você pediu ao criar a conta, com base no seu consentimento (aceite ao criar a conta) e no legítimo interesse de manter o app seguro e melhorá-lo, sempre respeitando seus direitos.</p>\n<h3>5. Com quem compartilhamos</h3>\n<p>Não vendemos os seus dados. Usamos prestadores que ajudam o app a funcionar: <b>Supabase</b> (banco de dados, login e fotos), <b>GitHub Pages</b> (hospedagem do site), <b>Google/Gmail</b> (envio de e-mails) e <b>Google</b> (login com a conta Google, só se você escolher). Eles tratam os dados apenas para prestar esses serviços e podem ficar em servidores fora do Brasil. Também podemos compartilhar dados quando a lei ou uma ordem judicial exigir.</p>\n<p>O Brotar não exibe propagandas e não vende os seus dados. Se você optar por fazer uma doação voluntária, ela é processada pela instituição financeira ou pelo serviço de pagamento que você escolher; o Brotar não guarda no app dados de cartão ou de conta bancária.</p>\n<h3>6. Por quanto tempo guardamos</h3>\n<p>Guardamos seus dados enquanto a sua conta existir. Quando você excluir a conta ou pedir a exclusão, apagamos os dados da nuvem (conta e diário) e os registros de uso. Guardamos apenas, sem identificar você, o motivo que você escolher ao sair e há quantos dias usava o app, para melhorarmos o Brotar. Se você ativar as notificações, guardamos o código técnico que o navegador fornece para enviar os avisos e a data da sua última tarefa; você pode desativá-las nas configurações do aparelho.</p>\n<h3>7. Seus direitos</h3>\n<p>Pela LGPD, você pode pedir: confirmação de que tratamos seus dados, acesso, correção, anonimização ou eliminação, portabilidade, informação sobre compartilhamento e a retirada do consentimento. Você pode <b>excluir a sua conta e os seus dados</b> a qualquer momento, no próprio app (Conta → Excluir minha conta). Para outros pedidos, escreva para cafeganjaeprosa@gmail.com. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>\n<h3>8. Segurança</h3>\n<p>Usamos conexão segura (HTTPS), senhas criptografadas e regras de acesso para que cada pessoa veja somente os próprios dados. Nenhum sistema é totalmente imune a falhas, mas trabalhamos para proteger suas informações.</p>\n<h3>9. Menores de idade</h3>\n<p>O Brotar é para maiores de 18 anos. Não coletamos dados de menores de propósito. Se soubermos de uma conta de menor, ela poderá ser excluída.</p>\n<h3>10. Perfil e Comunidade</h3>\n<p>O perfil na Comunidade faz parte da conta e é só para maiores de 18 anos. Tratamos estes dados:</p>\n<ul><li><b>Perfil na Comunidade:</b> o nome de usuário (@) escolhido ao criar a conta, a foto de perfil, o nome de exibição e a bio (a foto, o nome de exibição e a bio são opcionais). Eles ficam visíveis para as outras pessoas da Comunidade, e o nome de usuário não é secreto. Não use o seu nome completo, e-mail ou outros dados que você não quer mostrar.</li><li><b>Fotos compartilhadas:</b> somente as fotos que você escolher, junto com a nota e o nome da planta, para os seus seguidores ou para todos da Comunidade. O padrão é privado, e você pode voltar a deixar a foto privada quando quiser. O seu e-mail não aparece para outras pessoas.</li><li><b>Vídeos e stories:</b> os vídeos que você postar ficam guardados na sua conta e visíveis conforme a opção escolhida (seguidores ou todos). Os stories ficam visíveis apenas para os seus seguidores por 24 horas e depois deixam de aparecer e são apagados. Os vídeos não são reduzidos no aparelho e podem levar informações gravadas pela câmera, como a localização, se ela estiver ligada. As postagens guardam o nome, os dias de vida e o estágio da planta na data da postagem.</li><li><b>Interações:</b> curtidas, comentários, quem você segue, quem segue você e quem você bloqueou.</li><li><b>Denúncias:</b> quando alguém denuncia uma foto ou um comentário, guardamos a denúncia e o motivo informado, para a moderação.</li></ul>\n<p><b>Moderação.</b> O Brotar pode ocultar conteúdo e suspender perfis que descumpram as regras, por exemplo venda ou oferta de produtos ou substâncias, incentivo ao uso por menores, dados de terceiros e assédio.</p>\n<p><b>Sair.</b> Você pode sair da Comunidade a qualquer momento. Suas fotos voltam a ser privadas, e o seu perfil, a foto de perfil, as curtidas, os comentários e os seguidores são apagados, mas a sua conta continua. As denúncias já feitas podem ser guardadas pelo tempo necessário para a segurança da Comunidade e para cumprir a lei.</p>\n<p><b>Ordem judicial.</b> Os dados da Comunidade poderão ser fornecidos às autoridades quando a lei ou uma ordem judicial exigir.</p>\n<h3>11. Mudanças nesta Política</h3>\n<p>Podemos atualizar esta Política. Quando a mudança for importante, avisaremos no app.</p>\n"};
 const legalHtml=w=>`<div class="legal">${LEGAL[w]||''}</div>`;
 const legalPage=w=>`<div class="auth still"><div class="asheet legalp" style="margin-top:0;min-height:100vh;border-radius:0">${legalHtml(w)}<button class="go" data-legalx="1">Voltar</button></div></div>`;
 let ADMST={id:null,ok:false,done:false};
@@ -2784,7 +2808,7 @@ async function upPhoto(x){
   const uid=SESSION.user.id,path=uid+'/'+x.id+'.jpg',tp=uid+'/'+x.id+'_t.jpg',th=await mkThumb(x.src);
   await stUp(path,d2b(x.src));await stUp(tp,th);
   const pl=x.plantId&&plant(x.plantId);
-  const rows=await sbReq('/rest/v1/fotos?on_conflict=user_id,local_id',{method:'POST',auth:1,prefer:'return=representation,resolution=merge-duplicates',body:{user_id:uid,local_id:x.id,plant_id:x.plantId||null,plant_name:pl?String(pl.name).slice(0,80):null,date:x.date||today(),note:(x.note||'').slice(0,300),path,thumb_path:tp}});
+  const rows=await sbReq('/rest/v1/fotos?on_conflict=user_id,local_id',{method:'POST',auth:1,prefer:'return=representation,resolution=merge-duplicates',body:{user_id:uid,local_id:x.id,plant_id:x.plantId||null,plant_name:pl?String(pl.name).slice(0,80):null,date:x.date||today(),note:(x.note||'').slice(0,300),path,thumb_path:tp,plant_age:x.age==null?null:x.age,plant_stage:x.stage||null}});
   const row=rows&&rows[0];if(!row)throw new Error('row');
   x.cid=row.id;x.path=path;x.thumb=tp;delete x.src;delete x.err;
   if(x.vis&&x.vis!=='private'){let ok=false;try{if(CM.me){const r=await cmSetVis([x],x.vis);ok=!r.err&&r.ok>0}}catch(e){}if(ok)cmRefreshMe();else x.vis='private'}
@@ -2794,10 +2818,10 @@ const pstatHtml=()=>{if(!SESSION||!P.length)return '';const pend=P.filter(x=>!x.
   return '☁️ Suas fotos estão salvas na sua conta (privadas, a menos que você escolha compartilhar).'};
 const pstatRender=()=>{const el=document.getElementById('pstat');if(el)el.textContent=pstatHtml()};
 async function photoPull(){
-  const rows=await sbReq('/rest/v1/fotos?select=id,local_id,plant_id,date,note,path,thumb_path,vis,hidden&order=created_at.desc&limit=1000',{auth:1});
+  const rows=await sbReq('/rest/v1/fotos?select=id,local_id,plant_id,date,note,path,thumb_path,vis,hidden,kind&order=created_at.desc&limit=1000',{auth:1});
   if(!Array.isArray(rows))return;
   const pend=new Set(PDEL().map(d=>d.cid)),ids=new Set();let ch=false,added=false;
-  rows.forEach(r=>{if(pend.has(r.id))return;ids.add(r.id);
+  rows.forEach(r=>{if(pend.has(r.id)||r.kind==='video')return;ids.add(r.id);
     const x=P.find(q=>q.cid===r.id)||P.find(q=>!q.cid&&q.id===r.local_id);
     if(!x){P.push({id:r.local_id||r.id,cid:r.id,plantId:r.plant_id||'',date:r.date,note:r.note||'',path:r.path,thumb:r.thumb_path,vis:r.vis||'private',hidden:!!r.hidden});ch=added=true}
     else{if(!x.cid){x.cid=r.id;x.path=r.path;x.thumb=r.thumb_path;delete x.src;ch=true}
@@ -2818,7 +2842,8 @@ async function photoSync(){
 }
 const photoKick=()=>setTimeout(photoSync,50);
 window.addEventListener('online',()=>{PLAST=0;photoKick()});
-async function delAllPhotos(){const rows=await sbReq('/rest/v1/fotos?select=path,thumb_path&limit=1000',{auth:1}),ps=[];(rows||[]).forEach(r=>{ps.push(r.path,r.thumb_path)});for(let i=0;i<ps.length;i+=100)await stDel(ps.slice(i,i+100))}
+async function delAllPhotos(){const rows=await sbReq('/rest/v1/fotos?select=path,thumb_path,video_path&limit=1000',{auth:1}),ps=[],vs=[];(rows||[]).forEach(r=>{ps.push(r.path,r.thumb_path);if(r.video_path)vs.push(r.video_path)});for(let i=0;i<ps.length;i+=100)await stDel(ps.slice(i,i+100));for(let i=0;i<vs.length;i+=100)await stDelB('videos',vs.slice(i,i+100));
+  try{const r=await cmRpc('social_stories'),sp=[];((r&&r.users)||[]).filter(u=>u.me).forEach(u=>u.items.forEach(i=>sp.push(i.path)));if(sp.length)await stDelB('stories',sp)}catch(_){}}
 
 let SUP={em:'',msg:'',busy:false,err:'',done:null};
 async function supSend(){
@@ -2884,7 +2909,7 @@ function commit(){
   if(m.k==='rem'){S.reminders.push({id:uid(),plantId:m.id,task:val('f-task'),every:Math.max(1,parseInt(val('f-every'))||1),last:today()});noteTaskCreated(val('f-task'),today())}
   if(m.k==='photo'){
     if(!PENDING.length){toast('Tire ou escolha ao menos uma foto.');return}const fs=PENDING.slice();
-    const meta={plantId:val('f-plant'),date:val('f-date')||today(),note:val('f-note').trim(),vis:CM.me&&['followers','public'].includes(val('f-vis'))?val('f-vis'):'private'};
+    const meta={plantId:val('f-plant'),...plantSnap(val('f-plant')),date:val('f-date')||today(),note:val('f-note').trim(),vis:CM.me&&['followers','public'].includes(val('f-vis'))?val('f-vis'):'private'};
     Promise.resolve(fs).then(srcs=>{const add=srcs.map(src=>({id:uid(),...meta,src}));P.unshift(...add);if(!saveP()){P.splice(0,add.length);return}modal=null;PENDING=[];render();photoKick()}).catch(()=>toast('Não foi possível ler a imagem.'));
     return;
   }
@@ -2989,6 +3014,7 @@ function cmAfter(){
   if(!SESSION||!S.mode)return;cmSync();
   if(CM.me===undefined&&!CM.meBusy&&!CM.meFail){setTimeout(cmLoadMe,0);return}
   if((view!=='comm'&&view!=='feed')||!CM.me)return;
+  if(view==='feed'&&CM.st===undefined&&!CM.stBusy)setTimeout(stoLoad,0);
   if(CM.pf){if(!CM.prof&&!CM.pbusy&&!CM.perr)setTimeout(()=>cmProfLoad(CM.pf),0);return}
   if(CM.tab==='seg'||CM.tab==='desc'){const f=CM.feed[CM.tab];if(!f.loaded&&!f.busy&&!f.err)setTimeout(()=>cmFeedLoad(CM.tab,false),0)}
   else if(CM.tab==='eu'){if(!CM.blk&&!CM.bbusy&&!CM.berr)setTimeout(cmBlkLoad,0)}
@@ -3080,13 +3106,14 @@ function cmActivate(){
   return `<section class="cm-act2"><h2 style="margin-top:0">Ative o seu perfil</h2><p>O seu nome de usuário (@) é o seu perfil na Comunidade. Suas fotos continuam privadas até você escolher compartilhar.</p>${hdBox()}<div class="row"><button id="cm-hgo" data-cm="hdgo" data-a="act" data-l="Ativar meu perfil">Ativar meu perfil</button></div><div class="meta">Veja os <button class="cm-lnk" data-modal="legalT">Termos de Uso</button> e a <button class="cm-lnk" data-modal="legalP">Política de Privacidade</button>.</div></section>`;
 }
 const cmAv=(n,h,cls,path)=>`<span class="cm-av${cls?' '+cls:''}" aria-hidden="true"><i>${esc(([...String(h||n||'?').trim()][0]||'?').toUpperCase())}</i>${path?`<img ${cmSp(path)} alt="">`:''}</span>`;
-const cmPtag=n=>n?`<span class="cm-ptag">🌱 ${esc(n)}</span>`:'';
+const cmPtag=(n,a,st)=>n?`<span class="cm-ptag">🌱 ${esc(n)}${a!=null&&a!==''?' · '+(+a)+(+a===1?' dia':' dias'):''}${st?' · '+esc(st):''}</span>`:'';
+const cmVi=it=>it&&it.kind==='video'?'<span class="cm-vi" aria-hidden="true">▶</span>':'';
 const cmStat=(n,l,k,h)=>k?`<button class="cm-s cm-sb" data-cm="lst" data-a="${k}|${esc(h)}" aria-label="Ver lista: ${l}"><b>${+n||0}</b> ${l}</button>`:`<span class="cm-s"><b>${+n||0}</b> ${l}</span>`;
 function cmLike(it){return `<button class="cm-lk${it.liked?' on':''}" data-cm="like" data-a="${esc(it.id)}" aria-pressed="${it.liked?'true':'false'}" aria-label="Curtir">${cmI.heart(it.liked)}<span>${+it.likes||0}</span></button>`}
 function cmCard(it){
   const mine=CM.me&&it.handle===CM.me.handle,n=+it.comments||0,sub=[it.name&&it.name!==it.handle?it.name:'',cmDate(it.date)].filter(Boolean).join(' · ');
   return `<article class="cm-card"><div class="cm-hd"><button class="cm-who" data-cm="prof" data-a="${esc(it.handle)}">${cmAv(it.name,it.handle,'',it.avatar)}<span class="cm-wt"><b>${esc(it.handle)}</b>${sub?`<span class="meta">${esc(sub)}</span>`:''}</span></button>${mine?'':`<button class="cm-more" data-cm="menu" data-a="${esc(it.id)}" aria-label="Mais opções">${cmI.more}</button>`}</div>
-<button class="cm-pic" data-cm="open" data-a="${esc(it.id)}" aria-label="Abrir foto"><img ${cmSp(it.thumb||it.path)} alt="${esc(it.note||it.plant||'Foto')}">${cmPtag(it.plant)}</button>
+<button class="cm-pic" data-cm="open" data-a="${esc(it.id)}" aria-label="Abrir foto"><img ${cmSp(it.thumb||it.path)} alt="${esc(it.note||it.plant||'Foto')}">${cmVi(it)}${cmPtag(it.plant,it.age,it.stage)}</button>
 <div class="cm-bd"><div class="cm-act">${cmLike(it)}<button class="cm-cc" data-cm="open" data-a="${esc(it.id)}" aria-label="Comentários">${cmI.chat}<span>${n}</span></button></div>${it.note?`<div class="cm-nt"><b>${esc(it.handle)}</b> ${esc(it.note)}</div>`:''}</div></article>`;
 }
 function cmFeedHtml(tab){
@@ -3123,7 +3150,7 @@ function cmTabs(own){
 }
 function cmGrid(list,empty){
   if(!list||!list.length)return `<div class="cm-emp">${cmIc.cam}<b>Nenhuma foto aqui ainda</b>${empty?`<span>${empty}</span>`:''}</div>`;
-  return '<div class="cm-g">'+list.map(x=>`<button class="thumb" data-cm="open" data-a="${esc(x.id)}" aria-label="Abrir foto"><img ${cmSp(x.thumb||x.path)} alt="${esc(x.note||x.plant||'Foto')}">${cmPtag(x.plant)}</button>`).join('')+'</div>';
+  return '<div class="cm-g">'+list.map(x=>`<button class="thumb" data-cm="open" data-a="${esc(x.id)}" aria-label="Abrir foto"><img ${cmSp(x.thumb||x.path)} alt="${esc(x.note||x.plant||'Foto')}">${cmVi(x)}${cmPtag(x.plant)}</button>`).join('')+'</div>';
 }
 function cmOtherHtml(){
   const back='<button class="back" data-cm="back">‹ Voltar</button>';
@@ -3153,7 +3180,7 @@ function cmMineHtml(){
   const me=CM.me,g=cmOwnData();
   const blk=CM.bbusy&&!CM.blk?cmSkel():CM.berr&&!CM.blk?cmErrBox(CM.berr,'bretry'):!(CM.blk||[]).length?'<div class="meta">Você não bloqueou ninguém.</div>':CM.blk.map(u=>`<div class="cm-row"><span class="cm-who" style="cursor:default">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></span><button class="small ghost" data-cm="unblk" data-a="${esc(u.handle)}">Desbloquear</button></div>`).join('');
   return `<section class="cm-ig">${cmHead(`<label class="cm-igav" aria-label="Alterar foto de perfil">${cmAv(me.display_name,me.handle,'xl',me.avatar_path)}<span class="cm-avp" aria-hidden="true">${CM.avBusy?'…':'+'}</span><input id="cm-avf" class="vh" type="file" accept="image/*" aria-label="Alterar foto de perfil"></label>`,me.handle,me.display_name,cmStat(me.posts,'publicações')+cmStat(me.followers,'seguidores','followers',me.handle)+cmStat(me.following,'seguindo','following',me.handle),me.bio)}
-<div class="cm-btns"><button class="ghost" data-cm="edit">Editar perfil</button><button class="ghost cm-add" data-modal="photo">Adicionar foto</button></div>${cmShareBar()}<div class="meta" id="pstat" style="margin:0 0 8px">${pstatHtml()}</div>${g.row}</section>${g.tabs}${g.grid}`;
+<div class="cm-btns"><button class="ghost" data-cm="edit">Editar perfil</button><button class="ghost cm-add" data-cm="post">Postar</button><button class="ghost" data-cm="story">Story</button></div>${cmShareBar()}<div class="meta" id="pstat" style="margin:0 0 8px">${pstatHtml()}</div>${g.row}</section>${g.tabs}${g.grid}`;
 }
 function cmGuest(){
   const g=cmOwnData();
@@ -3178,6 +3205,180 @@ async function cmListFol(h){
   catch(e){toast(cmErr(e))}
   if(modal&&modal.k==='cmlist')render();
 }
+/* ---- postagens com video, stories e toque duplo ---- */
+const plantOptsG=cur=>`<option value="">Sem planta</option>`+(S.plants||[]).map(p=>`<option value="${p.id}"${p.id===cur?' selected':''}>${esc(p.name)}</option>`).join('');
+const plantSnap=id=>{const p=id&&plant(id);if(!p)return {};return {age:p.start?Math.max(0,dd(p.start)):undefined,stage:p.stage||undefined}};
+const VSIGN={};
+async function signB(bucket,path){
+  const k=bucket+':'+path,c=VSIGN[k];if(c&&Date.now()-c.t<3e6)return c.u;
+  await ensureFresh();
+  const r=await fetch(SB+'/storage/v1/object/sign/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'),{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SESSION.access_token,'Content-Type':'application/json'},body:JSON.stringify({expiresIn:3600})});
+  if(!r.ok)throw new Error('sign '+r.status);const j=await r.json();if(!j||!j.signedURL)throw new Error('sign');
+  const u=SB+'/storage/v1'+j.signedURL;VSIGN[k]={u,t:Date.now()};return u;
+}
+function stUpB(bucket,path,blob,type,onp){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',SB+'/storage/v1/object/'+bucket+'/'+path);x.setRequestHeader('apikey',SBK);x.setRequestHeader('Authorization','Bearer '+SESSION.access_token);x.setRequestHeader('Content-Type',type);if(x.upload)x.upload.onprogress=e=>{if(e.lengthComputable&&onp)onp(e.loaded/e.total)};x.onload=()=>x.status<300?ok():no(Object.assign(new Error('upload '+x.status),{status:x.status}));x.onerror=()=>no(new Error('rede'));x.send(blob)})}
+async function stDelB(bucket,paths){if(!paths||!paths.length)return;const r=await fetch(SB+'/storage/v1/object/'+bucket,{method:'DELETE',headers:{apikey:SBK,Authorization:'Bearer '+SESSION.access_token,'Content-Type':'application/json'},body:JSON.stringify({prefixes:paths})});if(!r.ok)throw new Error('del '+r.status)}
+const VOK=['video/mp4','video/quicktime','video/webm'],VMAX=50*1024*1024,VSEC=60;
+function vidKind(f){const t=(f.type||'').toLowerCase(),n=(f.name||'').toLowerCase();if(t.startsWith('video/')||/\.(mp4|mov|m4v|webm)$/.test(n))return true;return false}
+function vidMime(f){const t=(f.type||'').toLowerCase(),n=(f.name||'').toLowerCase();if(VOK.includes(t))return t;if(/\.mov$/.test(n))return 'video/quicktime';if(/\.webm$/.test(n))return 'video/webm';if(/\.(mp4|m4v)$/.test(n)||t==='video/x-m4v')return 'video/mp4';return ''}
+function vidInfo(f){return new Promise((ok,no)=>{
+  const url=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';let done=false;
+  const fin=(poster)=>{if(done)return;done=true;clearTimeout(tm);ok({url,dur:v.duration||0,poster})};
+  const draw=()=>{try{const sc=Math.min(1,1080/Math.max(v.videoWidth||1,v.videoHeight||1)),c=document.createElement('canvas');c.width=Math.max(2,Math.round((v.videoWidth||720)*sc));c.height=Math.max(2,Math.round((v.videoHeight||720)*sc));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}catch(e){return ''}};
+  const fb=()=>{const c=document.createElement('canvas');c.width=c.height=720;const x=c.getContext('2d');x.fillStyle='#10201a';x.fillRect(0,0,720,720);x.fillStyle='#fff';x.font='bold 120px sans-serif';x.textAlign='center';x.fillText('▶',360,410);return c.toDataURL('image/jpeg',.7)};
+  const tm=setTimeout(()=>fin(fb()),5000);
+  v.onerror=()=>{if(done)return;done=true;clearTimeout(tm);URL.revokeObjectURL(url);no(new Error('vid'))};
+  v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(fb())}};
+  v.onseeked=()=>fin(draw()||fb());
+  v.src=url;
+})}
+function cmPct(){const p=modal&&modal.k==='cmpost'?CM.pst:modal&&modal.k==='cmstory'?CM.stc:null;if(!p)return;const b=document.getElementById('cm-pbar'),t=document.getElementById('cm-ptxt'),n=Math.round((p.pct||0)*100);if(b)b.style.width=n+'%';if(t)t.textContent='Enviando '+n+'%…'}
+function cmPostClear(back){const p=CM.pst;if(p&&p.url)try{URL.revokeObjectURL(p.url)}catch(e){}CM.pst=back?{}:null;if(!back)['cm-pplant','cm-pnote','cm-pvis'].forEach(k=>delete CM.fv[k])}
+function cmStClear(back){const p=CM.stc;if(p&&p.url)try{URL.revokeObjectURL(p.url)}catch(e){}CM.stc=back?{}:null}
+async function cmPickMedia(f,limitMsg){
+  if(vidKind(f)){
+    const mime=vidMime(f);if(!mime)return {err:'Formato de vídeo não suportado. Use MP4, MOV ou WebM.'};
+    if(f.size>VMAX)return {err:'O vídeo tem mais de 50 MB. Escolha um mais curto.'};
+    let vi;try{vi=await vidInfo(f)}catch(e){return {err:'Não foi possível ler o vídeo.'}}
+    if(vi.dur>VSEC+1){URL.revokeObjectURL(vi.url);return {err:'O vídeo tem mais de 60 segundos.'}}
+    return {kind:'video',file:f,url:vi.url,poster:vi.poster,mime,ext:mime==='video/quicktime'?'mov':mime==='video/webm'?'webm':'mp4',dur:vi.dur};
+  }
+  if(!/^image\//.test(f.type||'')&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name||''))return {err:'Escolha uma foto ou um vídeo.'};
+  try{return {kind:'image',src:await shrink(f)}}catch(e){return {err:'Não foi possível ler a imagem.'}}
+}
+async function cmPostPick(f){
+  const r=await cmPickMedia(f);if(r.err){CM.pst={err:r.err};render();return}
+  CM.pst=Object.assign(r,{step:2,plantId:''});['cm-pplant','cm-pnote','cm-pvis'].forEach(k=>delete CM.fv[k]);render();
+}
+async function cmStoryPick(f){
+  const r=await cmPickMedia(f);if(r.err){CM.stc={err:r.err};render();return}
+  CM.stc=Object.assign(r,{step:2});render();
+}
+async function cmPostGo(){
+  const p=CM.pst;if(!p||p.busy||!SESSION)return;
+  const g=id=>(document.getElementById(id)||{}).value||'',plantId=g('cm-pplant'),note=g('cm-pnote').trim().slice(0,300),vis=g('cm-pvis')==='followers'?'followers':'public',snap=plantSnap(plantId),pl=plantId&&plant(plantId);
+  if(p.kind==='image'){
+    P.unshift({id:uid(),plantId,date:today(),note,vis,src:p.src,age:snap.age,stage:snap.stage});
+    if(!saveP()){P.shift();toast('Não foi possível guardar a foto neste aparelho.');return}
+    cmPostClear();modal=null;render();photoKick();toast('Enviando a foto. Ela aparece no seu perfil em instantes.');return;
+  }
+  p.busy=true;p.pct=0;p.err='';render();
+  const u0=SESSION.user.id,id=uid(),vpath=u0+'/'+id+'.'+p.ext,path=u0+'/'+id+'.jpg',tp=u0+'/'+id+'_t.jpg';let up=[];
+  try{
+    await ensureFresh();
+    await stUp(path,d2b(p.poster));up.push(['fotos',path]);await stUp(tp,await mkThumb(p.poster));up.push(['fotos',tp]);
+    await stUpB('videos',vpath,p.file,p.mime,f=>{p.pct=f;cmPct()});up.push(['videos',vpath]);
+    const rows=await sbReq('/rest/v1/fotos',{method:'POST',auth:1,prefer:'return=representation',body:{user_id:u0,local_id:id,kind:'video',video_path:vpath,plant_id:plantId||null,plant_name:pl?String(pl.name).slice(0,80):null,plant_age:snap.age==null?null:snap.age,plant_stage:snap.stage||null,date:today(),note,vis,path,thumb_path:tp}});
+    if(!rows||!rows[0])throw new Error('row');
+    cmPostClear();modal=null;CM.mine=null;render();cmRefreshMe();toast('Vídeo postado.');
+  }catch(e){
+    for(const [b,pa] of up){try{await stDelB(b,[pa])}catch(_){}}
+    p.busy=false;p.err=(e&&e.status===413)?'O vídeo é grande demais.':'Não foi possível enviar o vídeo. Verifique a internet e tente de novo.';if(modal&&modal.k==='cmpost')render();
+  }
+}
+async function cmVidDel(id){
+  const it=cmAll(id)[0];if(!it||!SESSION)return;
+  try{await ensureFresh();await sbReq('/rest/v1/fotos?id=eq.'+encodeURIComponent(id),{method:'DELETE',auth:1});
+    try{await stDel([it.path,it.thumb].filter(Boolean))}catch(_){}try{if(it.video)await stDelB('videos',[it.video])}catch(_){}
+    CM.mine=null;modal=null;render();cmRefreshMe();toast('Vídeo excluído.')}
+  catch(e){toast('Não foi possível excluir o vídeo.')}
+}
+async function cmVidInit(){
+  const v=document.querySelector('#modal video[data-vp]');if(!v||!v.dataset.vp||v.getAttribute('src'))return;
+  try{const u=await signB('videos',v.dataset.vp);const w=document.querySelector('#modal video[data-vp]');if(w&&!w.getAttribute('src'))w.src=u}catch(e){}
+}
+/* stories */
+let STSEEN=new Set();try{STSEEN=new Set(JSON.parse(localStorage.getItem('diario-stseen')||'[]'))}catch(e){}
+function stSeen(id){if(STSEEN.has(id))return;STSEEN.add(id);try{localStorage.setItem('diario-stseen',JSON.stringify([...STSEEN].slice(-400)))}catch(e){}}
+async function stoLoad(){
+  if(!SESSION||!CM.me||!CM.me.handle||CM.stBusy)return;CM.stBusy=true;let sig;
+  try{const r=await cmRpc('social_stories');const us=(r&&r.users)||[];sig=JSON.stringify(us.map(u=>[u.handle,u.items.map(i=>i.id)]));
+    const ch=!CM.st||CM.stSig!==sig;CM.st={users:us,at:Date.now()};CM.stSig=sig;
+    const ex=(r&&r.expired)||[];if(ex.length)stDelB('stories',ex).catch(()=>{});
+    CM.stBusy=false;if(ch&&view==='feed'&&!CM.bell&&!modal&&!STV.el)cmRe();return}
+  catch(e){if(!CM.st)CM.st={users:[],at:0}}
+  CM.stBusy=false;
+}
+async function cmStoryGo(){
+  const p=CM.stc;if(!p||p.busy||!SESSION)return;p.busy=true;p.pct=0;p.err='';render();
+  const u0=SESSION.user.id,id=uid(),ext=p.kind==='video'?p.ext:'jpg',path=u0+'/'+id+'.'+ext;let sent=false;
+  try{
+    await ensureFresh();
+    if(p.kind==='video')await stUpB('stories',path,p.file,p.mime,f=>{p.pct=f;cmPct()});
+    else await stUpB('stories',path,d2b(p.src),'image/jpeg',f=>{p.pct=f;cmPct()});
+    sent=true;await cmRpc('story_add',{p_kind:p.kind,p_path:path});
+    cmStClear();modal=null;CM.stSig='';render();stoLoad();toast('Story no ar por 24 horas.');
+  }catch(e){
+    if(sent){try{await stDelB('stories',[path])}catch(_){}}
+    p.busy=false;p.err=e&&e.msg?cmErr(e):'Não foi possível enviar o story. Verifique a internet e tente de novo.';if(modal&&modal.k==='cmstory')render();
+  }
+}
+const STV={el:null,ui:0,ii:0,tm:null,tok:0,dc:false};
+function svList(){const now=Date.now();return ((CM.st&&CM.st.users)||[]).map(u=>Object.assign({},u,{items:(u.items||[]).filter(x=>new Date(x.exp).getTime()>now)})).filter(u=>u.items.length)}
+function svOpen(handle){
+  const L=svList(),ui=L.findIndex(u=>u.handle===handle);if(ui<0){CM.st=undefined;toast('Esse story já expirou.');stoLoad();return}
+  if(STV.el)svClose(true);
+  const el=document.createElement('div');el.id='cm-sv';el.className='cm-sv';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Story');
+  document.body.appendChild(el);document.body.style.overflow='hidden';STV.el=el;el.addEventListener('click',svClick);
+  const u=L[ui];let first=u.items.findIndex(x=>!STSEEN.has(x.id));if(first<0)first=0;svShow(ui,first);
+}
+function svClose(quiet){clearTimeout(STV.tm);STV.tok++;if(STV.el){STV.el.remove();STV.el=null}document.body.style.overflow='';if(!quiet)cmRe()}
+function svNext(){svShow(STV.ui,STV.ii+1)}
+function svPrev(){svShow(STV.ui,STV.ii-1)}
+async function svClick(e){
+  const b=e.target.closest('[data-sv]');
+  if(b){e.stopPropagation();const a=b.dataset.sv;
+    if(a==='x'){svClose();return}
+    if(a==='prof'){const h=b.dataset.h;svClose(true);cmAct({cm:'prof',a:h},null);return}
+    if(a==='del'){if(!STV.dc){STV.dc=true;b.textContent='Excluir?';setTimeout(()=>{STV.dc=false;if(b.isConnected)b.textContent='🗑'},3000);return}
+      const L=svList(),u=L[STV.ui],it=u&&u.items[STV.ii];if(!it)return;clearTimeout(STV.tm);
+      try{const pa=await cmRpc('story_del',{p_id:it.id});if(pa)stDelB('stories',[pa]).catch(()=>{});
+        CM.st.users.forEach(x=>{x.items=x.items.filter(i=>i.id!==it.id)});CM.st.users=CM.st.users.filter(x=>x.items.length);CM.stSig='';
+        const L2=svList();if(!L2.find(x=>x.handle===u.handle)){svClose();return}svShow(STV.ui,Math.min(STV.ii,L2[STV.ui].items.length-1))}
+      catch(err){toast(cmErr(err));svShow(STV.ui,STV.ii)}
+      return}
+    return}
+  const r=STV.el.getBoundingClientRect(),x=e.clientX-r.left;if(x<r.width*.33)svPrev();else svNext();
+}
+async function svShow(ui,ii){
+  const L=svList();
+  if(ii>=(L[ui]?L[ui].items.length:0)){ui++;ii=0}
+  if(ii<0){if(ui>0){ui--;ii=L[ui].items.length-1}else ii=0}
+  const u=L[ui];if(!u||!STV.el){svClose();return}
+  clearTimeout(STV.tm);STV.ui=ui;STV.ii=ii;STV.dc=false;const tok=++STV.tok,it=u.items[ii];stSeen(it.id);
+  const bars=u.items.map((x,k)=>`<span class="svb"><i class="${k<ii?'f':k===ii?'a':''}"></i></span>`).join('');
+  STV.el.innerHTML=`<div class="svc"><div class="svbars">${bars}</div><div class="svh"><button class="svw" data-sv="prof" data-h="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span><b>${esc(u.me?'Seu story':u.handle)}</b> <small>${esc(cmAgo(it.at))}</small></span></button><span class="svx">${u.me?'<button data-sv="del" aria-label="Excluir story">🗑</button>':''}<button data-sv="x" aria-label="Fechar">✕</button></span></div><div class="svm"><span class="svl">Carregando…</span></div></div>`;
+  const m=STV.el.querySelector('.svm'),bar=()=>STV.el&&STV.el.querySelector('.svb i.a');
+  let url;try{url=await signB('stories',it.path)}catch(e){if(tok===STV.tok){m.innerHTML='<span class="svl">Não foi possível abrir este story.</span>';STV.tm=setTimeout(svNext,2000)}return}
+  if(tok!==STV.tok)return;
+  if(it.kind==='video'){
+    const v=document.createElement('video');v.playsInline=true;v.autoplay=true;v.src=url;
+    v.onloadedmetadata=()=>{if(tok!==STV.tok)return;const b=bar();if(b)b.style.animationDuration=Math.max(1,v.duration)+'s'};
+    v.onplaying=()=>{if(tok===STV.tok)m.querySelector('.svl')&&m.querySelector('.svl').remove()};
+    v.onended=()=>{if(tok===STV.tok)svNext()};v.onerror=()=>{if(tok===STV.tok){m.innerHTML='<span class="svl">Não foi possível abrir este story.</span>';STV.tm=setTimeout(svNext,2000)}};
+    m.appendChild(v);v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  }else{
+    const im=new Image();im.alt='Story';
+    im.onload=()=>{if(tok!==STV.tok)return;m.innerHTML='';m.appendChild(im);const b=bar();if(b)b.style.animationDuration='5s';STV.tm=setTimeout(()=>{if(tok===STV.tok)svNext()},5000)};
+    im.onerror=()=>{if(tok===STV.tok){m.innerHTML='<span class="svl">Não foi possível abrir este story.</span>';STV.tm=setTimeout(svNext,2000)}};
+    im.src=url;
+  }
+}
+document.addEventListener('keydown',e=>{if(!STV.el)return;if(e.key==='Escape')svClose();else if(e.key==='ArrowRight')svNext();else if(e.key==='ArrowLeft')svPrev()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&STV.el)svClose()});
+/* toque duplo curte */
+const DT={id:'',t:0,tm:0};
+document.addEventListener('click',e=>{
+  const pic=e.target.closest&&e.target.closest('.cm-pic,#modal .cm-fw');if(!pic)return;
+  const isCard=pic.classList.contains('cm-pic'),id=isCard?pic.dataset.a:(CM.ph&&CM.ph.it&&CM.ph.it.id);if(!id)return;
+  if(!isCard&&e.target.closest('video'))return;
+  const now=Date.now();
+  if(DT.id===String(id)&&now-DT.t<320){clearTimeout(DT.tm);DT.id='';e.stopPropagation();e.preventDefault();
+    const it=cmAll(id)[0];if(it&&!it.liked)cmLikeToggle(id);
+    const h=document.createElement('span');h.className='cm-pop';h.textContent='❤';pic.appendChild(h);setTimeout(()=>h.remove(),850);return}
+  DT.id=String(id);DT.t=now;
+  if(isCard){e.stopPropagation();e.preventDefault();clearTimeout(DT.tm);DT.tm=setTimeout(()=>{DT.id='';cmOpen(id)},320)}
+},true);
 /* ---- atividade / sino ---- */
 const ACT={items:null,busy:false,in:false,prev:''};
 const actKey=()=>'diario-actseen-'+(SESSION?SESSION.user.id:'');
@@ -3197,6 +3398,7 @@ async function actLoad(){
   if(!SESSION||ACT.busy||!CM.me||!CM.me.handle)return;ACT.busy=true;
   try{
     const [it,me]=await Promise.all([cmRpc('social_activity'),cmRpc('social_me')]);
+    if(view==='feed'&&!CM.bell)stoLoad();
     if(Array.isArray(it))ACT.items=it;if(me&&me.handle)CM.me=Object.assign({},CM.me,me);
     if(view==='feed'&&CM.bell&&(+CM.me.requests||0)&&!CM.rqbusy)cmReqLoad();
   }catch(e){}
@@ -3267,9 +3469,10 @@ ${ed.err?`<div class="nickerr" role="alert">${esc(ed.err)}</div>`:''}<div class=
   return `<div class="cm-set2${sp?' hs':''}"><aside class="cm-sn"><div class="cm-sth"><button class="back" data-cm="setclose">‹ Perfil</button><h2>Configurações</h2></div>${menu}</aside><section class="cm-sc"><button class="back cm-sbk" data-cm="spback">‹ Configurações</button>${b}</section></div>`;
 }
 function cmStories(){
-  const m=new Map();['seg','desc'].forEach(t=>((CM.feed[t]||{}).items||[]).forEach(x=>{if(x&&x.handle&&!m.has(x.handle))m.set(x.handle,x)}));
-  const me=CM.me,one=(h,n,av,lab)=>`<button class="cm-stb" data-cm="prof" data-a="${esc(h)}"><span class="cm-str">${cmAv(n,h,'',av)}</span><span class="cm-stn">${esc(lab||h)}</span></button>`;
-  return `<div class="cm-st">${one(me.handle,me.display_name,me.avatar_path,'Seu perfil')}${[...m.values()].filter(x=>x.handle!==me.handle).slice(0,20).map(x=>one(x.handle,x.name,x.avatar)).join('')}</div>`;
+  const me=CM.me,now=Date.now(),L=((CM.st&&CM.st.users)||[]).map(u=>Object.assign({},u,{items:(u.items||[]).filter(x=>new Date(x.exp).getTime()>now)})).filter(u=>u.items.length);
+  const mu=L.find(u=>u.me),others=L.filter(u=>!u.me),ring=u=>u.items.every(x=>STSEEN.has(x.id))?' seen':'';
+  const mine=`<div class="cm-stw"><button class="cm-stb" data-cm="${mu?'sview':'story'}" data-a="${esc(me.handle)}"><span class="cm-str${mu?ring(mu):' none'}">${cmAv(me.display_name,me.handle,'',me.avatar_path)}</span><span class="cm-stn">Seu story</span></button><button class="cm-stp" data-cm="story" aria-label="Adicionar story">+</button></div>`;
+  return `<div class="cm-st">${mine}${others.map(u=>`<button class="cm-stb" data-cm="sview" data-a="${esc(u.handle)}"><span class="cm-str${ring(u)}">${cmAv(u.name,u.handle,'',u.avatar)}</span><span class="cm-stn">${esc(u.handle)}</span></button>`).join('')}</div>`;
 }
 function cmView(){
   cmSync();
@@ -3349,9 +3552,9 @@ function cmCList(){
 function cmPhHtml(){
   const p=CM.ph;if(!p)return '';const it=p.it,mine=CM.me&&it.handle===CM.me.handle,n=+it.comments||0,d=cmV('cm-cin');
   const u=SIGN[it.path]||SIGN[it.thumb]||PIX;if(!SIGN[it.path])SPQ.add(it.path);
-  return `<div class="overlay" id="modal"><div class="sheet cm-sheet" role="dialog" aria-modal="true" aria-label="Foto da Comunidade"><img class="full" src="${u}" data-sp="${esc(it.path)}" alt="${esc(it.note||it.plant||'Foto')}">
+  return `<div class="overlay" id="modal"><div class="sheet cm-sheet" role="dialog" aria-modal="true" aria-label="Foto da Comunidade"><div class="cm-fw">${it.kind==='video'?`<video class="full" controls playsinline preload="metadata" poster="${u}" data-vp="${esc(it.video||'')}"${VSIGN['videos:'+it.video]?` src="${VSIGN['videos:'+it.video].u}"`:''}></video>`:`<img class="full" src="${u}" data-sp="${esc(it.path)}" alt="${esc(it.note||it.plant||'Foto')}">`}</div>
 <div class="cm-hd" style="padding:0 0 6px"><button class="cm-who" data-cm="prof" data-a="${esc(it.handle)}">${cmAv(it.name,it.handle,'',it.avatar)}<span class="cm-wt"><b>${esc(it.handle)}</b>${it.name&&it.name!==it.handle?`<span class="meta">${esc(it.name)}</span>`:''}</span></button>${mine?'':`<button class="cm-more" data-cm="menu" data-a="${esc(it.id)}" aria-label="Mais opções">${cmI.more}</button>`}</div>
-<div class="meta">${esc([cmDate(it.date),it.plant].filter(Boolean).join(' · '))}</div>${it.note?`<div class="cm-nt" style="margin-top:6px">${esc(it.note)}</div>`:''}
+<div class="meta">${esc([cmDate(it.date),it.plant,it.plant&&it.age!=null?(+it.age)+(+it.age===1?' dia':' dias')+' de vida':'',it.plant?it.stage:''].filter(Boolean).join(' · '))}</div>${mine&&it.kind==='video'?`<div class="row" style="margin:6px 0 0"><button class="ghost small" data-cm="vdel" data-a="${esc(it.id)}">Excluir vídeo</button></div>`:''}${it.note?`<div class="cm-nt" style="margin-top:6px">${esc(it.note)}</div>`:''}
 <div class="cm-act" style="margin-top:8px">${cmLike(it)}<span class="meta cm-cn" style="display:flex;align-items:center">${cmPl(n)}</span></div>
 <div id="cm-clist">${cmCList()}</div>
 <div class="cm-cf"><label for="cm-cin" class="cm-so">Escrever um comentário</label><textarea id="cm-cin" maxlength="300" rows="2" placeholder="Escreva um comentário">${esc(d)}</textarea><div class="cm-cf2"><span class="meta" id="cm-cnt">${d.length}/300</span><button data-cm="cadd" id="cm-cbtn"${p.sending?' disabled':''}>Comentar</button></div></div>
@@ -3413,6 +3616,26 @@ ${m.err?`<div class="nickerr" role="alert">${esc(m.err)}</div>`:''}<div class="r
   if(m.k==='cmlist'){const L=CM.ls||{},ttl=L.kind==='followers'?'Seguidores':'Seguindo';
     const body=L.err?cmErrBox(L.err,'lsretry'):!L.items?cmSkel():!L.items.length?'<div class="meta">Nada para mostrar aqui.</div>':`<div class="cm-lst">${L.items.map(u=>`<div class="cm-row"><button class="cm-who" data-cm="prof" data-a="${esc(u.handle)}">${cmAv(u.name,u.handle,'',u.avatar)}<span class="cm-wt"><b>${esc(u.handle)}</b><span class="meta">${esc(u.name||'')}</span></span></button>${u.me?'':`<button class="small${u.following||u.requested?' ghost':''}" data-cm="lfol" data-a="${esc(u.handle)}">${u.following?'Seguindo':u.requested?'Solicitado':'Seguir'}</button>`}</div>`).join('')}</div>`;
     return wrap(`<h2 style="margin-top:0">${ttl} <span class="meta">@${esc(L.h||'')}</span></h2>${body}<div class="row"><button class="ghost" data-close="1">Fechar</button></div>`)}
+  if(m.k==='cmpost'){const p=CM.pst||{};
+    if(!p.step)return wrap(`<h2 style="margin-top:0">Nova postagem</h2><p class="meta">Tire uma foto ou vídeo agora, ou escolha da galeria. Vídeos: até 60 segundos e 50 MB.</p><div class="two"><label class="pickphoto">${ui('photo','')}Câmera<input id="cm-pcam" class="vh" type="file" accept="image/*,video/*" capture="environment"></label><label class="pickphoto">${ui('gallery','')}Galeria<input id="cm-pgal" class="vh" type="file" accept="image/*,video/*"></label></div>${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}<div class="row"><button class="ghost" data-cm="pclose">Cancelar</button></div>`);
+    const pid=cmV('cm-pplant',p.plantId||''),sn=plantSnap(pid),vis=cmV('cm-pvis','public');
+    const prev=p.kind==='video'?`<video class="cm-pv" src="${p.url}" controls playsinline muted preload="metadata"></video>`:`<img class="cm-pv" src="${p.src}" alt="Prévia">`;
+    return wrap(`<h2 style="margin-top:0">Nova postagem</h2>${prev}
+<label for="cm-pplant">Planta</label><select id="cm-pplant"${p.busy?' disabled':''}>${plantOptsG(pid)}</select>
+${pid&&(sn.age!=null||sn.stage)?`<div class="meta" style="margin-top:4px">A postagem mostra: ${sn.age!=null?sn.age+(sn.age===1?' dia':' dias')+' de vida':''}${sn.age!=null&&sn.stage?' · ':''}${esc(sn.stage||'')}</div>`:''}
+<label for="cm-pnote">Comentário</label><textarea id="cm-pnote" rows="3" maxlength="300" placeholder="Escreva algo sobre a foto" ${p.busy?'disabled':''}>${esc(cmV('cm-pnote',''))}</textarea>
+<label for="cm-pvis">Quem pode ver</label><select id="cm-pvis"${p.busy?' disabled':''}><option value="public"${vis==='public'?' selected':''}>Todos da Comunidade</option><option value="followers"${vis==='followers'?' selected':''}>Só seguidores</option></select>
+${p.kind==='video'?'<div class="meta" style="margin-top:6px">Dica: vídeos podem levar a localização gravada pela câmera. Desligue a localização da câmera se não quiser mostrá-la.</div>':''}
+${p.busy?`<div class="cm-pg2"><i id="cm-pbar" style="width:${Math.round((p.pct||0)*100)}%"></i></div><div class="meta" id="cm-ptxt">Enviando ${Math.round((p.pct||0)*100)}%…</div>`:''}
+${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}
+<div class="row"><button data-cm="pgo"${p.busy?' disabled':''}>${p.busy?'Enviando…':'Postar'}</button><button class="ghost" data-cm="pback"${p.busy?' disabled':''}>Voltar</button></div>`)}
+  if(m.k==='cmstory'){const p=CM.stc||{};
+    if(!p.step)return wrap(`<h2 style="margin-top:0">Novo story</h2><p class="meta">Fica no ar por 24 horas, a partir de agora, só para quem segue você. Vídeos: até 60 segundos e 50 MB.</p><div class="two"><label class="pickphoto">${ui('photo','')}Câmera<input id="cm-scam" class="vh" type="file" accept="image/*,video/*" capture="environment"></label><label class="pickphoto">${ui('gallery','')}Galeria<input id="cm-sgal" class="vh" type="file" accept="image/*,video/*"></label></div>${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}<div class="row"><button class="ghost" data-cm="sclose">Cancelar</button></div>`);
+    const prev=p.kind==='video'?`<video class="cm-pv" src="${p.url}" controls playsinline muted preload="metadata"></video>`:`<img class="cm-pv" src="${p.src}" alt="Prévia">`;
+    return wrap(`<h2 style="margin-top:0">Novo story</h2>${prev}<div class="meta" style="margin-top:6px">Some sozinho depois de 24 horas.</div>
+${p.busy?`<div class="cm-pg2"><i id="cm-pbar" style="width:${Math.round((p.pct||0)*100)}%"></i></div><div class="meta" id="cm-ptxt">Enviando ${Math.round((p.pct||0)*100)}%…</div>`:''}
+${p.err?`<div class="nickerr" role="alert">${esc(p.err)}</div>`:''}
+<div class="row"><button data-cm="sgo"${p.busy?' disabled':''}>${p.busy?'Enviando…':'Compartilhar story'}</button><button class="ghost" data-cm="sback"${p.busy?' disabled':''}>Voltar</button></div>`)}
   if(m.k==='cmleave')return wrap(`<h2 style="margin-top:0">Sair da Comunidade?</h2><p>Ao sair:</p><ul class="cm-rules"><li>todas as suas fotos voltam a ser privadas;</li><li>o seu perfil, a sua foto de perfil, as suas curtidas, os seus comentários e os seus seguidores são apagados.</li></ul><p class="meta">Sua conta, suas fotos e seu diário continuam. Você pode ativar o perfil de novo depois, mas começa do zero.</p><div class="row"><button class="danger" data-cm="leaveyes"${m.busy?' disabled':''}>${m.busy?'Saindo…':'Sair da Comunidade'}</button><button class="ghost" data-close="1">Cancelar</button></div>`);
   return '';
 }
@@ -3420,7 +3643,7 @@ ${m.err?`<div class="nickerr" role="alert">${esc(m.err)}</div>`:''}<div class="r
 /* ---- ações ---- */
 function cmOpen(id){
   const it=cmAll(id)[0];if(!it)return;
-  CM.ph={it,cm:null,cerr:'',sending:false};CM.fv['cm-cin']='';modal={k:'cmph'};render();cmComLoad();
+  CM.ph={it,cm:null,cerr:'',sending:false};CM.fv['cm-cin']='';modal={k:'cmph'};render();cmComLoad();cmVidInit();
 }
 async function cmSearch(){
   const q=cmV('cm-q').trim().replace(/^@/,'');CM.rerr='';
@@ -3502,7 +3725,8 @@ async function cmEditSave(){
 }
 async function cmLeave(){
   const m=modal;if(!m||m.busy)return;m.busy=true;render();
-  try{await cmRpc('leave_social');CM=cmNew();CM.me=null;P.forEach(x=>{x.vis='private'});saveP();modal=null;view='comm';toast('Você saiu da Comunidade. Suas fotos voltaram a ser privadas.')}
+  try{try{const r0=await cmRpc('social_stories');for(const u of ((r0&&r0.users)||[]).filter(x=>x.me))for(const it of u.items){try{const pa=await cmRpc('story_del',{p_id:it.id});if(pa)await stDelB('stories',[pa])}catch(_){}}}catch(_){}
+    await cmRpc('leave_social');CM=cmNew();CM.me=null;P.forEach(x=>{x.vis='private'});saveP();modal=null;view='comm';toast('Você saiu da Comunidade. Suas fotos voltaram a ser privadas.')}
   catch(e){m.busy=false;toast(cmErr(e))}
   render();
 }
@@ -3548,6 +3772,16 @@ function cmAct(d,t){
     case 'ptog':cmPrivToggle();break;
     case 'bell':CM.bell=true;render();window.scrollTo(0,0);actLoad();break;
     case 'bellx':CM.bell=false;render();break;
+    case 'post':CM.pst=null;modal={k:'cmpost'};render();break;
+    case 'pclose':cmPostClear();modal=null;render();break;
+    case 'pback':cmPostClear(true);render();break;
+    case 'pgo':cmPostGo();break;
+    case 'vdel':cmVidDel(a);break;
+    case 'story':CM.stc=null;modal={k:'cmstory'};render();break;
+    case 'sclose':cmStClear();modal=null;render();break;
+    case 'sback':cmStClear(true);render();break;
+    case 'sgo':cmStoryGo();break;
+    case 'sview':svOpen(a);break;
     case 'lst':{const [k,h]=String(a).split('|');CM.ls={h,kind:k,items:null,err:''};modal={k:'cmlist'};render();cmListLoad();break}
     case 'lsretry':CM.ls.err='';CM.ls.items=null;render();cmListLoad();break;
     case 'lfol':cmListFol(a);break;
@@ -3577,6 +3811,9 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;if(!t)return;
   if(t.id==='cm-avf'||t.id==='cm-avf2'){const f=t.files&&t.files[0];t.value='';if(f)cmAvatar(f);return}
+  if(t.id==='cm-pcam'||t.id==='cm-pgal'){const f=t.files&&t.files[0];t.value='';if(f)cmPostPick(f);return}
+  if(t.id==='cm-scam'||t.id==='cm-sgal'){const f=t.files&&t.files[0];t.value='';if(f)cmStoryPick(f);return}
+  if(t.id==='cm-pplant'){['cm-pnote','cm-pvis'].forEach(k=>{const el=document.getElementById(k);if(el)CM.fv[k]=el.value});CM.fv['cm-pplant']=t.value;render();return}
   if(t.id==='cm-ok')hdBtn();
   if(t.id&&t.id.indexOf('cm-')===0)CM.fv[t.id]=t.type==='checkbox'?t.checked:t.value;
   if(t.dataset&&t.dataset.cmvis)cmVisOne(t.dataset.cmvis,t.value);
