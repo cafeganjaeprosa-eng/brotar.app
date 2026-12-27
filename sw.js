@@ -1,5 +1,5 @@
 // Guarda o app no celular para abrir sem internet. Atualiza em segundo plano.
-const V = 'diario-plantas-v189';
+const V = 'diario-plantas-v190';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png', './badge-96.png'];
 
 self.addEventListener('install', e => {
@@ -32,16 +32,21 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Brotar', {
-    body: d.body || '', icon: 'icon-192.png', badge: 'badge-96.png',
-    tag: 'brotar-inatividade', data: { url: d.url || './' }
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const on = d.chat && cs.find(c => c.visibilityState === 'visible' && c.focused);
+    if (on) { on.postMessage({ chatNew: d.chat }); return; }
+    return self.registration.showNotification(d.title || 'Brotar', {
+      body: d.body || '', icon: 'icon-192.png', badge: 'badge-96.png',
+      tag: d.tag || 'brotar-inatividade', renotify: !!d.chat, data: { url: d.url || './', chat: d.chat || '' }
+    });
   }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const u = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  const n = e.notification.data || {};
+  const u = new URL(n.url || './', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
-    for (const c of cs) { if ('focus' in c) return c.focus(); }
+    for (const c of cs) { if ('focus' in c) { if (n.chat) c.postMessage({ chatOpen: n.chat }); return c.focus(); } }
     return clients.openWindow(u);
   }));
 });
