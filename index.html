@@ -2680,7 +2680,8 @@ function adminView(){
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='f-nick'){const lv=e.target.value.toLowerCase();if(lv!==e.target.value)e.target.value=lv;if(modal&&modal.k==='nick')modal.v=lv;else{NK=lv;nickBtn()}return}if(e.target&&e.target.id==='wxc-q'){wxSearch(e.target.value);return}if(e.target&&e.target.id==='adm-q'){ADM.q=e.target.value;const l=document.getElementById('adm-list');if(l)l.innerHTML=admUsersHtml()}});
 let PTAB='cult';
 const unreadN=()=>(S.notifs||[]).filter(n=>!n.read&&(ORG()||!n.soilId)).length+pendingToday().length;
-function contaModal(){
+const contaBack=()=>(typeof CM!=='undefined'&&CM&&CM.set&&CM.sp==='app')?null:{k:'conta'};
+function contaModal(only){
   if(!SESSION)return `<h2 style="margin-top:0">Conta</h2><p>Você está usando o app sem conta. Os dados ficam só neste aparelho.</p><div class="row"><button data-entrar="1">Entrar ou criar conta</button></div>${modeBox()}<div class="row" style="margin-top:4px"><button class="ghost" data-modal="legalT">Termos de Uso</button><button class="ghost" data-modal="legalP">Política de Privacidade</button></div><div class="cpr" style="margin-top:16px">© 2026 Brotar. Todos os direitos reservados.</div>`;
   const st=SYNC.st==='err'?'<span class="syncdot warn"></span>Não foi possível sincronizar. Verifique a internet.':SYNC.st==='sync'?'<span class="syncdot"></span>Sincronizando…':SYNC.at?'<span class="syncdot"></span>Salvo na nuvem em '+new Date(SYNC.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'<span class="syncdot"></span>Conectado';
   const nm=nick()||'Sem nome de usuário',ini=nickIni(nick()||SESSION.user.email);
@@ -2697,16 +2698,17 @@ function contaModal(){
   <div class="csync"><div class="meta" style="margin-bottom:6px">${st}</div><div class="meta">Plantas, ambientes, solos, tarefas e registros ficam salvos na nuvem. As fotos do seu perfil na Comunidade também ficam salvas na sua conta, de forma privada.</div></div>
   <div class="cbtns"><button data-syncnow="1">Sincronizar agora</button><button class="danger" data-sair="1">Sair da conta</button></div></div>`;
   const un=nick()?'@'+nick():'Seu perfil';
-  return `<div class="cph"><button class="cbk" data-close="1" aria-label="Voltar">←</button><h2 class="pcen">${esc(un)}</h2><span class="pgear" aria-hidden="true"></span></div>
+  const head=`<div class="cph"><button class="cbk" data-close="1" aria-label="Voltar">←</button><h2 class="pcen">${esc(un)}</h2><span class="pgear" aria-hidden="true"></span></div>
   <div class="phd"><span class="pav" aria-hidden="true">${avImg()||pib}</span><h3 class="pnm">${esc(un)}</h3>${S.bio?`<p class="pbio">${esc(S.bio)}</p>`:`<p class="pbio mut">Conte um pouco sobre o seu cultivo.</p>`}${S.loc?`<div class="ploc">${pin}<span>${esc(S.loc)}</span></div>`:''}</div>
   <div class="pst"><div><b>${pl.length}</b><span>Plantas</span></div><div><b>${(S.envs||[]).length}</b><span>Ambientes</span></div><div><b>${(S.diary||[]).length}</b><span>Registros</span></div></div>
-  <div class="pbt"><button data-uedit="1">${edI}<span>Editar perfil</span></button><button data-pshare="1">${shI}<span>Compartilhar perfil</span></button></div>
-  ${acc}<div class="ccard" style="padding:4px 16px">${nt}<button class="crow" data-themetog="1">${THEME==='dark'?THSUN:THMOON}<span>Tema ${THEME==='dark'?'escuro · mudar para claro':'claro · mudar para escuro'}</span>${ch}</button><button class="crow" data-tour="1">${ic.tour}<span>Tour pelo app</span>${ch}</button><button class="crow" data-modal="sup">${ic.doc}<span>Falar com o suporte</span>${ch}</button>${canInstall()?`<button class="crow" data-install="1">${ic.phone}<span>Instalar o app no celular</span>${ch}</button>`:''}</div>
+  <div class="pbt"><button data-uedit="1">${edI}<span>Editar perfil</span></button><button data-pshare="1">${shI}<span>Compartilhar perfil</span></button></div>`;
+  const body=`${acc}<div class="ccard" style="padding:4px 16px">${only?`<button class="crow" data-uedit="1">${edI}<span>Dados da conta: e-mail e cidade</span>${ch}</button>`:''}${nt}<button class="crow" data-themetog="1">${THEME==='dark'?THSUN:THMOON}<span>Tema ${THEME==='dark'?'escuro · mudar para claro':'claro · mudar para escuro'}</span>${ch}</button><button class="crow" data-tour="1">${ic.tour}<span>Tour pelo app</span>${ch}</button><button class="crow" data-modal="sup">${ic.doc}<span>Falar com o suporte</span>${ch}</button>${canInstall()?`<button class="crow" data-install="1">${ic.phone}<span>Instalar o app no celular</span>${ch}</button>`:''}</div>
   <button class="cdoe" data-modal="doar"><span style="font-size:22px">💚</span><span>Doe e ajude o projeto</span><span class="ch">›</span></button>
   <div class="ccard" style="padding:4px 16px"><button class="crow" data-modal="legalT">${ic.doc}<span>Termos de Uso</span>${ch}</button><button class="crow" data-modal="legalP">${ic.shield}<span>Política de Privacidade</span>${ch}</button></div>
   <div class="cpr" style="margin:18px 0 14px;text-align:center">© 2026 Brotar. Todos os direitos reservados.</div>
   ${isAdm()?`<div class="row" style="margin-top:4px"><button data-openadm="1" style="display:flex;gap:8px;align-items:center">${ic.shield.replace('<svg','<svg style="width:22px;height:22px"')}<span>Painel do administrador</span></button></div>`:''}
   <div class="row" style="margin-top:10px"><button class="ghost" style="color:var(--warn);border:1px solid var(--line);display:flex;gap:8px;align-items:center" data-delacc="1">${ic.trash.replace('<svg','<svg style="width:22px;height:22px"')}<span>Excluir minha conta</span></button></div>`;
+  return only?body:head+body;
 }
 function render(){
   if(reconcile())save();
@@ -3148,7 +3150,8 @@ function cmGuest(){
   const g=cmOwnData();
   return `<div class="cm-pg"><header class="top"><h1>${view==='feed'?'Feed':'Perfil'}</h1></header><div class="cm-hint">Entre numa conta do Brotar para ter o seu perfil na Comunidade, com seguidores e compartilhamento de fotos. <button class="small ghost" data-entrar="1">Entrar</button></div><div class="cm-btns"><button class="ghost cm-add" data-modal="photo">Adicionar foto</button></div>${g.row}${g.grid}</div>`;
 }
-const cmSetIc={user:cmSv('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>'),lock:cmIc.lock,users:cmSv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.1-5.5 6.5-5.5s6 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17.5 14.2c2.4.3 4 1.9 4.5 5.3"/>'),block:cmSv('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),book:cmSv('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),out:cmSv('<path d="M10 4H5v16h5"/><path d="M16 8l4 4-4 4M20 12H9"/>')};
+const cmSetIc={user:cmSv('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6"/>'),lock:cmIc.lock,users:cmSv('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.6 3.1-5.5 6.5-5.5s6 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17.5 14.2c2.4.3 4 1.9 4.5 5.3"/>'),block:cmSv('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),book:cmSv('<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>'),out:cmSv('<path d="M10 4H5v16h5"/><path d="M16 8l4 4-4 4M20 12H9"/>'),cog:cmSv('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>')};
+function cmGoSettings(sp){modal=null;view='comm';CM.pf=null;CM.prof=null;CM.tab='eu';CM.set=true;CM.sp=sp||'';if(sp==='edit')cmEdReset();render();window.scrollTo(0,0)}
 const cmDesk=()=>{try{return matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)').matches}catch(e){return false}};
 function cmEdReset(){['cm-en','cm-eb','cm-h'].forEach(k=>{delete CM.fv[k]});HD.v='';HD.st='';HD.cls='';CM.ed={err:'',busy:false}}
 async function cmReqLoad(){
@@ -3169,7 +3172,7 @@ async function cmPrivToggle(){
 }
 function cmSettingsHtml(){
   const me=CM.me,rq=+me.requests||0,desk=cmDesk(),sp=CM.sp||(desk?'edit':'');
-  const groups=[['Sua conta',[['edit','Editar perfil',cmSetIc.user,'']]],
+  const groups=[['Sua conta',[['edit','Editar perfil',cmSetIc.user,''],['app','Conta e aplicativo',cmSetIc.cog,'']]],
     ['Quem pode ver seu conteúdo',[['priv','Privacidade da conta',cmSetIc.lock,me.private?'Privada':'Aberta'],...(me.private||rq?[['req','Pedidos para seguir',cmSetIc.users,rq?String(rq):'']]:[]),['blk','Bloqueados',cmSetIc.block,'']]],
     ['Ajuda e informações',[['rules','Regras e termos',cmSetIc.book,'']]],
     ['Sair',[['leave','Sair da Comunidade',cmSetIc.out,'']]]];
@@ -3183,6 +3186,8 @@ function cmSettingsHtml(){
 <label for="cm-h">Nome de usuário (@)</label><div class="cm-at"><span aria-hidden="true">@</span><input id="cm-h" maxlength="24" value="${esc(cmV('cm-h',me.handle||''))}" autocomplete="off" autocapitalize="none" spellcheck="false"></div><div class="meta cm-hs" id="cm-hs" role="status" aria-live="polite"></div><div class="meta">Você só pode trocar o @ uma vez a cada 14 dias.</div>
 <div class="meta" style="margin-top:10px">O nome, a bio e o @ aparecem para quem ver o seu perfil.</div>
 ${ed.err?`<div class="nickerr" role="alert">${esc(ed.err)}</div>`:''}<div class="row"><button data-cm="esave"${ed.busy?' disabled':''}>${ed.busy?'Salvando…':'Salvar'}</button></div>`;
+  }else if(sp==='app'){
+    b=`<h2 class="cm-sht">Conta e aplicativo</h2><div class="cm-capp">${contaModal(true)}</div>`;
   }else if(sp==='priv'){
     b=`<h2 class="cm-sht">Privacidade da conta</h2><div class="cm-sw"><div><b>Conta privada</b><div class="meta">Só as pessoas que você aprovar podem seguir você e ver as fotos que compartilhou. Quem já segue continua seguindo. Suas fotos deixam de aparecer em Descobrir.</div></div><button class="cm-tg${me.private?' on':''}" role="switch" aria-checked="${!!me.private}" aria-label="Conta privada" data-cm="ptog"${CM.pbz?' disabled':''}><i></i></button></div>
 <div class="cm-sn2"><b>${me.private?'Sua conta é privada':'Sua conta é aberta'}</b><div class="meta">${me.private?'Novos seguidores precisam do seu OK. Veja os pedidos em Pedidos para seguir.':'Qualquer pessoa da Comunidade pode seguir você e ver as fotos marcadas como Público. As fotos privadas e as só para seguidores continuam restritas.'}</div></div>`;
@@ -3508,7 +3513,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target&&e.target.id==='cm-q'){e.preventDefault();CM.fv['cm-q']=e.target.value;cmSearch()}
 });
 document.addEventListener('click',e=>{
-  if(e.target.id==='modal'&&modal&&modal.k!=='syncpick'&&!(modal.k==='nick'&&modal.must)){if(modal.k==='uedit'){modal={k:'conta'};render();return}if(modal.k!=='conta'&&modal.k!=='nick'&&modal.k!=='sug'&&modal.k!=='legalT'&&modal.k!=='legalP')drCapture();modal=null;render();return}
+  if(e.target.id==='modal'&&modal&&modal.k!=='syncpick'&&!(modal.k==='nick'&&modal.must)){if(modal.k==='uedit'){modal=contaBack();render();return}if(modal.k!=='conta'&&modal.k!=='nick'&&modal.k!=='sug'&&modal.k!=='legalT'&&modal.k!=='legalP')drCapture();modal=null;render();return}
   const t=e.target.closest('button');if(!t)return;
   const d=t.dataset;
   if(d.cm){cmAct(d,t);return}
@@ -3524,14 +3529,14 @@ document.addEventListener('click',e=>{
   if(d.popen){modal=null;view=d.popen;PT.tab='stg';PT.f='all';render();return}
   if(d.pnew){modal={k:'plant'};render();return}
   if(d.uedit){modal={k:'uedit',v:nick(),e:(SESSION&&SESSION.user&&SESSION.user.email)||'',b:S.bio||'',l:S.loc||'',err:''};render();return}
-  if(d.uback){modal={k:'conta'};render();return}
+  if(d.uback){modal=contaBack();render();return}
   if(d.uavdel){uCap();modal.av='';render();return}
   if(d.uedsave){const g=id=>((document.getElementById(id)||{}).value||'').trim().replace(/\s+/g,' ');const v0=g('f-pn'),v=v0===nick()?v0:v0.toLowerCase(),em=g('f-pe').toLowerCase(),b=g('f-pb').slice(0,160),l=g('f-pl').slice(0,50),oldE=((SESSION&&SESSION.user&&SESSION.user.email)||'').toLowerCase(),chE=!isGoogle()&&em&&em!==oldE;
     if(v!==nick()&&!nickOk(v)){uCap();modal.err='Use de 3 a 24 caracteres: letras minúsculas, números ou _.';render();return}
     if(chE&&!emailOk(em)){uCap();modal.err='Digite um e-mail válido.';render();return}
     const fin=()=>{S.bio=b;S.loc=l;
     if(modal.av!==undefined){try{LS.set(AVK(),modal.av||null)}catch(_){toast('Não foi possível guardar a foto.')}}
-    save();modal={k:'conta'};render();toast('Perfil salvo.');
+    save();modal=contaBack();render();toast('Perfil salvo.');
     if(chE)emailChange(em).then(()=>toast('Enviamos um link de confirmação para '+em+'. O e-mail só muda depois de confirmar.')).catch(x=>toast((x&&x.msg)||'Não foi possível trocar o e-mail agora.'));
 };
     if(v!==nick()){if(CM.me!==null){const m1=modal;nickChange(v).then(r=>{if(modal!==m1)return;if(r.err){uCap();modal.err=r.err;render();return}fin()});return}nickSave(v)}
@@ -3539,7 +3544,7 @@ document.addEventListener('click',e=>{
     return}
   if(d.pshare){const u=SITE,tx='Conheça o Brotar, um diário de cultivo do broto à colheita.';if(navigator.share){navigator.share({title:'Brotar',text:tx,url:u}).catch(()=>{})}else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(()=>toast('Link do Brotar copiado.')).catch(()=>toast(u))}else toast(u);return}
   if(d.nickedit){modal={k:'nick',must:0,v:nick(),err:''};render();return}
-  if(d.nicksave){const el=document.getElementById('f-nick');const v=((el&&el.value)||'').trim().toLowerCase().replace(/^@/,'');const m0=modal;if(!m0||m0.busy)return;if(!nickOk(v)){m0.v=v;m0.err='Use de 3 a 24 caracteres: letras minúsculas, números ou _.';render();const e2=document.getElementById('f-nick');if(e2)e2.focus();return}const was=m0.must;if(v===nick()&&!was){modal={k:'conta'};render();return}m0.busy=true;m0.err='';m0.v=v;render();nickChange(v).then(r=>{if(modal!==m0)return;if(r.err){m0.busy=false;m0.err=r.err;render();return}modal=was?null:{k:'conta'};render();toast('Nome de usuário salvo.');if(was)setTimeout(()=>{if(!modal)tourAskMaybe()},400)});return}
+  if(d.nicksave){const el=document.getElementById('f-nick');const v=((el&&el.value)||'').trim().toLowerCase().replace(/^@/,'');const m0=modal;if(!m0||m0.busy)return;if(!nickOk(v)){m0.v=v;m0.err='Use de 3 a 24 caracteres: letras minúsculas, números ou _.';render();const e2=document.getElementById('f-nick');if(e2)e2.focus();return}const was=m0.must;if(v===nick()&&!was){modal=contaBack();render();return}m0.busy=true;m0.err='';m0.v=v;render();nickChange(v).then(r=>{if(modal!==m0)return;if(r.err){m0.busy=false;m0.err=r.err;render();return}modal=was?null:contaBack();render();toast('Nome de usuário salvo.');if(was)setTimeout(()=>{if(!modal)tourAskMaybe()},400)});return}
   if(d.swmode){if(S.mode===d.swmode)return;swapMode(d.swmode);save();modal=null;view='home';render();toast('Agora o app mostra só o cultivo '+(d.swmode==='organico'?'orgânico':'mineral')+'.');return}
   if(d.otab){FO=d.otab;try{localStorage.setItem('diario-fo',FO)}catch(_){}render();return}
   if(d.eye){const i=document.getElementById(d.eye);if(i){const sh=i.type==='password';i.type=sh?'text':'password';t.classList.toggle('on',sh);t.setAttribute('aria-pressed',sh);t.setAttribute('aria-label',sh?'Ocultar senha':'Mostrar senha')}return}
@@ -3579,6 +3584,7 @@ document.addEventListener('click',e=>{
   if(d.spick){if(d.spick==='cloud'){cloudPull().then(r=>{if(r)loadRemote(r);modal=null;render()})}else{modal=null;cloudPush().then(render)}return}
   if(d.go){if(d.go==='solo')FO='sol';view=d.go;modal=null;if(d.go==='notif'){NEWN=(S.notifs||[]).filter(n=>!n.read).map(n=>n.id);(S.notifs||[]).forEach(n=>n.read=true);save()}}
   else if(d.open){view=d.open;PT.tab='stg';PT.f='all'}
+  else if(d.modal==='conta'&&SESSION&&CM.me&&CM.me.handle){cmGoSettings('app');return}
   else if(d.modal){modal={k:d.modal,id:d.id,date:d.date};if(d.modal==='photo')PENDING=[];if(d.modal==='sup'){SUP.done=null;SUP.err='';SUP.em=SESSION?SESSION.user.email:SUP.em}}
   else if(d.photo){modal={k:'view',id:d.photo}}
   else if(d.ptab){PT.tab=d.ptab}
